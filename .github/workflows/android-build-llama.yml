@@ -1,0 +1,106 @@
+name: Build SprachWeg Android (with llama.cpp)
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+    inputs:
+      llama_cpp_ref:
+        description: "ggml-org/llama.cpp branch, tag, or commit"
+        required: false
+        default: "master"
+      abis:
+        description: "Comma-separated Android ABIs to compile"
+        required: false
+        default: "arm64-v8a"
+
+env:
+  NDK_VERSION: "27.2.12479018"
+  CMAKE_VERSION: "3.22.1"
+  ANDROID_API: "24"
+
+jobs:
+  build-android-llama:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK & NDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools platforms;android-37 build-tools;37.0.0 ndk;${{ env.NDK_VERSION }} cmake;${{ env.CMAKE_VERSION }}"
+
+      - name: Resolve build parameters
+        id: params
+        shell: bash
+        run: |
+          echo "llama_ref=${{ github.event.inputs.llama_cpp_ref || 'master' }}" >> "$GITHUB_OUTPUT"
+          echo "abis=${{ github.event.inputs.abis || 'arm64-v8a' }}" >> "$GITHUB_OUTPUT"
+          echo "ANDROID_NDK_HOME=${ANDROID_HOME}/ndk/${{ env.NDK_VERSION }}" >> "$GITHUB_ENV"
+
+      - name: Cache Gradle & native llama.cpp artifacts
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            third_party/llama.cpp
+            app/src/main/jniLibs
+          key: sprachweg-${{ runner.os }}-ndk-${{ env.NDK_VERSION }}-${{ steps.params.outputs.llama_ref }}-${{ steps.params.outputs.abis }}-${{ hashFiles('native/llama_jni/**', 'gradle/libs.versions.toml', 'app/build.gradle.kts') }}
+          restore-keys: |
+            sprachweg-${{ runner.os }}-ndk-${{ env.NDK_VERSION }}-
+
+      - name: Compile llama.cpp & SprachWeg JNI bridge
+        shell: bash
+        run: |
+          chmod +x scripts/build-llama-android.sh
+          ./scripts/build-llama-android.sh \
+            --abis "${{ steps.params.outputs.abis }}" \
+            --api "${{ env.ANDROID_API }}" \
+            --ref "${{ steps.params.outputs.llama_ref }}"
+
+      - name: Run JVM unit tests
+        run: ./gradlew :app:testDebugUnitTest --no-daemon
+
+      - name: Ensure debug keystore exists for CI
+        shell: bash
+        run: |
+          if [ ! -f debug.keystore ]; then
+            keytool -genkeypair -v \
+              -keystore debug.keystore \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
+      - name: Build debug APK with bundled libsprachweg_llama.so
+        run: ./gradlew :app:assembleDebug --no-daemon
+
+      - name: Upload debug APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SprachWeg-debug-llama-${{ steps.params.outputs.abis }}
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+      - name: Upload native .so libraries
+        uses: actions/upload-artifact@v4
+        with:
+          name: libsprachweg_llama-${{ steps.params.outputs.abis }}
+          path: app/src/main/jniLibs/**/*.so
+          if-no-files-found: error
