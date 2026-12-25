@@ -84,6 +84,9 @@ interface LessonDao {
     @Query("UPDATE lessons SET isCompleted = 0, bestScore = 0, lastStep = 0, completedAt = 0")
     suspend fun resetAllProgress()
 
+    @Query("DELETE FROM lessons WHERE id LIKE :prefix || '%'")
+    suspend fun deleteByPrefix(prefix: String)
+
     @Query("SELECT * FROM lessons")
     suspend fun getAllOnce(): List<LessonEntity>
 }
@@ -134,6 +137,9 @@ interface FlashcardDao {
 
     @Query("SELECT * FROM flashcards")
     suspend fun getAllOnce(): List<FlashcardEntity>
+
+    @Query("DELETE FROM flashcards WHERE id LIKE :prefix || '%'")
+    suspend fun deleteByPrefix(prefix: String)
 }
 
 @Dao
@@ -158,6 +164,9 @@ interface DwDao {
 interface DownloadDao {
     @Query("SELECT * FROM download_items ORDER BY category ASC, title ASC")
     fun observeAll(): Flow<List<DownloadItemEntity>>
+
+    @Query("SELECT * FROM download_items")
+    suspend fun getAllOnce(): List<DownloadItemEntity>
 
     @Query("SELECT * FROM download_items WHERE id = :id LIMIT 1")
     suspend fun getById(id: String): DownloadItemEntity?

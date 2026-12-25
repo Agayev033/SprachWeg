@@ -4,7 +4,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.exclude
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
@@ -52,10 +54,12 @@ import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.LearnScreen
 import com.example.ui.screens.LessonPlayerScreen
 import com.example.ui.screens.ListeningReadingScreen
+import com.example.ui.screens.MediaPlayerScreen
 import com.example.ui.screens.OnboardingScreen
 import com.example.ui.screens.PracticeHubScreen
 import com.example.ui.screens.ProfileSettingsScreen
 import com.example.ui.screens.PronunciationScreen
+import com.example.ui.screens.VideoCatalogScreen
 import com.example.ui.screens.VocabVaultScreen
 import com.example.ui.screens.WritingCenterScreen
 
@@ -80,7 +84,17 @@ private sealed interface SubRoute {
     data object Writing : SubRoute
     data object Exams : SubRoute
     data object VocabVault : SubRoute
-    data object Downloads : SubRoute
+    data object VideoCatalog : SubRoute
+    data class Downloads(val initialFilter: String = "all") : SubRoute
+    data class MediaPlayer(
+        val itemId: String = "",
+        val title: String = "",
+        val mediaUrl: String = "",
+        val subtitle: String = "",
+        val licenseNote: String = "",
+        val subtitlePath: String = "",
+        val startFullscreen: Boolean = false,
+    ) : SubRoute
 }
 
 @Composable
@@ -95,6 +109,7 @@ fun SprachWegApp(viewModel: SprachWegViewModel) {
     val downloads by viewModel.downloadItems.collectAsStateWithLifecycle()
     val mediaItems by viewModel.mediaItems.collectAsStateWithLifecycle()
     val examAttempts by viewModel.examAttempts.collectAsStateWithLifecycle()
+    val examQuestions by viewModel.examQuestions.collectAsStateWithLifecycle()
     val writingSubs by viewModel.writingSubmissions.collectAsStateWithLifecycle()
     val activity by viewModel.recentActivity.collectAsStateWithLifecycle()
     val achievements by viewModel.achievements.collectAsStateWithLifecycle()
@@ -107,6 +122,7 @@ fun SprachWegApp(viewModel: SprachWegViewModel) {
     val writingBusy by viewModel.writingBusy.collectAsStateWithLifecycle()
     val pronReport by viewModel.pronunciationReport.collectAsStateWithLifecycle()
     val storageSummary by viewModel.storageSummary.collectAsStateWithLifecycle()
+    val bundledSubtitles by viewModel.bundledSubtitles.collectAsStateWithLifecycle()
     val statusMsg by viewModel.statusMessage.collectAsStateWithLifecycle()
 
     val appStrings = remember(settings.uiLanguage) { stringsFor(settings.uiLanguage) }
@@ -141,7 +157,7 @@ fun SprachWegApp(viewModel: SprachWegViewModel) {
             val useRail = maxWidth >= 600.dp
 
             Scaffold(
-                contentWindowInsets = WindowInsets.safeDrawing,
+                contentWindowInsets = WindowInsets.safeDrawing.exclude(WindowInsets.ime),
                 snackbarHost = { SnackbarHost(snackbarHostState) },
                 bottomBar = {
                     if (!useRail && subRoute == null) {
@@ -251,6 +267,12 @@ fun SprachWegApp(viewModel: SprachWegViewModel) {
                                     onBack = { subRoute = null },
                                     onRate = viewModel::rateFlashcard,
                                     onSpeak = { viewModel.speakGerman(it) },
+                                    onImportAnki = viewModel::importAnkiDeck,
+                                    buildAnkiExportTsv = viewModel::buildAnkiExportTsv,
+                                    onOpenDeckDownloads = {
+                                        viewModel.refreshStorageSummary()
+                                        subRoute = SubRoute.Downloads(initialFilter = "cards")
+                                    },
                                 )
                                 SubRoute.Pronunciation -> PronunciationScreen(
                                     settings = settings,
@@ -266,12 +288,24 @@ fun SprachWegApp(viewModel: SprachWegViewModel) {
                                     isOnline = isOnline,
                                     selectedScenario = selectedScenario,
                                     messages = aiMessages,
+                                    downloads = downloads,
                                     uiState = aiUiState,
                                     onBack = { subRoute = null },
                                     onScenarioChange = viewModel::setScenario,
                                     onProviderChange = viewModel::setPreferredAiProvider,
                                     onSendMessage = viewModel::sendTutorMessage,
                                     onClearChat = viewModel::clearAiChat,
+                                    onOpenDownloads = {
+                                        viewModel.refreshStorageSummary()
+                                        subRoute = SubRoute.Downloads(initialFilter = "gguf")
+                                    },
+                                    onSpeak = { viewModel.speakGerman(it) },
+                                    hasApiKey = viewModel::hasApiKey,
+                                    onSaveApiKey = viewModel::saveApiKey,
+                                    onDeleteApiKey = viewModel::deleteApiKey,
+                                    onSaveProviderConfig = viewModel::setProviderConfig,
+                                    onTestConnection = viewModel::testAiConnection,
+                                    onDisableOfflineMode = { viewModel.setOfflineModeOnly(false) },
                                 )
                                 SubRoute.Writing -> WritingCenterScreen(
                                     submissions = writingSubs,
@@ -283,8 +317,14 @@ fun SprachWegApp(viewModel: SprachWegViewModel) {
                                 )
                                 SubRoute.Exams -> ExamPrepScreen(
                                     attempts = examAttempts,
+                                    questionBank = examQuestions,
                                     onBack = { subRoute = null },
                                     onRecordAttempt = viewModel::recordExamAttempt,
+                                    onOpenExamDownloads = {
+                                        viewModel.refreshStorageSummary()
+                                        subRoute = SubRoute.Downloads(initialFilter = "exam")
+                                    },
+                                    onImportExamJson = viewModel::importExamPackJson,
                                 )
                                 SubRoute.VocabVault -> VocabVaultScreen(
                                     entries = vocab,
@@ -296,7 +336,7 @@ fun SprachWegApp(viewModel: SprachWegViewModel) {
                                     onSpeak = { viewModel.speakGerman(it) },
                                     onImportJson = viewModel::importVocabFromJson,
                                 )
-                                SubRoute.Downloads -> DownloadsStorageScreen(
+                                is SubRoute.Downloads -> DownloadsStorageScreen(
                                     items = downloads,
                                     storage = storageSummary,
                                     settings = settings,
@@ -306,8 +346,67 @@ fun SprachWegApp(viewModel: SprachWegViewModel) {
                                     onPause = viewModel::pauseDownload,
                                     onDelete = viewModel::deleteDownload,
                                     onImportGguf = viewModel::importLocalGguf,
+                                    onImportMedia = viewModel::importLocalMedia,
+                                    onImportCoursePack = viewModel::importLocalCoursePack,
+                                    onImportFlashcardDeck = viewModel::importLocalFlashcardDeck,
+                                    onImportExamPack = viewModel::importLocalExamPackUri,
                                     onSelectActiveGguf = viewModel::setActiveGgufModel,
+                                    onSetDownloadFolder = viewModel::setDownloadFolder,
+                                    onResetDownloadFolder = viewModel::resetDownloadFolder,
+                                    onPlayMedia = { t, u, s, l ->
+                                        val match = downloads.firstOrNull { it.localPath == u || (t.isNotBlank() && it.title == t) }
+                                        val id = match?.id.orEmpty()
+                                        val subPath = if (id.isNotBlank()) viewModel.findSubtitlePath(id, u) else ""
+                                        subRoute = SubRoute.MediaPlayer(
+                                            itemId = id,
+                                            title = t,
+                                            mediaUrl = u,
+                                            subtitle = s,
+                                            licenseNote = l,
+                                            subtitlePath = subPath,
+                                            startFullscreen = false,
+                                        )
+                                    },
                                     inspectGguf = viewModel::inspectGgufStatus,
+                                    initialFilter = active.initialFilter,
+                                )
+                                SubRoute.VideoCatalog -> VideoCatalogScreen(
+                                    downloads = downloads,
+                                    bundledSubtitles = bundledSubtitles,
+                                    settings = settings,
+                                    onBack = { subRoute = null },
+                                    onPlayMedia = { id, t, u, s, l, subPath, startFs ->
+                                        val resolvedSub = subPath.ifBlank {
+                                            if (id.isNotBlank()) viewModel.findSubtitlePath(id, u) else ""
+                                        }
+                                        subRoute = SubRoute.MediaPlayer(
+                                            itemId = id,
+                                            title = t,
+                                            mediaUrl = u,
+                                            subtitle = s,
+                                            licenseNote = l,
+                                            subtitlePath = resolvedSub,
+                                            startFullscreen = startFs,
+                                        )
+                                    },
+                                    onStartDownload = viewModel::startOrResumeDownload,
+                                    onDeleteDownload = viewModel::deleteDownload,
+                                    onImportLocalMedia = viewModel::importLocalMedia,
+                                    onAttachSubtitle = viewModel::attachSubtitleToMedia,
+                                    onOpenPronunciation = { subRoute = SubRoute.Pronunciation },
+                                    onOpenFlashcards = { subRoute = SubRoute.Flashcards },
+                                )
+                                is SubRoute.MediaPlayer -> MediaPlayerScreen(
+                                    itemId = active.itemId,
+                                    initialTitle = active.title,
+                                    initialMediaUrl = active.mediaUrl,
+                                    initialSubtitle = active.subtitle,
+                                    initialLicenseNote = active.licenseNote,
+                                    initialSubtitlePath = active.subtitlePath,
+                                    startFullscreen = active.startFullscreen,
+                                    supportLanguage = settings.supportLanguage,
+                                    onAttachSubtitle = viewModel::attachSubtitleToMedia,
+                                    onBack = { subRoute = null },
                                 )
                                 null -> when (currentTab) {
                                     MainTab.HOME -> HomeScreen(
@@ -323,7 +422,8 @@ fun SprachWegApp(viewModel: SprachWegViewModel) {
                                         onOpenFlashcards = { subRoute = SubRoute.Flashcards },
                                         onOpenPronunciation = { subRoute = SubRoute.Pronunciation },
                                         onOpenAiTutor = { subRoute = SubRoute.AiTutor },
-                                        onOpenDownloads = { viewModel.refreshStorageSummary(); subRoute = SubRoute.Downloads },
+                                        onOpenDownloads = { viewModel.refreshStorageSummary(); subRoute = SubRoute.Downloads() },
+                                        onOpenVideoCatalog = { viewModel.refreshBundledSubtitles(); subRoute = SubRoute.VideoCatalog },
                                         onOpenLearn = { currentTab = MainTab.LEARN },
                                         onSpeak = { viewModel.speakGerman(it) },
                                     )
@@ -334,9 +434,16 @@ fun SprachWegApp(viewModel: SprachWegViewModel) {
                                         onOpenGrammar = { subRoute = SubRoute.Grammar },
                                         onOpenListeningReading = { subRoute = SubRoute.ListeningReading },
                                         onSpeak = { viewModel.speakGerman(it) },
+                                        onOpenCourseDownloads = {
+                                            viewModel.refreshStorageSummary()
+                                            subRoute = SubRoute.Downloads(initialFilter = "course")
+                                        },
                                     )
                                     MainTab.PRACTICE -> PracticeHubScreen(
                                         dueCardsCount = dueCardsCount,
+                                        downloadedMediaCount = downloads.count { it.category == "media_pack" && it.status == "completed" && it.localPath.isNotBlank() },
+                                        supportLanguage = settings.supportLanguage,
+                                        onOpenVideoCatalog = { viewModel.refreshBundledSubtitles(); subRoute = SubRoute.VideoCatalog },
                                         onOpenFlashcards = { subRoute = SubRoute.Flashcards },
                                         onOpenPronunciation = { subRoute = SubRoute.Pronunciation },
                                         onOpenAiTutor = { subRoute = SubRoute.AiTutor },
@@ -349,26 +456,56 @@ fun SprachWegApp(viewModel: SprachWegViewModel) {
                                         settings = settings,
                                         onToggleBookmark = viewModel::toggleDwBookmark,
                                         onToggleCompleted = viewModel::toggleDwCompleted,
+                                        downloads = downloads,
+                                        onInstallCoursePack = viewModel::startOrResumeDownload,
+                                        onOpenLearn = { currentTab = MainTab.LEARN },
+                                        onPlayMedia = { t, u, s, l ->
+                                            val match = downloads.firstOrNull { it.localPath == u || (t.isNotBlank() && it.title == t) }
+                                            val id = match?.id.orEmpty()
+                                            val subPath = if (id.isNotBlank()) viewModel.findSubtitlePath(id, u) else ""
+                                            subRoute = SubRoute.MediaPlayer(
+                                                itemId = id,
+                                                title = t,
+                                                mediaUrl = u,
+                                                subtitle = s,
+                                                licenseNote = l,
+                                                subtitlePath = subPath,
+                                                startFullscreen = false,
+                                            )
+                                        },
+                                        onOpenDownloadsMedia = {
+                                            viewModel.refreshStorageSummary()
+                                            subRoute = SubRoute.Downloads(initialFilter = "media")
+                                        },
                                     )
                                     MainTab.PROFILE -> ProfileSettingsScreen(
                                         settings = settings,
                                         lessons = lessons,
                                         vocab = vocab,
+                                        flashcards = flashcards,
+                                        examAttempts = examAttempts,
+                                        writingSubmissions = writingSubs,
+                                        downloads = downloads,
                                         activity = activity,
                                         achievements = achievements,
                                         streakDays = streakDays,
                                         onOpenVocabVault = { subRoute = SubRoute.VocabVault },
-                                        onOpenDownloads = { viewModel.refreshStorageSummary(); subRoute = SubRoute.Downloads },
+                                        onOpenDownloads = { viewModel.refreshStorageSummary(); subRoute = SubRoute.Downloads() },
+                                        onOpenMediaPlayer = { subRoute = SubRoute.MediaPlayer() },
                                         onUiLangChange = viewModel::setUiLanguage,
                                         onSupportLangChange = viewModel::setSupportLanguage,
                                         onLevelChange = viewModel::setCurrentLevel,
                                         onThemeChange = viewModel::setThemeMode,
                                         onAudioSpeedChange = viewModel::setAudioSpeed,
                                         onRegionChange = viewModel::setGermanRegion,
+                                        onDailyGoalsChange = viewModel::setDailyGoals,
                                         onOfflineOnlyChange = viewModel::setOfflineModeOnly,
                                         onWifiOnlyChange = viewModel::setWifiOnlyDownloads,
+                                        onSetDownloadFolder = viewModel::setDownloadFolder,
+                                        onResetDownloadFolder = viewModel::resetDownloadFolder,
                                         onAiProviderChange = viewModel::setPreferredAiProvider,
-                                        onSaveCustomEndpoint = viewModel::setCustomEndpoint,
+                                        onSaveProviderConfig = viewModel::setProviderConfig,
+                                        onTestAiConnection = viewModel::testAiConnection,
                                         onSaveApiKey = viewModel::saveApiKey,
                                         hasApiKey = viewModel::hasApiKey,
                                         onDeleteApiKey = viewModel::deleteApiKey,

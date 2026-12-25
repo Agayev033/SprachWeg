@@ -28,6 +28,7 @@ import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.DownloadDone
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.OndemandVideo
 import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.Style
 import androidx.compose.material3.Button
@@ -85,6 +86,7 @@ fun HomeScreen(
     onOpenPronunciation: () -> Unit,
     onOpenAiTutor: () -> Unit,
     onOpenDownloads: () -> Unit,
+    onOpenVideoCatalog: () -> Unit = {},
     onOpenLearn: () -> Unit,
     onSpeak: (String) -> Unit,
 ) {
@@ -334,6 +336,68 @@ fun HomeScreen(
                     onClick = onOpenDownloads,
                     modifier = Modifier.weight(1f),
                 )
+            }
+        }
+
+        // Direct Video Catalog Card on Main Screen
+        item {
+            val savedMediaCount = downloads.count { it.category == "media_pack" && it.status == "completed" && it.localPath.isNotBlank() }
+            EditorialCard(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("home_video_catalog_card"),
+                onClick = onOpenVideoCatalog,
+            ) {
+                Row(
+                    modifier = Modifier.padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(44.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(MaterialTheme.colorScheme.secondaryContainer),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            Icons.Filled.OndemandVideo,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                        )
+                    }
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            pickLocalized(support, "Video Catalog", "Video kataloq", "Video Kataloğu"),
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                        Text(
+                            if (savedMediaCount > 0) {
+                                pickLocalized(
+                                    support,
+                                    "$savedMediaCount downloaded · Full screen & .srt/.vtt subtitles",
+                                    "$savedMediaCount yüklənib · Tam ekran və altyazı dəstəyi",
+                                    "$savedMediaCount indirildi · Tam ekran ve altyazı desteği",
+                                )
+                            } else {
+                                pickLocalized(
+                                    support,
+                                    "Offline videos, full screen, subtitles & open German channels",
+                                    "Oflayn videolar, tam ekran, altyazı və açıq alman kanalları",
+                                    "Çevrimdışı videolar, tam ekran, altyazı ve açık kanallar",
+                                )
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Icon(
+                        Icons.AutoMirrored.Filled.ArrowForward,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
             }
         }
 

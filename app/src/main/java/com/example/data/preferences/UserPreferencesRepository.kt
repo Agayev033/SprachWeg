@@ -35,9 +35,29 @@ data class UserSettings(
     val preferredAiProvider: AiProviderType = AiProviderType.GEMINI_BUILTIN,
     val customApiBaseUrl: String = "https://api.openai.com/v1/",
     val customApiModel: String = "gpt-4o-mini",
+    val geminiBuiltinModel: String = "gemini-4-hydrogen",
+    val providerBaseUrls: Map<String, String> = emptyMap(),
+    val providerModels: Map<String, String> = emptyMap(),
     val activeGgufModelId: String = "",
     val micPrivacyAccepted: Boolean = false,
-)
+    val downloadFolderUri: String = "",
+    val downloadFolderLabel: String = "",
+) {
+    fun baseUrlFor(provider: AiProviderType, fallbackDefault: String): String {
+        val stored = providerBaseUrls[provider.id]?.trim()
+        if (!stored.isNullOrBlank()) return stored
+        if (provider == AiProviderType.CUSTOM_COMPAT && customApiBaseUrl.isNotBlank()) return customApiBaseUrl
+        return fallbackDefault
+    }
+
+    fun modelFor(provider: AiProviderType, fallbackDefault: String): String {
+        if (provider == AiProviderType.GEMINI_BUILTIN) return geminiBuiltinModel.ifBlank { fallbackDefault }
+        val stored = providerModels[provider.id]?.trim()
+        if (!stored.isNullOrBlank()) return stored
+        if (provider == AiProviderType.CUSTOM_COMPAT && customApiModel.isNotBlank()) return customApiModel
+        return fallbackDefault
+    }
+}
 
 class UserPreferencesRepository(private val context: Context) {
 
@@ -58,8 +78,14 @@ class UserPreferencesRepository(private val context: Context) {
         val AI_PROVIDER = stringPreferencesKey("ai_provider")
         val CUSTOM_BASE_URL = stringPreferencesKey("custom_base_url")
         val CUSTOM_MODEL = stringPreferencesKey("custom_model")
+        val GEMINI_BUILTIN_MODEL = stringPreferencesKey("gemini_builtin_model")
         val ACTIVE_GGUF_ID = stringPreferencesKey("active_gguf_id")
         val MIC_PRIVACY_ACCEPTED = booleanPreferencesKey("mic_privacy_accepted")
+        val DOWNLOAD_FOLDER_URI = stringPreferencesKey("download_folder_uri")
+        val DOWNLOAD_FOLDER_LABEL = stringPreferencesKey("download_folder_label")
+
+        fun providerBaseUrlKey(providerId: String) = stringPreferencesKey("ai_base_url_$providerId")
+        fun providerModelKey(providerId: String) = stringPreferencesKey("ai_model_$providerId")
     }
 
     val settingsFlow: Flow<UserSettings> = context.dataStore.data.map { prefs ->
@@ -71,6 +97,16 @@ class UserPreferencesRepository(private val context: Context) {
             storedSupport = storedSupport,
             isExplicitOverride = isSupportExplicit,
         )
+        val baseUrls = buildMap {
+            AiProviderType.entries.forEach { p ->
+                prefs[Keys.providerBaseUrlKey(p.id)]?.let { if (it.isNotBlank()) put(p.id, it) }
+            }
+        }
+        val models = buildMap {
+            AiProviderType.entries.forEach { p ->
+                prefs[Keys.providerModelKey(p.id)]?.let { if (it.isNotBlank()) put(p.id, it) }
+            }
+        }
         UserSettings(
             onboardingCompleted = prefs[Keys.ONBOARDING_DONE] ?: false,
             uiLanguage = uiLang,
@@ -87,8 +123,13 @@ class UserPreferencesRepository(private val context: Context) {
             preferredAiProvider = AiProviderType.fromId(prefs[Keys.AI_PROVIDER] ?: "gemini"),
             customApiBaseUrl = prefs[Keys.CUSTOM_BASE_URL] ?: "https://api.openai.com/v1/",
             customApiModel = prefs[Keys.CUSTOM_MODEL] ?: "gpt-4o-mini",
+            geminiBuiltinModel = prefs[Keys.GEMINI_BUILTIN_MODEL] ?: "gemini-4-hydrogen",
+            providerBaseUrls = baseUrls,
+            providerModels = models,
             activeGgufModelId = prefs[Keys.ACTIVE_GGUF_ID] ?: "",
             micPrivacyAccepted = prefs[Keys.MIC_PRIVACY_ACCEPTED] ?: false,
+            downloadFolderUri = prefs[Keys.DOWNLOAD_FOLDER_URI] ?: "",
+            downloadFolderLabel = prefs[Keys.DOWNLOAD_FOLDER_LABEL] ?: "",
         )
     }
 
@@ -203,6 +244,37 @@ class UserPreferencesRepository(private val context: Context) {
         context.dataStore.edit {
             it[Keys.CUSTOM_BASE_URL] = baseUrl.trim()
             it[Keys.CUSTOM_MODEL] = model.trim()
+            it[Keys.providerBaseUrlKey(AiProviderType.CUSTOM_COMPAT.id)] = baseUrl.trim()
+            it[Keys.providerModelKey(AiProviderType.CUSTOM_COMPAT.id)] = model.trim()
+        }
+    }
+
+    suspend fun setProviderConfig(provider: AiProviderType, baseUrl: String, model: String) {
+        val cleanUrl = baseUrl.trim()
+        val cleanModel = model.trim()
+        context.dataStore.edit {
+            if (provider == AiProviderType.GEMINI_BUILTIN) {
+                it[Keys.GEMINI_BUILTIN_MODEL] = cleanModel.ifBlank { "gemini-4-hydrogen" }
+                return@edit
+            }
+            if (cleanUrl.isNotEmpty()) {
+                it[Keys.providerBaseUrlKey(provider.id)] = cleanUrl
+                if (provider == AiProviderType.CUSTOM_COMPAT) it[Keys.CUSTOM_BASE_URL] = cleanUrl
+            } else {
+                it.remove(Keys.providerBaseUrlKey(provider.id))
+            }
+            if (cleanModel.isNotEmpty()) {
+                it[Keys.providerModelKey(provider.id)] = cleanModel
+                if (provider == AiProviderType.CUSTOM_COMPAT) it[Keys.CUSTOM_MODEL] = cleanModel
+            } else {
+                it.remove(Keys.providerModelKey(provider.id))
+            }
+        }
+    }
+
+    suspend fun setGeminiBuiltinModel(modelId: String) {
+        context.dataStore.edit {
+            it[Keys.GEMINI_BUILTIN_MODEL] = modelId.trim().ifBlank { "gemini-4-hydrogen" }
         }
     }
 
@@ -212,5 +284,19 @@ class UserPreferencesRepository(private val context: Context) {
 
     suspend fun setMicPrivacyAccepted(accepted: Boolean) {
         context.dataStore.edit { it[Keys.MIC_PRIVACY_ACCEPTED] = accepted }
+    }
+
+    suspend fun setDownloadFolder(uri: String, label: String) {
+        context.dataStore.edit {
+            it[Keys.DOWNLOAD_FOLDER_URI] = uri.trim()
+            it[Keys.DOWNLOAD_FOLDER_LABEL] = label.trim()
+        }
+    }
+
+    suspend fun resetDownloadFolder() {
+        context.dataStore.edit {
+            it.remove(Keys.DOWNLOAD_FOLDER_URI)
+            it.remove(Keys.DOWNLOAD_FOLDER_LABEL)
+        }
     }
 }

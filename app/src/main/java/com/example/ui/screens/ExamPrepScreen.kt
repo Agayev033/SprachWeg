@@ -1,6 +1,11 @@
 package com.example.ui.screens
 
+import android.content.Intent
+import android.net.Uri
+import android.provider.OpenableColumns
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -12,17 +17,23 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.FileOpen
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,45 +45,33 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.example.core.CefrLevel
 import com.example.core.LocalAppStrings
 import com.example.data.database.ExamAttemptEntity
+import com.example.data.exams.ExamQuestionItem
+import com.example.data.exams.SeedExamBank
 import com.example.ui.components.CefrBadge
 import com.example.ui.components.EditorialCard
 import com.example.ui.components.SubScreenHeader
 import kotlinx.coroutines.delay
-
-private data class ExamQuestion(val prompt: String, val options: List<String>, val correctIndex: Int)
-
-private val sampleExamQuestions: Map<String, List<ExamQuestion>> = mapOf(
-    "Lesen" to listOf(
-        ExamQuestion("Schild am Bahnhof: 'Rauchen verboten.' Was bedeutet das?", listOf("Rauchen ist erlaubt", "Man darf hier nicht rauchen", "Hier gibt es Zigaretten"), 1),
-        ExamQuestion("E-Mail: 'Können wir unseren Termin auf Dienstag verschieben?'", listOf("Der Termin wird abgesagt", "Ein neuer Tag wird vorgeschlagen", "Der Termin findet heute statt"), 1),
-        ExamQuestion("Artikel: 'Obwohl die Digitalisierung steigt, bleibt der Dialog zentral.'", listOf("Digitalisierung ersetzt Dialoge", "Trotz Digitalisierung bleibt Austausch wichtig", "Dialoge sind veraltet"), 1),
-    ),
-    "Hören" to listOf(
-        ExamQuestion("Ansage: 'Der ICE nach München fährt heute von Gleis 7 ab.'", listOf("Gleis 4", "Gleis 7", "Gleis 10"), 1),
-        ExamQuestion("Dialog: 'Ich möchte einen Termin am Freitagvormittag.'", listOf("Abends", "Morgens/Vormittags", "Am Wochenende"), 1),
-    ),
-    "Schreiben" to listOf(
-        ExamQuestion("Formelle Anrede in einer Bewerbungs-E-Mail:", listOf("Hey Chef!", "Sehr geehrte Damen und Herren,", "Hallo du,"), 1),
-        ExamQuestion("Höflicher Schlussgruß im Geschäftsbrief:", listOf("Tschüss!", "Bis gleich", "Mit freundlichen Grüßen"), 2),
-    ),
-    "Sprechen" to listOf(
-        ExamQuestion("Wie bittet man höflich um Wiederholung?", listOf("Was?", "Könnten Sie das bitte wiederholen?", "Sag nochmal."), 1),
-        ExamQuestion("Wie leitet man seine Meinung auf B1/B2 ein?", listOf("Meiner Meinung nach ...", "Ich essen ...", "Weil gut ..."), 0),
-    ),
-)
+import java.io.BufferedReader
+import java.io.InputStreamReader
 
 @Composable
 fun ExamPrepScreen(
     attempts: List<ExamAttemptEntity>,
+    questionBank: List<ExamQuestionItem> = SeedExamBank.builtInCoreQuestions,
     onBack: () -> Unit,
     onRecordAttempt: (String, CefrLevel, String, Int, Int, Int) -> Unit,
+    onOpenExamDownloads: () -> Unit = {},
+    onImportExamJson: (String, String) -> Unit = { _, _ -> },
 ) {
     BackHandler { onBack() }
     val strings = LocalAppStrings.current
+    val context = LocalContext.current
     var board by remember { mutableStateOf("Goethe") }
     var level by remember { mutableStateOf(CefrLevel.A1) }
     var skill by remember { mutableStateOf("Lesen") }
@@ -81,7 +80,49 @@ fun ExamPrepScreen(
     var answers by remember { mutableStateOf<Map<Int, Int>>(emptyMap()) }
     var submitted by remember { mutableStateOf(false) }
 
-    val questions = sampleExamQuestions[skill].orEmpty()
+    val jsonPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            var displayName = "exam_pack.json"
+            context.contentResolver.query(uri, null, null, null, null)?.use { cursor ->
+                val idx = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                if (idx >= 0 && cursor.moveToFirst()) {
+                    displayName = cursor.getString(idx) ?: displayName
+                }
+            }
+            val raw = runCatching {
+                context.contentResolver.openInputStream(uri)?.use { input ->
+                    BufferedReader(InputStreamReader(input, Charsets.UTF_8)).readText()
+                }.orEmpty()
+            }.getOrDefault("")
+            if (raw.isNotBlank()) onImportExamJson(raw, displayName)
+        }
+    }
+
+    val boardExact = remember(questionBank, board, level, skill) {
+        questionBank.filter {
+            it.board.equals(board, ignoreCase = true) &&
+                it.cefrLevel.equals(level.code, ignoreCase = true) &&
+                it.skill.equals(skill, ignoreCase = true)
+        }
+    }
+    val boardSkill = remember(questionBank, board, skill) {
+        questionBank.filter {
+            it.board.equals(board, ignoreCase = true) && it.skill.equals(skill, ignoreCase = true)
+        }
+    }
+    val exactMatches = remember(questionBank, level, skill) {
+        questionBank.filter { it.cefrLevel.equals(level.code, ignoreCase = true) && it.skill.equals(skill, ignoreCase = true) }
+    }
+    val questions = remember(boardExact, boardSkill, exactMatches, questionBank, skill) {
+        when {
+            boardExact.isNotEmpty() -> boardExact
+            boardSkill.isNotEmpty() -> boardSkill
+            exactMatches.isNotEmpty() -> exactMatches
+            else -> questionBank.filter { it.skill.equals(skill, ignoreCase = true) }.take(6)
+        }
+    }
 
     LaunchedEffect(started, submitted) {
         if (started && !submitted) {
@@ -99,7 +140,7 @@ fun ExamPrepScreen(
     ) {
         SubScreenHeader(
             title = strings.examPrepTitle,
-            subtitle = "Goethe · TELC · ÖSD simulations",
+            subtitle = "${questionBank.size} items · Goethe · TELC · DTZ · ÖSD · TestDaF",
             onBack = onBack,
         )
         LazyColumn(
@@ -119,17 +160,54 @@ fun ExamPrepScreen(
                     }
                 }
             }
+
+            // Download & Import Exam DB actions
             item {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("Goethe", "TELC", "ÖSD").forEach { b ->
-                        FilterChip(selected = board == b, onClick = { board = b; started = false; submitted = false }, label = { Text(b) })
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    OutlinedButton(
+                        onClick = onOpenExamDownloads,
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(48.dp)
+                            .testTag("exam_download_packs_btn"),
+                    ) {
+                        Icon(Icons.Filled.Download, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Download DBs", maxLines = 1)
+                    }
+                    OutlinedButton(
+                        onClick = { jsonPicker.launch(arrayOf("application/json", "*/*")) },
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(48.dp)
+                            .testTag("exam_import_json_btn"),
+                    ) {
+                        Icon(Icons.Filled.FileOpen, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Import JSON", maxLines = 1)
+                    }
+                }
+            }
+
+            item {
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    listOf("Goethe", "TELC", "DTZ", "ÖSD", "TestDaF").forEach { b ->
+                        FilterChip(selected = board == b, onClick = { board = b; started = false; submitted = false; answers = emptyMap() }, label = { Text(b) })
                     }
                 }
             }
             item {
                 Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(CefrLevel.A1, CefrLevel.A2, CefrLevel.B1, CefrLevel.B2, CefrLevel.C1, CefrLevel.C2).forEach { lvl ->
-                        FilterChip(selected = level == lvl, onClick = { level = lvl }, label = { Text(lvl.code) })
+                        FilterChip(selected = level == lvl, onClick = { level = lvl; started = false; submitted = false; answers = emptyMap() }, label = { Text(lvl.code) })
                     }
                 }
             }
@@ -146,8 +224,14 @@ fun ExamPrepScreen(
                     EditorialCard(modifier = Modifier.fillMaxWidth()) {
                         Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Text("$board-Zertifikat ${level.code} · $skill", style = MaterialTheme.typography.headlineMedium)
-                            Text("${questions.size} original practice items with timer and local score history.", style = MaterialTheme.typography.bodyMedium)
-                            Button(onClick = { started = true; elapsedSec = 0; answers = emptyMap(); submitted = false }) {
+                            Text(
+                                "${questions.size} practice items ready (${if (exactMatches.isNotEmpty()) "exact ${level.code} match" else "mixed $skill bank — install more packs for dedicated ${level.code} items"}).",
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                            Button(
+                                onClick = { started = true; elapsedSec = 0; answers = emptyMap(); submitted = false },
+                                enabled = questions.isNotEmpty(),
+                            ) {
                                 Text("Start timed simulation")
                             }
                         }
@@ -164,6 +248,10 @@ fun ExamPrepScreen(
                     item {
                         EditorialCard(modifier = Modifier.fillMaxWidth()) {
                             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    CefrBadge(q.cefrLevel)
+                                    Text(q.packTitle, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
                                 Text("${qIdx + 1}. ${q.prompt}", style = MaterialTheme.typography.titleMedium)
                                 q.options.forEachIndexed { oIdx, opt ->
                                     val chosen = answers[qIdx] == oIdx
@@ -180,6 +268,13 @@ fun ExamPrepScreen(
                                     ) {
                                         Text(opt, modifier = Modifier.padding(12.dp))
                                     }
+                                }
+                                if (submitted && q.explanation.isNotBlank()) {
+                                    Text(
+                                        q.explanation,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.primary,
+                                    )
                                 }
                             }
                         }
@@ -201,6 +296,32 @@ fun ExamPrepScreen(
                         EditorialCard(modifier = Modifier.fillMaxWidth(), containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.5f)) {
                             Text("Result: $score / ${questions.size} (${elapsedSec}s) saved locally.", modifier = Modifier.padding(16.dp), style = MaterialTheme.typography.titleMedium)
                         }
+                    }
+                }
+            }
+
+            // Official Exam Portals & Community AnkiWeb Decks
+            item { Text("Official Exam Portals & AnkiWeb Decks", style = MaterialTheme.typography.titleMedium) }
+            items(SeedExamBank.officialGoetheLinks, key = { it.url }) { link ->
+                EditorialCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = {
+                        runCatching {
+                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link.url)))
+                        }
+                    },
+                ) {
+                    Row(
+                        modifier = Modifier.padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        CefrBadge(link.level)
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(link.title, style = MaterialTheme.typography.titleSmall)
+                            Text(link.subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = "Open official Goethe page", tint = MaterialTheme.colorScheme.primary)
                     }
                 }
             }

@@ -47,6 +47,7 @@ enum class ThemeMode(val key: String) {
 
 enum class AiProviderType(val id: String, val displayName: String, val requiresKey: Boolean) {
     GEMINI_BUILTIN("gemini", "Gemini (Built-in)", false),
+    GEMINI_BYOK("gemini_api", "Gemini (API Key)", true),
     LOCAL_GGUF("gguf", "Local GGUF Model", false),
     OPENAI("openai", "OpenAI API", true),
     ANTHROPIC("anthropic", "Anthropic Claude", true),

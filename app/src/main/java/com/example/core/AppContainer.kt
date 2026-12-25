@@ -2,9 +2,11 @@ package com.example.core
 
 import android.content.Context
 import com.example.data.ai.AiTutorRepository
+import com.example.data.anki.AnkiCardManager
 import com.example.data.backup.LocalBackupManager
 import com.example.data.database.SprachWegDatabase
 import com.example.data.downloads.AppDownloadManager
+import com.example.data.exams.ExamDatabaseManager
 import com.example.data.preferences.UserPreferencesRepository
 import com.example.data.security.KeystoreSecretVault
 import com.example.data.seed.DatabaseSeeder
@@ -20,6 +22,8 @@ class AppContainer(context: Context) {
     val downloadManager: AppDownloadManager = AppDownloadManager(appContext, database.downloadDao(), networkMonitor)
     val aiTutor: AiTutorRepository = AiTutorRepository(secretVault, database.downloadDao())
     val backupManager: LocalBackupManager = LocalBackupManager(database)
+    val ankiManager: AnkiCardManager = AnkiCardManager(appContext)
+    val examDbManager: ExamDatabaseManager = ExamDatabaseManager(appContext)
     val tts: GermanTtsController = GermanTtsController(appContext)
 
     fun dispose() {

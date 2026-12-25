@@ -1,6 +1,10 @@
 package com.example.ui.screens
 
+import android.net.Uri
+import android.provider.OpenableColumns
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -12,14 +16,21 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.FileDownload
+import androidx.compose.material.icons.filled.FileUpload
 import androidx.compose.material.icons.filled.Style
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,9 +38,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -47,6 +60,7 @@ import com.example.ui.components.EditorialCard
 import com.example.ui.components.EmptyStatePanel
 import com.example.ui.components.GenderBadge
 import com.example.ui.components.SubScreenHeader
+import kotlinx.coroutines.launch
 
 @Composable
 fun FlashcardsScreen(
@@ -56,23 +70,64 @@ fun FlashcardsScreen(
     onBack: () -> Unit,
     onRate: (FlashcardEntity, ReviewRating) -> Unit,
     onSpeak: (String) -> Unit,
+    onImportAnki: (Uri, String) -> Unit = { _, _ -> },
+    buildAnkiExportTsv: suspend () -> String = { "" },
+    onOpenDeckDownloads: () -> Unit = {},
 ) {
     BackHandler { onBack() }
     val strings = LocalAppStrings.current
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val support = settings.supportLanguage
     var mode by remember { mutableStateOf("all") }
     var revealed by remember { mutableStateOf(false) }
     var reviewedInSession by remember { mutableIntStateOf(0) }
 
+    val importAnkiLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            var displayName = "deck.txt"
+            context.contentResolver.query(uri, null, null, null, null)?.use { cursor ->
+                val idx = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                if (idx >= 0 && cursor.moveToFirst()) {
+                    displayName = cursor.getString(idx) ?: displayName
+                }
+            }
+            onImportAnki(uri, displayName)
+        }
+    }
+
+    val exportAnkiLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("text/tab-separated-values")
+    ) { uri ->
+        if (uri != null) {
+            scope.launch {
+                val tsv = buildAnkiExportTsv()
+                runCatching {
+                    context.contentResolver.openOutputStream(uri)?.use { out ->
+                        out.write(tsv.toByteArray(Charsets.UTF_8))
+                    }
+                }
+            }
+        }
+    }
+
     val dueCards = remember(allCards, mode) {
         val now = System.currentTimeMillis()
         allCards.filter { card ->
-            val modeOk = mode == "all" || card.cardType == mode
+            val modeOk = when (mode) {
+                "all" -> true
+                "anki" -> card.id.startsWith("anki_")
+                "decks" -> card.id.startsWith("deck_")
+                else -> card.cardType == mode
+            }
             modeOk && card.nextReviewAt <= now
         }
     }
+    val ankiCount = remember(allCards) { allCards.count { it.id.startsWith("anki_") } }
+    val deckCardCount = remember(allCards) { allCards.count { it.id.startsWith("deck_") } }
     val current = dueCards.firstOrNull()
-
     val vocabById = remember(allVocab) { allVocab.associateBy { it.id } }
 
     Column(
@@ -86,15 +141,60 @@ fun FlashcardsScreen(
             onBack = onBack,
         )
 
+        // Anki import/export + Download Decks action bar
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .horizontalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp),
+                .padding(horizontal = 16.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            OutlinedButton(
+                onClick = onOpenDeckDownloads,
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier
+                    .height(48.dp)
+                    .testTag("flashcards_download_decks_btn"),
+            ) {
+                Icon(Icons.Filled.Download, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("Get Decks", maxLines = 1)
+            }
+            OutlinedButton(
+                onClick = { importAnkiLauncher.launch(arrayOf("*/*")) },
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier
+                    .height(48.dp)
+                    .testTag("anki_import_btn"),
+            ) {
+                Icon(Icons.Filled.FileUpload, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("Import Anki", maxLines = 1)
+            }
+            OutlinedButton(
+                onClick = { exportAnkiLauncher.launch("sprachweg_anki_deck.txt") },
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier
+                    .height(48.dp)
+                    .testTag("anki_export_btn"),
+            ) {
+                Icon(Icons.Filled.FileDownload, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("Export TSV", maxLines = 1)
+            }
+        }
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             listOf(
                 "all" to strings.cardModeAllDue,
+                "decks" to "Decks ($deckCardCount)",
+                "anki" to "Anki ($ankiCount)",
                 "de_to_support" to "DE → ${support.shortCode}",
                 "reverse" to strings.cardModeReverse,
                 "article" to strings.cardModeArticles,
@@ -108,13 +208,17 @@ fun FlashcardsScreen(
             }
         }
 
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(10.dp))
 
         if (current == null) {
             EmptyStatePanel(
                 icon = Icons.Filled.Style,
                 title = strings.flashcardsCaughtUpTitle,
-                subtitle = strings.flashcardsCaughtUpBody,
+                subtitle = when (mode) {
+                    "anki" -> "Tap 'Import Anki' above to load a .txt, .tsv, .csv, or legacy .apkg deck."
+                    "decks" -> "Tap 'Get Decks' above to install Goethe, telc/DTZ, ÖSD & TestDaF flashcard decks."
+                    else -> strings.flashcardsCaughtUpBody
+                },
             )
         } else {
             AnimatedContent(
@@ -140,6 +244,7 @@ fun FlashcardsScreen(
                     ) {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             CefrBadge(current.cefrLevel)
+                            if (current.id.startsWith("anki_")) CefrBadge("Anki")
                             if (isRevealed && current.article.isNotBlank()) GenderBadge(current.article)
                         }
                         Spacer(Modifier.height(16.dp))
@@ -198,21 +303,26 @@ fun FlashcardsScreen(
                                     if (current.ipa.isNotBlank()) {
                                         Text(current.ipa, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                                     }
-                                    Text(
-                                        "EN: ${current.backEn}  •  AZ: ${current.backAz}  •  TR: ${current.backTr}",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        textAlign = TextAlign.Center,
-                                    )
-                                    if (current.exampleDe.isNotBlank()) {
-                                        Spacer(Modifier.height(4.dp))
-                                        Text(current.exampleDe, style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center)
+                                    if (current.backEn != current.backAz || current.backEn != current.backTr) {
                                         Text(
-                                            pickLocalized(support, current.exampleEn, current.exampleAz, current.exampleTr),
+                                            "EN: ${current.backEn}  •  AZ: ${current.backAz}  •  TR: ${current.backTr}",
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             textAlign = TextAlign.Center,
                                         )
+                                    }
+                                    if (current.exampleDe.isNotBlank()) {
+                                        Spacer(Modifier.height(4.dp))
+                                        Text(current.exampleDe, style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center)
+                                        val exLoc = pickLocalized(support, current.exampleEn, current.exampleAz, current.exampleTr)
+                                        if (exLoc.isNotBlank()) {
+                                            Text(
+                                                exLoc,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                textAlign = TextAlign.Center,
+                                            )
+                                        }
                                     }
                                 }
                             }

@@ -22,21 +22,19 @@ class DatabaseSeeder(private val db: SprachWegDatabase) {
         if (db.grammarDao().count() == 0) {
             db.grammarDao().insertAllIgnore(SeedGrammar.topics)
         }
-        if (db.dwDao().count() == 0) {
-            db.dwDao().insertAllIgnore(SeedDwAndMedia.dwResources)
-        }
+        // Always merge official course links & provenance records with IGNORE so existing installs
+        // receive newly added courses (VHS, Goethe, COERLL, etc.) while keeping user bookmarks/progress.
+        db.dwDao().insertAllIgnore(SeedDwAndMedia.dwResources)
         if (db.mediaContentDao().count() == 0) {
             db.mediaContentDao().insertAllIgnore(SeedDwAndMedia.listeningReadingItems)
         }
-        if (db.downloadDao().count() == 0) {
-            db.downloadDao().insertAllIgnore(SeedDwAndMedia.downloadCatalog)
-        }
+        // Always merge catalog items with IGNORE so existing installs pick up new GGUF models & exam packs
+        // without touching any user download status or local paths.
+        db.downloadDao().insertAllIgnore(SeedDwAndMedia.downloadCatalog)
         if (db.progressDao().achievementCount() == 0) {
             db.progressDao().insertAchievementsIgnore(SeedDwAndMedia.achievements)
         }
-        if (db.progressDao().researchCount() == 0) {
-            db.progressDao().insertResearchIgnore(SeedDwAndMedia.researchItems)
-        }
+        db.progressDao().insertResearchIgnore(SeedDwAndMedia.researchItems)
         if (db.flashcardDao().count() == 0) {
             val generatedCards = buildFlashcardsFromVocab(SeedVocabulary.entries)
             db.flashcardDao().insertAllIgnore(generatedCards)

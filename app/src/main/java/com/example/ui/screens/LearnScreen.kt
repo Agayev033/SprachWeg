@@ -59,6 +59,7 @@ fun LearnScreen(
     onOpenGrammar: () -> Unit,
     onOpenListeningReading: () -> Unit,
     onSpeak: (String) -> Unit,
+    onOpenCourseDownloads: () -> Unit = {},
 ) {
     val strings = LocalAppStrings.current
     val support = settings.supportLanguage
@@ -106,6 +107,45 @@ fun LearnScreen(
                         Spacer(Modifier.height(6.dp))
                         Text(strings.listeningReadingTitle, style = MaterialTheme.typography.titleSmall)
                     }
+                }
+            }
+        }
+
+        // Offline installable course packs shortcut
+        item {
+            EditorialCard(
+                modifier = Modifier.fillMaxWidth(),
+                onClick = onOpenCourseDownloads,
+                containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f),
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = null, tint = MaterialTheme.colorScheme.secondary)
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            pickLocalized(
+                                support,
+                                "Install Extra Offline Courses",
+                                "Əlavə oflayn kurslar quraşdır",
+                                "Ek Çevrimdışı Kurslar Kur",
+                            ),
+                            style = MaterialTheme.typography.titleSmall,
+                        )
+                        Text(
+                            pickLocalized(
+                                support,
+                                "6 original tracks (24 lessons): Story, Integration, Beruf B2, Grammar, D-A-CH & C1",
+                                "6 orijinal kurs (24 dərs): Hekayə, İnteqrasiya, Beruf B2, Qrammatika, D-A-CH və C1",
+                                "6 özgün kurs (24 ders): Hikâye, Uyum, Beruf B2, Dilbilgisi, D-A-CH ve C1",
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = strings.openLabel, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }

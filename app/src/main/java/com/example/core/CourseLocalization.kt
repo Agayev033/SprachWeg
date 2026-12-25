@@ -34,7 +34,7 @@ object CourseLocalization {
             SupportLanguage.AZ -> lessonQuizzesAz[lesson.id]
             SupportLanguage.TR -> lessonQuizzesTr[lesson.id]
             SupportLanguage.EN -> null
-        }
+        } ?: com.example.data.seed.SeedOfflineCoursePacks.localizedQuiz(lesson.id, support)
         return localized ?: LocalizedQuiz(lesson.quizQuestion, defaultOptions, lesson.fillBlankPromptDe)
     }
 
@@ -107,10 +107,30 @@ object CourseLocalization {
         "News & Reading" -> pickLocalized(support, category, "Xəbər və oxuma", "Haber ve okuma")
         "Authentic Video" -> pickLocalized(support, category, "Real video", "Gerçek video")
         "Slow Audio News" -> pickLocalized(support, category, "Yavaş audio xəbərlər", "Yavaş sesli haberler")
+        "Full Course Portal" -> pickLocalized(support, category, "Tam kurs portalı", "Tam kurs portalı")
+        "Workplace German" -> pickLocalized(support, category, "İş alman dili", "İş Almancası")
+        "Exercises & Practice" -> pickLocalized(support, category, "Məşqlər və tapşırıqlar", "Alıştırmalar")
+        "Learning Game & App" -> pickLocalized(support, category, "Oyun və tətbiq", "Oyun ve uygulama")
+        "Open Textbook (CC)" -> pickLocalized(support, category, "Açıq dərslik (CC)", "Açık ders kitabı (CC)")
+        "Grammar Reference" -> pickLocalized(support, category, "Qrammatika bələdçisi", "Dilbilgisi rehberi")
+        "Podcast & Transcripts" -> pickLocalized(support, category, "Podkast və transkript", "Podcast ve transkript")
+        "Exam Board Portal" -> pickLocalized(support, category, "Rəsmi imtahan portalı", "Resmi sınav portalı")
         else -> category
     }
 
     fun dwLocalizedLicense(status: String, support: SupportLanguage): String = when {
+        status.contains("CC BY", ignoreCase = true) ->
+            pickLocalized(support, status, "Açıq lisenziya (CC BY 4.0) — UT Austin COERLL", "Açık lisans (CC BY 4.0) — UT Austin COERLL")
+        status.contains("BAMF", ignoreCase = true) || status.contains("vhs", ignoreCase = true) ->
+            pickLocalized(support, status, "Pulsuz dövlət portalı (DVV/BAMF) — xarici keçid", "Ücretsiz kamu portalı (DVV/BAMF) — harici bağlantı")
+        status.contains("Goethe", ignoreCase = true) ->
+            pickLocalized(support, status, "Rəsmi Goethe-Institut — pulsuz onlayn giriş", "Resmi Goethe-Institut — ücretsiz çevrimiçi erişim")
+        status.contains("Schubert", ignoreCase = true) ->
+            pickLocalized(support, status, "Pulsuz nəşriyyat məşqləri — xarici keçid", "Ücretsiz yayınevi alıştırmaları — harici bağlantı")
+        status.contains("telc", ignoreCase = true) || status.contains("TestDaF", ignoreCase = true) || status.contains("ÖSD", ignoreCase = true) ->
+            pickLocalized(support, status, "Rəsmi imtahan təşkilatı — xarici keçid", "Resmi sınav kurumu — harici bağlantı")
+        status.contains("Public free", ignoreCase = true) || status.contains("Free web", ignoreCase = true) ->
+            pickLocalized(support, status, "Pulsuz veb resursu — xarici keçid", "Ücretsiz web kaynağı — harici bağlantı")
         status.contains("streaming only", ignoreCase = true) ->
             pickLocalized(support, status, "Rəsmi DW — yalnız onlayn izləmə (DRM/müəllif hüquqları qorunur)", "Resmi DW — yalnızca çevrimiçi izleme (DRM/telif korunur)")
         status.contains("podcast", ignoreCase = true) ->
@@ -120,10 +140,11 @@ object CourseLocalization {
         status.contains("Transcript", ignoreCase = true) ->
             pickLocalized(support, status, "Rəsmi DW — transkript və audio DW portalında", "Resmi DW — transkript ve ses DW portalında")
         else ->
-            pickLocalized(support, status, "Rəsmi DW — onlayn izləmə / xarici keçid", "Resmi DW — çevrimiçi izleme / harici bağlantı")
+            pickLocalized(support, status, "Rəsmi mənbə — onlayn / xarici keçid", "Resmi kaynak — çevrimiçi / harici bağlantı")
     }
 
     fun dwPortalUrl(baseEnUrl: String, uiLanguage: UiLanguage, support: SupportLanguage): String {
+        if (!baseEnUrl.contains("learngerman.dw.com/en/")) return baseEnUrl
         val targetLocale = when {
             uiLanguage == UiLanguage.DE -> "de"
             uiLanguage == UiLanguage.TR || support == SupportLanguage.TR -> "tr"

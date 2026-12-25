@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import android.os.Environment
 import android.os.StatFs
+import android.provider.DocumentsContract
 import android.util.Log
 import com.example.core.NetworkMonitor
 import com.example.data.database.DownloadDao
@@ -30,6 +31,46 @@ data class StorageSummary(
     val freeDeviceBytes: Long,
 )
 
+object DownloadFolderHelper {
+    const val DEFAULT_LABEL = "App Internal Storage (Default)"
+
+    fun formatFolderLabel(customUri: String, customLabel: String): String {
+        if (customUri.isBlank()) return DEFAULT_LABEL
+        if (customLabel.isNotBlank()) return customLabel
+        val lastSeg = runCatching {
+            val decoded = Uri.decode(customUri)
+            decoded.substringAfterLast('/').substringAfterLast(':').ifBlank { decoded }
+        }.getOrDefault(customUri)
+        return lastSeg.ifBlank { DEFAULT_LABEL }
+    }
+
+    fun readableTreeLabel(treeUri: Uri): String {
+        val docId = runCatching { DocumentsContract.getTreeDocumentId(treeUri) }.getOrNull().orEmpty()
+        if (docId.isNotBlank()) {
+            val parts = docId.split(':', limit = 2)
+            val root = if (parts[0].equals("primary", ignoreCase = true)) "Internal" else parts[0]
+            val path = parts.getOrNull(1)?.trim('/')?.ifBlank { "Root" } ?: "Root"
+            return "$root / $path"
+        }
+        return treeUri.lastPathSegment?.substringAfterLast(':')?.ifBlank { "Selected Folder" } ?: "Selected Folder"
+    }
+
+    fun extensionFor(category: String, mimeType: String, remoteUrl: String): String {
+        val lowerUrl = remoteUrl.lowercase()
+        val lowerMime = mimeType.lowercase()
+        return when {
+            category == "gguf_model" || lowerUrl.endsWith(".gguf") -> ".gguf"
+            lowerMime.contains("audio/mpeg") || lowerUrl.endsWith(".mp3") -> ".mp3"
+            lowerMime.contains("video/mp4") || lowerUrl.endsWith(".mp4") -> ".mp4"
+            lowerMime.contains("video/webm") || lowerUrl.endsWith(".webm") -> ".webm"
+            lowerMime.contains("audio/ogg") || lowerUrl.endsWith(".ogg") -> ".ogg"
+            lowerMime.contains("tab-separated") || lowerUrl.endsWith(".tsv") -> ".tsv"
+            lowerMime.contains("json") || lowerUrl.endsWith(".json") -> ".json"
+            else -> ".bin"
+        }
+    }
+}
+
 class AppDownloadManager(
     private val context: Context,
     private val downloadDao: DownloadDao,
@@ -37,6 +78,7 @@ class AppDownloadManager(
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val jobs = ConcurrentHashMap<String, Job>()
+    val subtitleManager = SubtitleBundleManager(context)
 
     private val client = OkHttpClient.Builder()
         .connectTimeout(20, TimeUnit.SECONDS)
@@ -46,8 +88,16 @@ class AppDownloadManager(
 
     private fun modelsDir(): File = File(context.filesDir, "models").apply { mkdirs() }
     private fun packsDir(): File = File(context.filesDir, "packs").apply { mkdirs() }
+    private fun mediaDir(): File = File(context.filesDir, "media").apply { mkdirs() }
 
-    fun startOrResume(itemId: String, wifiOnly: Boolean) {
+    fun defaultFolderDisplayPath(): String = File(context.filesDir, "downloads").absolutePath
+
+    fun startOrResume(
+        itemId: String,
+        wifiOnly: Boolean,
+        customTreeUri: String = "",
+        subtitleUrl: String = "",
+    ) {
         if (jobs[itemId]?.isActive == true) return
         val job = scope.launch {
             val item = downloadDao.getById(itemId) ?: return@launch
@@ -73,9 +123,27 @@ class AppDownloadManager(
                 return@launch
             }
 
-            val ext = if (item.category == "gguf_model") ".gguf" else ".bin"
-            val targetDir = if (item.category == "gguf_model") modelsDir() else packsDir()
-            val outFile = if (item.localPath.isNotBlank()) File(item.localPath) else File(targetDir, "${item.id}$ext")
+            val ext = DownloadFolderHelper.extensionFor(item.category, item.mimeType, item.remoteUrl)
+            val fileName = "${item.id}$ext"
+
+            // Try user-chosen SAF folder first when configured (for fresh downloads).
+            val useSafTree = customTreeUri.isNotBlank() && !item.localPath.startsWith("/")
+            if (useSafTree) {
+                val safResult = downloadToSafFolder(item, customTreeUri, fileName, subtitleUrl)
+                if (safResult) return@launch
+            }
+
+            // Default app-private internal storage (supports byte-range resume).
+            val targetDir = when (item.category) {
+                "gguf_model" -> modelsDir()
+                "media_pack" -> mediaDir()
+                else -> packsDir()
+            }
+            val outFile = if (item.localPath.isNotBlank() && !item.localPath.startsWith("content://")) {
+                File(item.localPath)
+            } else {
+                File(targetDir, fileName)
+            }
             var existingBytes = if (outFile.exists()) outFile.length() else 0L
 
             try {
@@ -128,9 +196,18 @@ class AppDownloadManager(
                                     )
                                 }
                             }
+                            val subFile = if (subtitleUrl.isNotBlank()) {
+                                subtitleManager.downloadSubtitleForItem(itemId, subtitleUrl, customTreeUri)
+                            } else null
+                            val fallbackNote = when {
+                                useSafTree && subFile != null -> "Saved to default storage with bundled subtitle (.${subFile.extension})."
+                                useSafTree -> "Saved to default app storage (custom folder unavailable)."
+                                subFile != null -> "Bundled with subtitle file (${subFile.name})."
+                                else -> ""
+                            }
                             downloadDao.updateState(
                                 itemId, "completed", downloaded, maxOf(downloaded, totalBytes),
-                                outFile.absolutePath, "", System.currentTimeMillis()
+                                outFile.absolutePath, fallbackNote, System.currentTimeMillis()
                             )
                         }
                     }
@@ -156,6 +233,116 @@ class AppDownloadManager(
         jobs[itemId] = job
     }
 
+    private suspend fun downloadToSafFolder(
+        item: DownloadItemEntity,
+        treeUriString: String,
+        fileName: String,
+        subtitleUrl: String = "",
+    ): Boolean {
+        val docUri: Uri = try {
+            val treeUri = Uri.parse(treeUriString)
+            val parentDocId = DocumentsContract.getTreeDocumentId(treeUri)
+            val parentUri = DocumentsContract.buildDocumentUriUsingTree(treeUri, parentDocId)
+            val mime = item.mimeType.ifBlank { "application/octet-stream" }
+            if (item.localPath.startsWith("content://")) {
+                runCatching { DocumentsContract.deleteDocument(context.contentResolver, Uri.parse(item.localPath)) }
+            }
+            DocumentsContract.createDocument(context.contentResolver, parentUri, mime, fileName)
+                ?: return false
+        } catch (e: Exception) {
+            Log.w("DownloadManager", "Custom SAF folder unavailable, falling back to internal storage", e)
+            return false
+        }
+
+        return try {
+            downloadDao.updateState(
+                item.id, "downloading", 0L, item.totalBytes,
+                docUri.toString(), "", System.currentTimeMillis()
+            )
+            client.newCall(Request.Builder().url(item.remoteUrl).build()).execute().use { response ->
+                if (!response.isSuccessful) {
+                    runCatching { DocumentsContract.deleteDocument(context.contentResolver, docUri) }
+                    downloadDao.updateState(
+                        item.id, "failed", 0L, item.totalBytes, "",
+                        "Server returned HTTP ${response.code}", System.currentTimeMillis()
+                    )
+                    return true
+                }
+                val body = response.body ?: throw IllegalStateException("Empty download response.")
+                val totalBytes = body.contentLength().takeIf { it > 0 } ?: item.totalBytes
+                val outStream = context.contentResolver.openOutputStream(docUri, "w")
+                    ?: throw IllegalStateException("Cannot write to chosen folder.")
+                outStream.use { output ->
+                    body.byteStream().use { input ->
+                        val buffer = ByteArray(16 * 1024)
+                        var downloaded = 0L
+                        var lastUiPush = 0L
+                        while (true) {
+                            val read = input.read(buffer)
+                            if (read == -1) break
+                            output.write(buffer, 0, read)
+                            downloaded += read
+                            val now = System.currentTimeMillis()
+                            if (now - lastUiPush > 350L) {
+                                lastUiPush = now
+                                downloadDao.updateState(
+                                    item.id, "downloading", downloaded, totalBytes,
+                                    docUri.toString(), "", now
+                                )
+                            }
+                        }
+                        val subFile = if (subtitleUrl.isNotBlank()) {
+                            subtitleManager.downloadSubtitleForItem(item.id, subtitleUrl, treeUriString)
+                        } else null
+                        val note = if (subFile != null) "Bundled with subtitle file (${subFile.name})." else ""
+                        downloadDao.updateState(
+                            item.id, "completed", downloaded, maxOf(downloaded, totalBytes),
+                            docUri.toString(), note, System.currentTimeMillis()
+                        )
+                    }
+                }
+            }
+            true
+        } catch (e: CancellationException) {
+            runCatching { DocumentsContract.deleteDocument(context.contentResolver, docUri) }
+            downloadDao.updateState(
+                item.id, "paused", 0L, item.totalBytes, "",
+                "Paused", System.currentTimeMillis()
+            )
+            throw e
+        } catch (e: Exception) {
+            Log.e("DownloadManager", "SAF download failed for ${item.id}", e)
+            runCatching { DocumentsContract.deleteDocument(context.contentResolver, docUri) }
+            downloadDao.updateState(
+                item.id, "failed", 0L, item.totalBytes, "",
+                e.localizedMessage ?: "Download error", System.currentTimeMillis()
+            )
+            true
+        } finally {
+            jobs.remove(item.id)
+        }
+    }
+
+    suspend fun mirrorPackToCustomFolder(
+        customTreeUri: String,
+        fileName: String,
+        mimeType: String,
+        content: String,
+    ): Uri? = withContext(Dispatchers.IO) {
+        if (customTreeUri.isBlank()) return@withContext null
+        runCatching {
+            val treeUri = Uri.parse(customTreeUri)
+            val parentDocId = DocumentsContract.getTreeDocumentId(treeUri)
+            val parentUri = DocumentsContract.buildDocumentUriUsingTree(treeUri, parentDocId)
+            val docUri = DocumentsContract.createDocument(context.contentResolver, parentUri, mimeType, fileName)
+                ?: return@runCatching null
+            context.contentResolver.openOutputStream(docUri, "w")?.use {
+                it.write(content.toByteArray(Charsets.UTF_8))
+            }
+            docUri
+        }.getOrNull()
+    }
+
     fun pause(itemId: String) {
         jobs[itemId]?.cancel()
     }
@@ -163,11 +350,20 @@ class AppDownloadManager(
     suspend fun deleteDownload(itemId: String) = withContext(Dispatchers.IO) {
         jobs[itemId]?.cancel()
         val item = downloadDao.getById(itemId) ?: return@withContext
-        if (item.localPath.isNotBlank()) {
-            val file = File(item.localPath)
-            if (file.exists()) file.delete()
+        val isLinkedLocalMedia = item.integrityNote.startsWith("local_media_linked")
+        val isAnyLocalImport = item.category == "local_import" || item.integrityNote.startsWith("local_")
+        if (!isLinkedLocalMedia) {
+            if (item.localPath.startsWith("content://")) {
+                runCatching {
+                    DocumentsContract.deleteDocument(context.contentResolver, Uri.parse(item.localPath))
+                }
+            } else if (item.localPath.isNotBlank()) {
+                val file = File(item.localPath)
+                if (file.exists()) file.delete()
+            }
         }
-        if (item.category == "local_import") {
+        subtitleManager.deleteSubtitleForItem(itemId)
+        if (isAnyLocalImport) {
             downloadDao.deleteById(itemId)
         } else {
             downloadDao.updateState(
@@ -175,6 +371,70 @@ class AppDownloadManager(
             )
         }
     }
+
+    suspend fun importLocalMedia(uri: Uri, displayName: String, mimeType: String, sizeBytes: Long): Result<DownloadItemEntity> =
+        withContext(Dispatchers.IO) {
+            try {
+                val id = "media_import_${System.currentTimeMillis()}"
+                val persistableGranted = runCatching {
+                    context.contentResolver.takePersistableUriPermission(
+                        uri,
+                        android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION,
+                    )
+                    true
+                }.getOrDefault(false)
+
+                val localRef: String
+                val totalBytes: Long
+                val note: String
+                if (persistableGranted) {
+                    localRef = uri.toString()
+                    totalBytes = sizeBytes.coerceAtLeast(0L)
+                    note = "local_media_linked · Linked from device storage (stays private, zero duplicate copy)."
+                } else {
+                    val safeName = displayName.replace(Regex("[^a-zA-Z0-9._-]"), "_")
+                    val dest = File(mediaDir(), "${id}_$safeName")
+                    var copied = 0L
+                    context.contentResolver.openInputStream(uri)?.use { input ->
+                        FileOutputStream(dest).use { output ->
+                            val buf = ByteArray(16 * 1024)
+                            while (true) {
+                                val r = input.read(buf)
+                                if (r == -1) break
+                                output.write(buf, 0, r)
+                                copied += r
+                            }
+                        }
+                    } ?: return@withContext Result.failure(IllegalStateException("Could not open selected media file."))
+                    localRef = dest.absolutePath
+                    totalBytes = copied
+                    note = "local_media_copied · Copied into app media storage for offline playback."
+                }
+
+                val isVideo = mimeType.startsWith("video/") || displayName.lowercase().let {
+                    it.endsWith(".mp4") || it.endsWith(".webm") || it.endsWith(".mkv") || it.endsWith(".mov")
+                }
+                val entity = DownloadItemEntity(
+                    id = id,
+                    title = displayName,
+                    subtitle = if (isVideo) "Imported local video (plays in Media3 ExoPlayer)" else "Imported local audio (plays in Media3 ExoPlayer)",
+                    category = "media_pack",
+                    cefrLevel = if (isVideo) "Video" else "Audio",
+                    remoteUrl = "",
+                    localPath = localRef,
+                    totalBytes = totalBytes,
+                    downloadedBytes = totalBytes,
+                    status = "completed",
+                    mimeType = mimeType.ifBlank { if (isVideo) "video/mp4" else "audio/mpeg" },
+                    ramHint = "Local file • Plays offline with 0.75x–1.5x speed control",
+                    integrityNote = note,
+                )
+                downloadDao.upsert(entity)
+                Result.success(entity)
+            } catch (e: Exception) {
+                Result.failure(e)
+            }
+        }
 
     suspend fun importLocalGguf(uri: Uri, displayName: String): Result<DownloadItemEntity> =
         withContext(Dispatchers.IO) {
@@ -219,7 +479,16 @@ class AppDownloadManager(
         val dbFile = context.getDatabasePath("sprachweg.db")
         val dbBytes = if (dbFile.exists()) dbFile.length() else 0L
         val ggufBytes = modelsDir().walkTopDown().filter { it.isFile }.sumOf { it.length() }
-        val otherBytes = packsDir().walkTopDown().filter { it.isFile }.sumOf { it.length() }
+        val examPacksDir = File(context.filesDir, "exam_packs")
+        val examBytes = if (examPacksDir.exists()) examPacksDir.walkTopDown().filter { it.isFile }.sumOf { it.length() } else 0L
+        val flashPacksDir = File(context.filesDir, "flashcard_packs")
+        val flashBytes = if (flashPacksDir.exists()) flashPacksDir.walkTopDown().filter { it.isFile }.sumOf { it.length() } else 0L
+        val coursePacksDir = File(context.filesDir, "course_packs")
+        val courseBytes = if (coursePacksDir.exists()) coursePacksDir.walkTopDown().filter { it.isFile }.sumOf { it.length() } else 0L
+        val mediaBytes = mediaDir().walkTopDown().filter { it.isFile }.sumOf { it.length() }
+        val subsDir = File(context.filesDir, "media_subs")
+        val subsBytes = if (subsDir.exists()) subsDir.walkTopDown().filter { it.isFile }.sumOf { it.length() } else 0L
+        val otherBytes = packsDir().walkTopDown().filter { it.isFile }.sumOf { it.length() } + examBytes + flashBytes + courseBytes + mediaBytes + subsBytes
         val stat = try {
             StatFs(Environment.getDataDirectory().path)
         } catch (_: Exception) {

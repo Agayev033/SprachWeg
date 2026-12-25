@@ -9,15 +9,16 @@
 - **Structured Curriculum (A0–C2):** Stage 0 German alphabet (`A–Z`, `Ä`, `Ö`, `Ü`, `ß`) with audio phonetic hints, deep A0–A2 units, and compact B1–C2 starter lessons.
 - **Multi-Step Lesson Player:** Objectives & intro → Vocabulary & audio → Grammar insight → Listening & rhythm → Fill-in practice → Speaking prompt → Assessment quiz → Summary & revision.
 - **Multilingual UI & Course Support:** Switch between `EN`, `AZ`, `TR`, and `DE` anytime. Selecting `EN`, `AZ`, or `TR` as your interface language automatically syncs your course explanation/translation language (and you can still override it independently in **Profile → Settings**).
-- **SM-2 Spaced-Repetition Flashcards:** Offline flashcard scheduler supporting `DE → Support`, `Reverse` (localized to your selected support language), `Articles (der/die/das)`, and `Verbs`.
+- **SM-2 Spaced-Repetition Flashcards & Anki Support:** Offline flashcard scheduler supporting `DE → Support`, `Reverse` (localized to your selected support language), `Articles (der/die/das)`, and `Verbs`, plus **Anki import** (`.txt`, `.tsv`, `.csv`, and legacy `.apkg`) and **Anki TSV export**.
 - **Pronunciation Studio:** German Text-to-Speech (`de-DE`, `de-AT`, `de-CH`) with adjustable speed plus Android `SpeechRecognizer` feedback targeting umlauts and key German sounds.
-- **AI German Tutor (Multi-Backend):**
+- **AI German Tutor (Multi-Backend & 8 Roleplay Scenarios):**
+  - Dedicated per-scenario chat threads with German opening lines, starter chips, conversation history, and explicit scenario framing across all backends (including local GGUF).
   - **Built-in Gemini** via Firebase AI Logic (with App Check, automatic model failover).
-  - **Local GGUF Models** via optional native `llama.cpp` JNI bridge (`libsprachweg_llama.so`).
+  - **Local GGUF Models** (12 curated public Hugging Face models from `271 MB` SmolLM2-360M up to `5.58 GB` EuroLLM-9B, plus local `.gguf` import) via optional native `llama.cpp` JNI bridge (`libsprachweg_llama.so`).
   - **Optional Custom API Keys** encrypted at rest with Android Keystore (`AES-256-GCM`).
-  - **Deterministic Offline Rule Tutor** requiring no network or model weights.
+  - **Deterministic Offline Rule Tutor** with distinct scenario-aware replies requiring no network or model weights.
 - **DW Learn German Hub:** Curated links to official Deutsche Welle resources (including *Nicos Weg*, *Deutschtrainer*, *Harry*, *Top-Thema*, and *News*). Streaming videos open on `learngerman.dw.com` to respect DW copyright & DRM.
-- **Writing Center, Exam Prep & Vocabulary Vault:** Original CEFR-style simulations (Goethe/TELC/ÖSD-inspired), searchable dictionary with favorites/notes, JSON import/export, and local backup/restore.
+- **Writing Center, Goethe Exam Prep & Vocabulary Vault:** Original CEFR-style simulations (Goethe/TELC/ÖSD-inspired) with downloadable offline A1–C2 JSON exam database packs, custom JSON import, official `goethe.de` Modellsatz links, searchable dictionary with favorites/notes, and local backup/restore.
 
 ---
 
@@ -35,10 +36,12 @@
 app/src/main/java/com/example/
 ├── core/                  # Language strings (AppStrings), AppContainer, AppCheck, NetworkMonitor
 ├── data/
-│   ├── ai/                # LocalGgufEngine (NativeLlamaBridge), AiTutorRepository
+│   ├── ai/                # LocalGgufEngine (NativeLlamaBridge), AiTutorRepository, AiTutorScenarios
+│   ├── anki/              # AnkiTextCodec & AnkiCardManager (.txt/.tsv/.csv/.apkg import & TSV export)
 │   ├── backup/            # Local JSON backup/restore
 │   ├── database/          # Room entities, DAOs, SprachWegDatabase
 │   ├── downloads/         # Pack & .gguf download/import manager
+│   ├── exams/             # ExamDatabaseManager, ExamPackCodec & SeedExamBank (A1–C2)
 │   ├── preferences/       # DataStore UserPreferencesRepository
 │   ├── security/          # Android Keystore AES-256-GCM secret vault
 │   └── seed/              # A0–C2 vocabulary, grammar, lessons, DW & media seed data
@@ -122,7 +125,7 @@ Run the JVM unit test suite:
 ./gradlew :app:testDebugUnitTest
 ```
 
-`SprachWegDomainTest` verifies SM-2 interval scheduling, pronunciation umlaut detection, deterministic German grammar checking, multilingual localization/sync strings, and safe non-native `StandardLocalGgufBridge` behavior.
+`SprachWegDomainTest` verifies SM-2 interval scheduling, pronunciation umlaut detection, deterministic German grammar checking, multilingual localization/sync strings, safe non-native `StandardLocalGgufBridge` behavior, AI Tutor scenario isolation, Anki TSV import/export, and Goethe-style JSON exam pack round-tripping.
 
 ---
 

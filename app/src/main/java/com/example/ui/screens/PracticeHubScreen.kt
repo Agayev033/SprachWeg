@@ -16,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.OndemandVideo
 import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.Quiz
 import androidx.compose.material.icons.filled.Style
@@ -30,11 +31,16 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.example.core.LocalAppStrings
+import com.example.core.SupportLanguage
+import com.example.core.pickLocalized
 import com.example.ui.components.EditorialCard
 
 @Composable
 fun PracticeHubScreen(
     dueCardsCount: Int,
+    downloadedMediaCount: Int = 0,
+    supportLanguage: SupportLanguage = SupportLanguage.EN,
+    onOpenVideoCatalog: () -> Unit = {},
     onOpenFlashcards: () -> Unit,
     onOpenPronunciation: () -> Unit,
     onOpenAiTutor: () -> Unit,
@@ -58,6 +64,30 @@ fun PracticeHubScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+        }
+        item {
+            PracticeToolCard(
+                title = pickLocalized(supportLanguage, "Video Catalog", "Video kataloq", "Video Kataloğu"),
+                subtitle = if (downloadedMediaCount > 0) {
+                    pickLocalized(
+                        supportLanguage,
+                        "$downloadedMediaCount saved offline · Full-screen player & .srt/.vtt subtitles",
+                        "$downloadedMediaCount oflayn yüklənib · Tam ekran pleyer və altyazılar",
+                        "$downloadedMediaCount çevrimdışı kayıt · Tam ekran oynatıcı ve altyazılar",
+                    )
+                } else {
+                    pickLocalized(
+                        supportLanguage,
+                        "Watch downloaded videos, full-screen playback, subtitles & open channels",
+                        "Yüklənmiş videolar, tam ekran oxutma, altyazılar və açıq kanallar",
+                        "İndirilen videolar, tam ekran oynatma, altyazılar ve açık kanallar",
+                    )
+                },
+                icon = Icons.Filled.OndemandVideo,
+                tint = MaterialTheme.colorScheme.primary,
+                testTag = "practice_video_catalog_card",
+                onClick = onOpenVideoCatalog,
+            )
         }
         item {
             PracticeToolCard(
