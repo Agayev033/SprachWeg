@@ -65,7 +65,7 @@ Cloud pure-Kotlin builds compile quickly without requiring Android NDK or a pre-
 Prerequisites:
 - Android SDK & **Android NDK** (e.g., r27+)
 - **CMake 3.22+** (and optionally Ninja)
-- `git` and JDK 17
+- `git` and JDK 17+ (JDK 21 recommended for AGP 9.1 / Gradle 9.3)
 
 ```bash
 chmod +x scripts/build-llama-android.sh
@@ -89,7 +89,7 @@ Gradle automatically packages `jniLibs/` into the APK/AAB on the next build.
 ### Option B: Build Automatically on GitHub Actions
 
 Push this repository to GitHub — the included workflow (`.github/workflows/android-build-llama.yml`) automatically:
-1. Installs JDK 17, Android SDK, NDK, and CMake.
+1. Installs JDK 21, Android SDK (`platforms;android-37.0`), NDK, and CMake.
 2. Caches Gradle, `third_party/llama.cpp`, and compiled `jniLibs`.
 3. Runs `scripts/build-llama-android.sh` to compile `libsprachweg_llama.so`.
 4. Runs `./gradlew :app:testDebugUnitTest`.
