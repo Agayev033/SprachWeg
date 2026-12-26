@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.core.tr
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -99,7 +100,7 @@ internal fun ExtrasSection(extras: Extras, tab: String, onPlayMedia: (String, St
         Dialog(onDismissRequest = { open = null }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
             Surface(Modifier.fillMaxSize()) {
                 Column(Modifier.padding(16.dp)) {
-                    TextButton(onClick = { open = null }) { Text("← Back") }
+                    TextButton(onClick = { open = null }) { Text(tr("← Back")) }
                     when (file.extension) {
                         "pdf" -> PdfViewer(file)
                         "csv" -> Cards(file)
@@ -112,8 +113,8 @@ internal fun ExtrasSection(extras: Extras, tab: String, onPlayMedia: (String, St
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-            Text("Online from SprachWeg", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-            TextButton(onClick = { extras.attempt++ }) { Text("Refresh") }
+            Text(tr("Online from SprachWeg"), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+            TextButton(onClick = { extras.attempt++ }) { Text(tr("Refresh")) }
         }
         if (extras.status.isNotEmpty()) Text(extras.status)
         extras.all.filter { tab == "all" || tabOf(it.category) == tab }.sortedBy { it.path }.forEach { item ->
@@ -142,8 +143,8 @@ internal fun ExtrasSection(extras: Extras, tab: String, onPlayMedia: (String, St
                                         }
                                     }
                                 },
-                            ) { Text(if (extras.busy == item.path) "Downloading…" else if (saved) "Open" else "Download") }
-                            if (saved) TextButton(onClick = { target.delete(); extras.version++ }) { Text("Delete") }
+                            ) { Text(tr(if (extras.busy == item.path) "Downloading…" else if (saved) "Open" else "Download")) }
+                            if (saved) TextButton(onClick = { target.delete(); extras.version++ }) { Text(tr("Delete")) }
                         }
                     }
                 }

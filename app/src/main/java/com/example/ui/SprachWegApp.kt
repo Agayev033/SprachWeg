@@ -287,6 +287,11 @@ fun SprachWegApp(viewModel: SprachWegViewModel) {
     val officialRequest = remember { mutableStateOf<String?>(null) }
     CompositionLocalProvider(
         LocalAppStrings provides appStrings,
+        com.example.core.LocalSupportLanguage provides
+            // The interface language wins; otherwise use the learner's support language.
+            (com.example.core.SupportLanguage.entries.firstOrNull {
+                it.code == settings.uiLanguage.code && it.code != "en"
+            } ?: settings.supportLanguage),
         LocalOpenOfficial provides { url -> officialRequest.value = url },
     ) {
         if (!settings.onboardingCompleted) {

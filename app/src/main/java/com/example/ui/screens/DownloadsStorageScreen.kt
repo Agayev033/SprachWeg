@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.core.tr
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -215,7 +216,7 @@ fun DownloadsStorageScreen(
                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Icon(Icons.Filled.Storage, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                            Text("Local storage & download folder", style = MaterialTheme.typography.titleMedium)
+                            Text(tr("Local storage & download folder"), style = MaterialTheme.typography.titleMedium)
                         }
                         Text(
                             "Database: ${formatBytes(storage.dbBytes)}  •  GGUF models: ${formatBytes(storage.ggufBytes)}  •  Packs & Media: ${formatBytes(storage.otherMediaBytes)}",
@@ -228,7 +229,7 @@ fun DownloadsStorageScreen(
                         )
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text("Active download folder", style = MaterialTheme.typography.titleSmall)
+                            Text(tr("Active download folder"), style = MaterialTheme.typography.titleSmall)
                             Surface(
                                 color = if (hasCustomFolder) {
                                     MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.45f)
@@ -269,7 +270,7 @@ fun DownloadsStorageScreen(
                                 ) {
                                     Icon(Icons.Filled.FolderOpen, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(6.dp))
-                                    Text("Choose folder")
+                                    Text(tr("Choose folder"))
                                 }
                                 if (hasCustomFolder) {
                                     OutlinedButton(
@@ -280,7 +281,7 @@ fun DownloadsStorageScreen(
                                     ) {
                                         Icon(Icons.Filled.RestartAlt, contentDescription = null, modifier = Modifier.size(16.dp))
                                         Spacer(Modifier.width(4.dp))
-                                        Text("Default")
+                                        Text(tr("Default"))
                                     }
                                 }
                             }
@@ -291,7 +292,7 @@ fun DownloadsStorageScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text("Wi-Fi-only downloads", style = MaterialTheme.typography.bodyMedium)
+                            Text(tr("Wi-Fi-only downloads"), style = MaterialTheme.typography.bodyMedium)
                             Switch(checked = settings.wifiOnlyDownloads, onCheckedChange = onWifiOnlyChange)
                         }
                     }
@@ -307,12 +308,12 @@ fun DownloadsStorageScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     listOf(
-                        "all" to "All (${items.size + extras.count("all")})",
-                        "media" to "Media & Audio (${mediaCount + extras.count("media")})",
-                        "course" to "Courses (${courseCount + extras.count("course")})",
-                        "cards" to "Card Decks (${deckCount + extras.count("cards")})",
-                        "exam" to "Exams & Tests (${examCount + extras.count("exam")})",
-                        "gguf" to "Local AI GGUF (${ggufCount + extras.count("gguf")})",
+                        "all" to "${tr("All")} (${items.size + extras.count("all")})",
+                        "media" to "${tr("Media & Audio")} (${mediaCount + extras.count("media")})",
+                        "course" to "${tr("Courses")} (${courseCount + extras.count("course")})",
+                        "cards" to "${tr("Card Decks")} (${deckCount + extras.count("cards")})",
+                        "exam" to "${tr("Exams & Tests")} (${examCount + extras.count("exam")})",
+                        "gguf" to "${tr("Local AI GGUF")} (${ggufCount + extras.count("gguf")})",
                     ).forEach { (key, label) ->
                         FilterChip(
                             selected = filter == key,
@@ -326,7 +327,7 @@ fun DownloadsStorageScreen(
             // Add Local Content card — makes every single category locally addable!
             item {
                 Button(onClick = onOpenOfficial, modifier = Modifier.fillMaxWidth()) {
-                    Text("Official Goethe / DW materials")
+                    Text(tr("Official Goethe / DW materials"))
                 }
             }
 
@@ -346,7 +347,7 @@ fun DownloadsStorageScreen(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 Icon(Icons.Filled.AddCircleOutline, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                                Text("Add local files from device", style = MaterialTheme.typography.titleMedium)
+                                Text(tr("Add local files from device"), style = MaterialTheme.typography.titleMedium)
                             }
                             Text(
                                 "Everything here can be added straight from your phone — videos/audio, custom courses, Anki decks, exam packs, and GGUF models.",
@@ -393,7 +394,7 @@ fun DownloadsStorageScreen(
                         ) {
                             Icon(Icons.Filled.AddCircleOutline, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Add local video / audio")
+                            Text(tr("Add local video / audio"))
                         }
                         OutlinedButton(
                             onClick = { onPlayMedia("", "", "", "") },
@@ -611,7 +612,7 @@ fun DownloadsStorageScreen(
                                     OutlinedButton(onClick = { onPause(item.id) }, modifier = Modifier.height(48.dp)) {
                                         Icon(Icons.Filled.Pause, contentDescription = null)
                                         Spacer(Modifier.width(4.dp))
-                                        Text("Pause")
+                                        Text(tr("Pause"))
                                     }
                                 } else {
                                     Button(onClick = { onStartOrResume(item.id) }, modifier = Modifier.height(48.dp)) {

@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.core.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -315,7 +316,7 @@ fun PracticeHubScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     Icon(Icons.Filled.Search, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
-                    Text("Search all studios & words…", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(tr("Search all studios & words…"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
@@ -337,7 +338,7 @@ fun PracticeHubScreen(
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(
-                                text = cat,
+                                text = tr(cat),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = if (selected) MaterialTheme.colorScheme.onPrimary
                                 else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -425,7 +426,7 @@ fun PracticeHubScreen(
                         }
                     }
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(entry.title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                        Text(tr(entry.title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                         Text(
                             entry.subtitle,
                             style = MaterialTheme.typography.bodySmall,
@@ -470,8 +471,8 @@ private fun CoreTile(
         ) {
             Icon(icon, contentDescription = null, tint = contentColor, modifier = Modifier.size(24.dp))
             Column {
-                Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = contentColor, maxLines = 1)
-                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = contentColor.copy(alpha = 0.78f), maxLines = 1)
+                Text(tr(title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = contentColor, maxLines = 1)
+                Text(tr(subtitle), style = MaterialTheme.typography.bodySmall, color = contentColor.copy(alpha = 0.78f), maxLines = 1)
             }
         }
     }
