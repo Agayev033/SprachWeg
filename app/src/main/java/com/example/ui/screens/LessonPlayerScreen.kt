@@ -306,6 +306,7 @@ fun LessonPlayerScreen(
                                 )
                             }
                         }
+                        com.example.data.seed.lessonQuiz[lesson.id]?.let { LessonCheck(it) }
                         com.example.data.seed.LessonNotes.byLessonId[lesson.id].orEmpty().forEach { (title, body) ->
                             EditorialCard(modifier = Modifier.fillMaxWidth()) {
                                 Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1062,6 +1063,22 @@ fun LessonPlayerScreen(
             ) {
                 Text(if (step < stepLabels.lastIndex) strings.nextLabel else strings.finishLabel)
             }
+        }
+    }
+}
+
+@Composable
+private fun LessonCheck(quiz: Triple<String, String, String>) {
+    val (question, right, wrong) = quiz
+    var picked by remember(question) { mutableStateOf<String?>(null) }
+    val options = remember(question) { listOf(right, wrong).shuffled() }
+    EditorialCard(modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(18.dp)) {
+            Text("Quick check: $question", style = MaterialTheme.typography.titleMedium)
+            options.forEach { option ->
+                androidx.compose.material3.OutlinedButton(onClick = { picked = option }, modifier = Modifier.fillMaxWidth()) { Text(option) }
+            }
+            picked?.let { Text(if (it == right) "Correct!" else "Not quite, try again.") }
         }
     }
 }

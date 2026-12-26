@@ -24,6 +24,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -37,14 +38,14 @@ fun isOfficial(url: String): Boolean {
 }
 
 private data class Source(val title: String, val url: String)
-private data class Material(val title: String, val url: String, val description: String = "")
+internal data class Material(val title: String, val url: String, val description: String = "")
 
 private fun dwFeed(title: String, id: String) = Source(title, "https://rss.dw.com/xml/DKpodcast_$id")
 private fun goethe(level: String, code: String) =
     Source("Goethe $level", "https://www.goethe.de/ins/be/de/spr/prf/$code/ueb.html")
 
 private val SOURCES = listOf(
-    goethe("A1", "gzsd1"), goethe("A2", "gzsd2"), goethe("B1", "gzb1"), goethe("B2", "gzb2"),
+    goethe("A1", "gzsd1"), goethe("A2", "gzsd2"), goethe("B1", "gzb1"), goethe("B2", "gzb2"), goethe("C1", "gzc1"), goethe("C2", "gzc2"),
     dwFeed("DW Top-Thema (B1)", "topthemamitvokabeln_de"),
     dwFeed("DW Video-Thema (B2)", "videothema_de"),
     dwFeed("DW Deutschtrainer (A1)", "deutschtrainer_video_de"),
@@ -53,8 +54,7 @@ private val SOURCES = listOf(
 
 private val client = OkHttpClient()
 
-// Some sites refuse OkHttp's default User-Agent.
-private const val USER_AGENT = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/126.0 Mobile Safari/537.36"
+private const val USER_AGENT = "SprachWeg/1.0 (+https://github.com/Agayev033/SprachWeg)"
 
 // Direct links listed on the official A1 practice page, used if the page cannot be read.
 private fun a1Fallback(): List<Material> {
@@ -75,7 +75,7 @@ private fun <T> fetch(url: String, read: (okhttp3.Response) -> T): T =
 
 private fun plain(html: String) = Html.fromHtml(html, Html.FROM_HTML_MODE_LEGACY).toString().trim()
 
-private fun parseFeed(xml: String): List<Material> {
+internal fun parseFeed(xml: String): List<Material> {
     val parser = Xml.newPullParser().apply { setInput(xml.reader()) }
     val result = mutableListOf<Material>()
     var inItem = false
@@ -99,7 +99,7 @@ private fun parseFeed(xml: String): List<Material> {
 }
 
 /** Reads the direct file links from an official Goethe practice page. */
-private fun parsePage(html: String): List<Material> =
+internal fun parsePage(html: String): List<Material> =
     Regex(
         """<a\b[^>]*?href\s*=\s*["']([^"']+\.(?:pdf|mp3|mp4)(?:\?[^"']*)?)["'][^>]*>(.*?)</a>""",
         setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE),
@@ -126,18 +126,26 @@ private fun fileFor(dir: File, url: String): File {
 private object Downloads {
     val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.Main)
     val progress = mutableStateMapOf<String, Int>()
+    val slots = kotlinx.coroutines.sync.Semaphore(2)
 }
 
 private fun download(url: String, target: File, onProgress: (Int) -> Unit) {
     target.parentFile?.mkdirs()
     val part = File(target.path + ".part")
-    fetch(url) { response ->
+    val have = if (part.exists()) part.length() else 0L
+    val request = Request.Builder().url(url).header("User-Agent", USER_AGENT)
+    if (have > 0) request.header("Range", "bytes=$have-")
+    client.newCall(request.build()).execute().use { response ->
+        if (response.code == 416) part.delete()
+        check(response.isSuccessful) { "HTTP ${response.code}" }
+        val resumed = response.code == 206
         val body = response.body!!
-        val total = body.contentLength()
-        part.outputStream().use { out ->
+        val start = if (resumed) have else 0L
+        val total = if (body.contentLength() > 0) start + body.contentLength() else -1L
+        java.io.FileOutputStream(part, resumed).use { out ->
             val input = body.byteStream()
             val buffer = ByteArray(64 * 1024)
-            var done = 0L
+            var done = start
             var shown = -1
             while (true) {
                 val count = input.read(buffer)
@@ -152,12 +160,23 @@ private fun download(url: String, target: File, onProgress: (Int) -> Unit) {
     check(part.renameTo(target)) { "Could not save file" }
 }
 
+private fun startDownload(app: android.content.Context, url: String, file: File) {
+    if (url in Downloads.progress || file.exists()) return
+    Downloads.progress[url] = 0
+    Downloads.scope.launch {
+        runCatching {
+            withContext(Dispatchers.IO) { Downloads.slots.withPermit { download(url, file) { Downloads.progress[url] = it } } }
+        }.onFailure { Toast.makeText(app, "Download failed: ${it.message}", Toast.LENGTH_SHORT).show() }
+        Downloads.progress.remove(url)
+    }
+}
+
 @Composable
 fun OfficialMaterialsScreen(initialUrl: String?, onBack: () -> Unit, onPlayMedia: (String, String) -> Unit) {
     val context = LocalContext.current
     val dir = remember { File(context.filesDir, "official") }
     var source by remember {
-        mutableStateOf(SOURCES[if (initialUrl?.contains("dw.com") == true) 4 else 0])
+        mutableStateOf(SOURCES.first { initialUrl?.contains("dw.com") != true || it.url.contains("dw.com") })
     }
     var materials by remember { mutableStateOf(emptyList<Material>()) }
     var status by remember { mutableStateOf("") }
@@ -165,7 +184,9 @@ fun OfficialMaterialsScreen(initialUrl: String?, onBack: () -> Unit, onPlayMedia
     var pdf by remember { mutableStateOf<File?>(null) }
 
     // The list is cached so downloaded lessons stay reachable offline.
-    LaunchedEffect(source) {
+    var attempt by remember { mutableStateOf(0) }
+    var savedOnly by remember { mutableStateOf(false) }
+    LaunchedEffect(source, attempt) {
         materials = emptyList()
         status = "Loading…"
         val cache = File(dir, "list_${source.url.hashCode().toUInt()}")
@@ -186,7 +207,12 @@ fun OfficialMaterialsScreen(initialUrl: String?, onBack: () -> Unit, onPlayMedia
 
             online
                 ?: runCatching { parse(cache.readText()) }.getOrNull()?.takeIf { it.isNotEmpty() }
-                ?: if (source.title == "Goethe A1") a1Fallback() else emptyList()
+                ?: when (source.title) {
+                    "Goethe A1" -> a1Fallback()
+                    "Goethe A2" -> listOf(Material("A2 Übungssatz (PDF)", "https://www.goethe.de/pro/relaunch/prf/materialien/A2/A2_Uebungssatz_Erwachsene.pdf"))
+                    "Goethe C2" -> listOf(Material("C2 Übungssatz (PDF)", "https://www.goethe.de/pro/relaunch/prf/materialien/C2/c2-uebungssatz.pdf"))
+                    else -> emptyList()
+                }
         }
         status = if (materials.isEmpty()) "Could not load this list. $error" else ""
     }
@@ -207,7 +233,38 @@ fun OfficialMaterialsScreen(initialUrl: String?, onBack: () -> Unit, onPlayMedia
             }
         }
         Text("© Goethe-Institut / DW. SprachWeg is not affiliated with them.", Modifier.padding(16.dp))
-        if (status.isNotEmpty()) Text(status, Modifier.padding(16.dp))
+        Row(Modifier.padding(horizontal = 16.dp)) {
+            TextButton(onClick = { savedOnly = !savedOnly }) { Text(if (savedOnly) "Show list" else "Downloaded") }
+            if (!savedOnly) TextButton(onClick = {
+                materials.forEach { startDownload(context.applicationContext, it.url, fileFor(dir, it.url)) }
+            }) { Text("Download all") }
+        }
+        if (savedOnly) {
+            val files = remember(version, Downloads.progress.size) {
+                dir.listFiles().orEmpty().filter { it.extension in setOf("pdf", "mp3", "mp4") }
+            }
+            LazyColumn(Modifier.padding(horizontal = 16.dp)) {
+                items(files, key = { it.name }) { file ->
+                    val name = file.name.substringAfter('_')
+                    Row(Modifier.fillMaxWidth()) {
+                        TextButton(
+                            onClick = { if (file.extension == "pdf") pdf = file else onPlayMedia(name, file.absolutePath) },
+                            modifier = Modifier.weight(1f),
+                        ) { Text("$name (${file.length() / 1024} KB)") }
+                        TextButton(onClick = { file.delete(); version++ }) { Text("Delete") }
+                    }
+                }
+            }
+            return@Column
+        }
+        if (status.isNotEmpty()) {
+            Text(if ("403" in status) "The site refused the app (HTTP 403)." else status, Modifier.padding(16.dp))
+            if (status != "Loading…") Row {
+                TextButton(onClick = { attempt++ }) { Text("Retry") }
+                val uri = androidx.compose.ui.platform.LocalUriHandler.current
+                TextButton(onClick = { uri.openUri(source.url) }) { Text("Open in browser") }
+            }
+        }
         LazyColumn(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             items(materials, key = { it.url }) { item ->
                 val file = fileFor(dir, item.url)
@@ -225,18 +282,7 @@ fun OfficialMaterialsScreen(initialUrl: String?, onBack: () -> Unit, onPlayMedia
                                         if (file.extension == "pdf") pdf = file
                                         else onPlayMedia(item.title, file.absolutePath)
                                     } else {
-                                        val app = context.applicationContext
-                                        Downloads.progress[item.url] = 0
-                                        Downloads.scope.launch {
-                                            runCatching {
-                                                withContext(Dispatchers.IO) {
-                                                    download(item.url, file) { Downloads.progress[item.url] = it }
-                                                }
-                                            }.onFailure {
-                                                Toast.makeText(app, "Download failed: ${it.message}", Toast.LENGTH_SHORT).show()
-                                            }
-                                            Downloads.progress.remove(item.url)
-                                        }
+                                        startDownload(context.applicationContext, item.url, file)
                                     }
                                 },
                             ) { Text(if (percent != null) "Downloading $percent%" else if (saved) "Open" else "Download") }

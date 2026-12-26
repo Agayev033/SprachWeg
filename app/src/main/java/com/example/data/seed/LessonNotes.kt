@@ -68,3 +68,21 @@ object LessonNotes {
         ),
     )
 }
+
+/** Question, right answer, wrong answer. */
+val lessonQuiz: Map<String, Triple<String, String, String>> = mapOf(
+    "l_a0_1" to Triple("How does 'ei' sound?", "like 'eye'", "like 'ee'"),
+    "l_a0_2" to Triple("Formal 'What is your name?'", "Wie heißen Sie?", "Wie heißt du?"),
+    "l_a0_3" to Triple("25 is", "fünfundzwanzig", "zwanzigfünf"),
+    "l_a1_1" to Triple("Ich habe ___ Zeit.", "keine", "nicht"),
+    "l_a1_2" to Triple("du ___ (wohnen)", "wohnst", "wohnt"),
+    "l_a1_3" to Triple("Ich möchte ___ Kaffee.", "einen", "ein"),
+    "l_a1_4" to Triple("Ich muss heute ___.", "arbeiten", "arbeite"),
+    "l_a2_1" to Triple("Ich bin ___ Bahnhof.", "im", "in den"),
+    "l_a2_2" to Triple("Ich helfe ___ Kind.", "dem", "das"),
+    "l_a2_3" to Triple("Ich ___ um sieben aufgestanden.", "bin", "habe"),
+    "l_b1_1" to Triple("..., weil ich hier ___.", "arbeiten möchte", "möchte arbeiten"),
+    "l_b2_1" to Triple("Einerseits ..., ___ ...", "andererseits", "trotzdem nicht"),
+    "l_c1_1" to Triple("Er sagt, er ___ krank.", "sei", "ist gewesen"),
+    "l_c2_1" to Triple("Which verb suggests doubt?", "behaupten", "darlegen"),
+)
