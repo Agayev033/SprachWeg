@@ -1,20 +1,18 @@
 package com.example.ui.screens
 
-import android.annotation.SuppressLint
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.pdf.PdfRenderer
 import android.net.Uri
+import android.text.Html
+import android.util.Xml
+import org.xmlpull.v1.XmlPullParser
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import android.os.ParcelFileDescriptor
-import android.webkit.CookieManager
-import android.webkit.URLUtil
-import android.webkit.WebResourceRequest
-import android.webkit.WebView
-import android.webkit.WebViewClient
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -24,148 +22,170 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
-import java.util.zip.ZipInputStream
 
 val LocalOpenOfficial = staticCompositionLocalOf<(String) -> Unit> { {} }
 
-private val SOURCES = listOf(
-    "Goethe-Institut" to "https://www.goethe.de/en/spr/ueb.html",
-    "DW Learn German" to "https://learngerman.dw.com/en/overview",
-)
-private val FILE_TYPES = setOf("pdf", "mp3", "mp4", "zip")
-
 fun isOfficial(url: String): Boolean {
-    val uri = Uri.parse(url)
-    val host = uri.host.orEmpty()
-    return uri.scheme == "https" &&
-        listOf("goethe.de", "dw.com").any { host == it || host.endsWith(".$it") }
+    val host = Uri.parse(url).host.orEmpty()
+    return listOf("goethe.de", "dw.com").any { host == it || host.endsWith(".$it") }
 }
 
-private fun extensionOf(name: String) = name.substringAfterLast('.', "").lowercase()
+private data class Source(val title: String, val url: String)
+private data class Material(val title: String, val url: String, val description: String = "")
 
-private fun download(url: String, name: String, agent: String, dir: File): File {
-    dir.mkdirs()
-    val request = Request.Builder().url(url).header("User-Agent", agent).apply {
-        CookieManager.getInstance().getCookie(url)?.let { header("Cookie", it) }
-    }.build()
-    val target = File(dir, name)
-    val part = File(dir, "$name.part")
-    OkHttpClient().newCall(request).execute().use { response ->
-        check(response.isSuccessful) { "HTTP ${response.code}" }
+private fun dwFeed(title: String, id: String) = Source(title, "https://rss.dw.com/xml/DKpodcast_$id")
+private fun goethe(level: String, code: String) =
+    Source("Goethe $level", "https://www.goethe.de/ins/be/de/spr/prf/$code/ueb.html")
+
+private val SOURCES = listOf(
+    goethe("A1", "gzsd1"), goethe("A2", "gzsd2"), goethe("B1", "gzb1"), goethe("B2", "gzb2"),
+    dwFeed("DW Top-Thema (B1)", "topthemamitvokabeln_de"),
+    dwFeed("DW Video-Thema (B2)", "videothema_de"),
+    dwFeed("DW Deutschtrainer (A1)", "deutschtrainer_video_de"),
+    dwFeed("DW Slow News", "lgn_de"),
+)
+
+private val client = OkHttpClient()
+
+private fun <T> fetch(url: String, read: (okhttp3.Response) -> T): T =
+    client.newCall(Request.Builder().url(url).build()).execute().use {
+        check(it.isSuccessful) { "HTTP ${it.code}" }
+        read(it)
+    }
+
+private fun plain(html: String) = Html.fromHtml(html, Html.FROM_HTML_MODE_LEGACY).toString().trim()
+
+private fun parseFeed(xml: String): List<Material> {
+    val parser = Xml.newPullParser().apply { setInput(xml.reader()) }
+    val result = mutableListOf<Material>()
+    var inItem = false
+    var title = ""
+    var url = ""
+    var description = ""
+    while (parser.next() != XmlPullParser.END_DOCUMENT) {
+        if (parser.eventType == XmlPullParser.START_TAG) {
+            when (parser.name) {
+                "item" -> { inItem = true; title = ""; url = ""; description = "" }
+                "title" -> if (inItem) title = parser.nextText()
+                "description" -> if (inItem) description = plain(parser.nextText())
+                "enclosure" -> url = parser.getAttributeValue(null, "url").orEmpty()
+            }
+        } else if (parser.eventType == XmlPullParser.END_TAG && parser.name == "item") {
+            inItem = false
+            if (url.isNotBlank()) result += Material(title, url.replace("http://", "https://"), description)
+        }
+    }
+    return result
+}
+
+/** Reads the direct file links from an official Goethe practice page. */
+private fun parsePage(html: String): List<Material> =
+    Regex("""<a[^>]+href="([^"]+\.(?:pdf|mp3|mp4))"[^>]*>(.*?)</a>""", RegexOption.DOT_MATCHES_ALL)
+        .findAll(html)
+        .map { match ->
+            val (href, label) = match.destructured
+            val url = if (href.startsWith("/")) "https://www.goethe.de$href" else href
+            Material(plain(label).ifBlank { url.substringAfterLast('/') }, url)
+        }
+        .distinctBy { it.url }
+        .toList()
+
+private fun fileFor(dir: File, url: String): File {
+    val name = Uri.parse(url).lastPathSegment.orEmpty()
+    return File(dir, "${url.hashCode().toUInt()}_$name")
+}
+
+private fun download(url: String, target: File) {
+    target.parentFile?.mkdirs()
+    val part = File(target.path + ".part")
+    fetch(url) { response ->
         part.outputStream().use { response.body!!.byteStream().copyTo(it) }
     }
     check(part.renameTo(target)) { "Could not save file" }
-    return target
 }
 
-private fun unzip(zip: File) {
-    val dir = File(zip.parentFile, zip.nameWithoutExtension).apply { mkdirs() }
-    ZipInputStream(zip.inputStream().buffered()).use { input ->
-        generateSequence { input.nextEntry }.filter { !it.isDirectory }.forEach { entry ->
-            // Flatten paths so an entry can never escape the target folder.
-            val name = File(entry.name).name
-            if (extensionOf(name) in FILE_TYPES - "zip") {
-                File(dir, name).outputStream().use { input.copyTo(it) }
-            }
-        }
-    }
-    zip.delete()
-}
-
-@SuppressLint("SetJavaScriptEnabled")
 @Composable
 fun OfficialMaterialsScreen(initialUrl: String?, onBack: () -> Unit, onPlayMedia: (String, String) -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val dir = remember { File(context.filesDir, "official") }
-    fun listFiles() = dir.walk().filter { it.isFile && extensionOf(it.name) in FILE_TYPES }.toList()
-    var files by remember { mutableStateOf(listFiles()) }
-    var page by remember { mutableStateOf(initialUrl) }
+    var source by remember {
+        mutableStateOf(SOURCES[if (initialUrl?.contains("dw.com") == true) 4 else 0])
+    }
+    var materials by remember { mutableStateOf(emptyList<Material>()) }
+    var status by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(emptySet<String>()) }
+    var version by remember { mutableStateOf(0) }
     var pdf by remember { mutableStateOf<File?>(null) }
-    var webView by remember { mutableStateOf<WebView?>(null) }
 
-    fun toast(text: String) = Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
-
-    fun save(url: String, name: String, agent: String) {
-        if (!isOfficial(url)) return toast("Only official Goethe / DW files")
-        toast("Downloading $name")
-        scope.launch {
-            runCatching {
-                withContext(Dispatchers.IO) {
-                    val file = download(url, name, agent, dir)
-                    if (extensionOf(name) == "zip") unzip(file)
-                }
-            }.onSuccess { files = listFiles(); toast("Saved $name") }
-                .onFailure { toast("Download failed: ${it.message}") }
+    // The list is cached so downloaded lessons stay reachable offline.
+    LaunchedEffect(source) {
+        materials = emptyList()
+        status = "Loading…"
+        val cache = File(dir, "list_${source.url.hashCode().toUInt()}")
+        val isFeed = source.url.contains("rss.dw.com")
+        materials = withContext(Dispatchers.IO) {
+            val text = runCatching {
+                fetch(source.url) { it.body!!.string() }.also { dir.mkdirs(); cache.writeText(it) }
+            }.getOrElse { if (cache.exists()) cache.readText() else "" }
+            runCatching { if (isFeed) parseFeed(text) else parsePage(text) }.getOrDefault(emptyList())
         }
+        status = if (materials.isEmpty()) "Nothing found. Check your connection." else ""
     }
 
-    BackHandler {
-        when {
-            pdf != null -> pdf = null
-            page != null && webView?.canGoBack() == true -> webView?.goBack()
-            page != null -> page = null
-            else -> onBack()
-        }
-    }
+    BackHandler { if (pdf != null) pdf = null else onBack() }
 
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         val openPdf = pdf
-        val openPage = page
-        when {
-            openPdf != null -> PdfViewer(openPdf)
-            openPage != null -> {
-                TextButton(onClick = { page = null }) { Text("← My files") }
-                AndroidView(
-                    modifier = Modifier.fillMaxSize(),
-                    factory = { ctx ->
-                        WebView(ctx).apply {
-                            settings.javaScriptEnabled = true
-                            settings.domStorageEnabled = true
-                            webViewClient = object : WebViewClient() {
-                                override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
-                                    val url = request.url.toString()
-                                    val name = request.url.lastPathSegment.orEmpty()
-                                    if (extensionOf(name) !in FILE_TYPES) return false
-                                    save(url, File(name).name, view.settings.userAgentString)
-                                    return true
-                                }
-                            }
-                            setDownloadListener { url, agent, disposition, mime, _ ->
-                                save(url, File(URLUtil.guessFileName(url, disposition, mime)).name, agent)
-                            }
-                            loadUrl(openPage)
-                            webView = this
-                        }
-                    },
-                )
+        if (openPdf != null) {
+            PdfViewer(openPdf)
+            return@Column
+        }
+        TextButton(onClick = onBack) { Text("← Back") }
+        Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+            SOURCES.forEach {
+                FilterChip(selected = it == source, onClick = { source = it }, label = { Text(it.title) })
+                Spacer(Modifier.width(8.dp))
             }
-            else -> LazyColumn(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                item {
-                    TextButton(onClick = onBack) { Text("← Back") }
-                    Text("Official materials", style = MaterialTheme.typography.headlineSmall)
-                    Text("Files come directly from the official sites and belong to their owners. SprachWeg is not affiliated with Goethe-Institut or DW.")
-                }
-                items(SOURCES) { (title, url) ->
-                    Button(onClick = { page = url }, modifier = Modifier.fillMaxWidth()) { Text(title) }
-                }
-                items(files, key = { it.path }) { file ->
-                    Row(Modifier.fillMaxWidth()) {
-                        Text(
-                            file.name,
-                            Modifier.weight(1f).clickable {
-                                if (extensionOf(file.name) == "pdf") pdf = file
-                                else onPlayMedia(file.name, file.absolutePath)
-                            }.padding(vertical = 12.dp),
-                        )
-                        TextButton(onClick = { file.delete(); files = listFiles() }) { Text("Delete") }
+        }
+        Text("© Goethe-Institut / DW. SprachWeg is not affiliated with them.", Modifier.padding(16.dp))
+        if (status.isNotEmpty()) Text(status, Modifier.padding(16.dp))
+        LazyColumn(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            items(materials, key = { it.url }) { item ->
+                val file = fileFor(dir, item.url)
+                val saved = remember(item.url, version) { file.exists() }
+                Card(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(16.dp)) {
+                        Text(item.title, style = MaterialTheme.typography.titleMedium)
+                        if (item.description.isNotBlank()) Text(item.description, maxLines = 4)
+                        Row {
+                            Button(
+                                enabled = item.url !in busy,
+                                onClick = {
+                                    if (saved) {
+                                        if (file.extension == "pdf") pdf = file
+                                        else onPlayMedia(item.title, file.absolutePath)
+                                    } else {
+                                        busy = busy + item.url
+                                        scope.launch {
+                                            runCatching { withContext(Dispatchers.IO) { download(item.url, file) } }
+                                                .onFailure {
+                                                    Toast.makeText(context, "Download failed: ${it.message}", Toast.LENGTH_SHORT).show()
+                                                }
+                                            busy = busy - item.url
+                                            version++
+                                        }
+                                    }
+                                },
+                            ) { Text(if (item.url in busy) "Downloading…" else if (saved) "Open" else "Download") }
+                            if (saved) TextButton(onClick = { file.delete(); version++ }) { Text("Delete") }
+                        }
                     }
                 }
             }
