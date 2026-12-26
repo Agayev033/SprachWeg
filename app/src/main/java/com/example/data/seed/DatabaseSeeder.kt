@@ -21,6 +21,19 @@ class DatabaseSeeder(private val db: SprachWegDatabase) {
             db.vocabDao().insertAllIgnore(pack.vocab)
             db.lessonDao().insertAllIgnore(pack.lessons)
         }
+        // Refresh shipped lesson text while keeping each learner's progress.
+        val saved = db.lessonDao().getAllNow().associateBy { it.id }
+        val shipped = SeedLessons.lessons + SeedOfflineCoursePacks.allPacks.flatMap { it.lessons }
+        val changed = shipped.distinctBy { it.id }.mapNotNull { seed ->
+            val old = saved[seed.id] ?: return@mapNotNull null
+            seed.copy(
+                isCompleted = old.isCompleted,
+                bestScore = old.bestScore,
+                lastStep = old.lastStep,
+                completedAt = old.completedAt,
+            ).takeIf { it != old }
+        }
+        if (changed.isNotEmpty()) db.lessonDao().updateAll(changed)
         if (db.grammarDao().count() == 0) {
             db.grammarDao().insertAllIgnore(SeedGrammar.topics)
         }

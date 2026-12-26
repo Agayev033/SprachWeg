@@ -122,11 +122,32 @@ private fun fileFor(dir: File, url: String): File {
     return File(dir, "${url.hashCode().toUInt()}_$name")
 }
 
-private fun download(url: String, target: File) {
+// App-wide scope so leaving the screen does not cancel a download. Values are percentages.
+private object Downloads {
+    val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.Main)
+    val progress = mutableStateMapOf<String, Int>()
+}
+
+private fun download(url: String, target: File, onProgress: (Int) -> Unit) {
     target.parentFile?.mkdirs()
     val part = File(target.path + ".part")
     fetch(url) { response ->
-        part.outputStream().use { response.body!!.byteStream().copyTo(it) }
+        val body = response.body!!
+        val total = body.contentLength()
+        part.outputStream().use { out ->
+            val input = body.byteStream()
+            val buffer = ByteArray(64 * 1024)
+            var done = 0L
+            var shown = -1
+            while (true) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                out.write(buffer, 0, count)
+                done += count
+                val percent = if (total > 0) (done * 100 / total).toInt() else 0
+                if (percent != shown) { shown = percent; onProgress(percent) }
+            }
+        }
     }
     check(part.renameTo(target)) { "Could not save file" }
 }
@@ -134,14 +155,12 @@ private fun download(url: String, target: File) {
 @Composable
 fun OfficialMaterialsScreen(initialUrl: String?, onBack: () -> Unit, onPlayMedia: (String, String) -> Unit) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     val dir = remember { File(context.filesDir, "official") }
     var source by remember {
         mutableStateOf(SOURCES[if (initialUrl?.contains("dw.com") == true) 4 else 0])
     }
     var materials by remember { mutableStateOf(emptyList<Material>()) }
     var status by remember { mutableStateOf("") }
-    var busy by remember { mutableStateOf(emptySet<String>()) }
     var version by remember { mutableStateOf(0) }
     var pdf by remember { mutableStateOf<File?>(null) }
 
@@ -192,31 +211,35 @@ fun OfficialMaterialsScreen(initialUrl: String?, onBack: () -> Unit, onPlayMedia
         LazyColumn(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             items(materials, key = { it.url }) { item ->
                 val file = fileFor(dir, item.url)
-                val saved = remember(item.url, version) { file.exists() }
+                val percent = Downloads.progress[item.url]
+                val saved = remember(item.url, version, percent) { file.exists() }
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
                         Text(item.title, style = MaterialTheme.typography.titleMedium)
                         if (item.description.isNotBlank()) Text(item.description, maxLines = 4)
                         Row {
                             Button(
-                                enabled = item.url !in busy,
+                                enabled = percent == null,
                                 onClick = {
                                     if (saved) {
                                         if (file.extension == "pdf") pdf = file
                                         else onPlayMedia(item.title, file.absolutePath)
                                     } else {
-                                        busy = busy + item.url
-                                        scope.launch {
-                                            runCatching { withContext(Dispatchers.IO) { download(item.url, file) } }
-                                                .onFailure {
-                                                    Toast.makeText(context, "Download failed: ${it.message}", Toast.LENGTH_SHORT).show()
+                                        val app = context.applicationContext
+                                        Downloads.progress[item.url] = 0
+                                        Downloads.scope.launch {
+                                            runCatching {
+                                                withContext(Dispatchers.IO) {
+                                                    download(item.url, file) { Downloads.progress[item.url] = it }
                                                 }
-                                            busy = busy - item.url
-                                            version++
+                                            }.onFailure {
+                                                Toast.makeText(app, "Download failed: ${it.message}", Toast.LENGTH_SHORT).show()
+                                            }
+                                            Downloads.progress.remove(item.url)
                                         }
                                     }
                                 },
-                            ) { Text(if (item.url in busy) "Downloading…" else if (saved) "Open" else "Download") }
+                            ) { Text(if (percent != null) "Downloading $percent%" else if (saved) "Open" else "Download") }
                             if (saved) TextButton(onClick = { file.delete(); version++ }) { Text("Delete") }
                         }
                     }

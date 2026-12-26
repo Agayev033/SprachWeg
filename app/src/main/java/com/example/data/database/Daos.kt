@@ -75,6 +75,12 @@ interface LessonDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertAllIgnore(items: List<LessonEntity>)
 
+    @Query("SELECT * FROM lessons")
+    suspend fun getAllNow(): List<LessonEntity>
+
+    @androidx.room.Update
+    suspend fun updateAll(items: List<LessonEntity>)
+
     @Query("UPDATE lessons SET isCompleted = :completed, bestScore = CASE WHEN :score > bestScore THEN :score ELSE bestScore END, lastStep = :lastStep, completedAt = :completedAt WHERE id = :id")
     suspend fun updateProgress(id: String, completed: Boolean, score: Int, lastStep: Int, completedAt: Long)
 

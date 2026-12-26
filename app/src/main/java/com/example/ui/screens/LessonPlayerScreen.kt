@@ -306,6 +306,14 @@ fun LessonPlayerScreen(
                                 )
                             }
                         }
+                        com.example.data.seed.LessonNotes.byLessonId[lesson.id].orEmpty().forEach { (title, body) ->
+                            EditorialCard(modifier = Modifier.fillMaxWidth()) {
+                                Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Text(title, style = MaterialTheme.typography.titleMedium)
+                                    Text(body, style = MaterialTheme.typography.bodyLarge)
+                                }
+                            }
+                        }
                     }
 
                     // 1. Key Vocabulary + Save feedback

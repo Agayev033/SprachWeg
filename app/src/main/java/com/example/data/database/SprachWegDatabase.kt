@@ -48,7 +48,6 @@ abstract class SprachWegDatabase : RoomDatabase() {
                     SprachWegDatabase::class.java,
                     "sprachweg.db"
                 )
-                    .fallbackToDestructiveMigration(dropAllTables = false)
                     .build()
                     .also { instance = it }
             }

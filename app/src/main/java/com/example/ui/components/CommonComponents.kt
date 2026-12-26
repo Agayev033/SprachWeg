@@ -128,9 +128,9 @@ fun EditorialCard(
     val resolvedBorder = borderColor ?: if (isPureBlack) {
         MaterialTheme.colorScheme.outline.copy(alpha = 0.7f)
     } else {
-        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.75f)
+        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
     }
-    val shape = RoundedCornerShape(24.dp)
+    val shape = MaterialTheme.shapes.large
     val cardModifier = if (onClick != null) modifier.clip(shape).clickable(onClick = onClick) else modifier
     Card(
         modifier = cardModifier,
