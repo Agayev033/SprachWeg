@@ -13,11 +13,13 @@ import java.util.Locale
 class DatabaseSeeder(private val db: SprachWegDatabase) {
 
     suspend fun seedIfNeeded() = withContext(Dispatchers.IO) {
-        if (db.vocabDao().count() == 0) {
-            db.vocabDao().insertAllIgnore(SeedVocabulary.entries)
-        }
-        if (db.lessonDao().count() == 0) {
-            db.lessonDao().insertAllIgnore(SeedLessons.lessons)
+        db.vocabDao().insertAllIgnore(SeedVocabulary.entries)
+        db.lessonDao().insertAllIgnore(SeedLessons.lessons)
+        // Always ensure all 6 integrated SprachWeg course tracks (vocab + 24 lessons) are available offline out of the box,
+        // preserving any existing completion status or scores via OnConflictStrategy.IGNORE.
+        SeedOfflineCoursePacks.allPacks.forEach { pack ->
+            db.vocabDao().insertAllIgnore(pack.vocab)
+            db.lessonDao().insertAllIgnore(pack.lessons)
         }
         if (db.grammarDao().count() == 0) {
             db.grammarDao().insertAllIgnore(SeedGrammar.topics)

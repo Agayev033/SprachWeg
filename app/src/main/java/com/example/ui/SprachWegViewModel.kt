@@ -274,9 +274,41 @@ class SprachWegViewModel(val container: AppContainer) : ViewModel() {
                 lastStep = 0,
                 completedAt = System.currentTimeMillis(),
             )
+            val xpEarned = (25 + (score / 5)).coerceIn(25, 50)
+            runCatching {
+                val gPrefs = com.example.data.extras.LearnerGamificationStore.prefs(container.appContext)
+                com.example.data.extras.LearnerGamificationStore.awardActivityXp(gPrefs, xpEarned, "q_practice", xpEarned)
+            }
             recordActivity(minutesDelta = minutesSpent, lessonsDelta = 1, wordsDelta = 4)
             syncAchievements()
-            _statusMessage.value = "Lesson completed! Score: $score%"
+            _statusMessage.value = "Lesson completed! Score: $score% · +$xpEarned XP"
+        }
+    }
+
+    fun ensureCoursePackInstalled(packId: String, onReady: (String?) -> Unit = {}) {
+        val pack = com.example.data.seed.SeedOfflineCoursePacks.packById(packId)
+        if (pack == null) {
+            onReady(null)
+            return
+        }
+        viewModelScope.launch {
+            db.vocabDao().insertAllIgnore(pack.vocab)
+            db.lessonDao().insertAllIgnore(pack.lessons)
+            db.downloadDao().updateState(
+                id = packId,
+                status = "completed",
+                downloaded = pack.sizeBytes,
+                total = pack.sizeBytes,
+                localPath = "",
+                error = "",
+                updatedAt = System.currentTimeMillis(),
+            )
+            val all = db.lessonDao().getAllOnce()
+            val target = com.example.data.seed.CourseCurriculumEngine.firstUncompletedInUnit(
+                pack.lessons.firstOrNull()?.unitIndex ?: 10,
+                all,
+            ) ?: pack.lessons.firstOrNull()
+            onReady(target?.id)
         }
     }
 

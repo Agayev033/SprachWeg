@@ -179,6 +179,10 @@ fun PracticeHubScreen(
     onOpenDeskFlashcard: () -> Unit = {},
     onOpenVoiceFlashcards: () -> Unit = {},
     onOpenCheatSheetPdf: () -> Unit = {},
+    onOpenReflexiveVerbs: () -> Unit = {},
+    onOpenModalParticles: () -> Unit = {},
+    onOpenSieVsDu: () -> Unit = {},
+    onOpenRelativeClauses: () -> Unit = {},
 ) {
     val strings = LocalAppStrings.current
     var selectedCategory by remember { mutableStateOf("Today") }
@@ -195,11 +199,14 @@ fun PracticeHubScreen(
                 HubToolEntry("dict", "Dictation Trainer", "Slow audio & umlaut bar", Icons.Filled.Keyboard, "practice_dictation_card", onOpenDictationTrainer),
                 HubToolEntry("minp", "Minimal Pairs", "schon/schön · bieten/bitten", Icons.Filled.GraphicEq, "practice_minimal_pairs_card", onOpenMinimalPairs),
                 HubToolEntry("aonly", "Audio-Only Listen", "No text until you answer", Icons.Filled.Hearing, "practice_audio_only_card", onOpenAudioOnlyListen),
+                HubToolEntry("siedu", "Polite Sie vs. Warm Du", "Switch register & listen", Icons.Filled.RecordVoiceOver, "practice_sie_du_card", onOpenSieVsDu),
                 HubToolEntry("vid", "Video Catalog", if (downloadedMediaCount > 0) "$downloadedMediaCount saved" else "Subtitles", Icons.Filled.OndemandVideo, "practice_video_catalog_card", onOpenVideoCatalog),
             )
             "Grammar" -> listOf(
                 HubToolEntry("drills", "Grammar Drills", "Articles, verbs & word order", Icons.Filled.Spellcheck, "practice_drills_card", onOpenDrills),
-                HubToolEntry("conj", "Conjugation & Cases", "Tenses & adjective rules", Icons.Filled.Translate, "practice_conjugation_card", onOpenConjugationTrainer),
+                HubToolEntry("conj", "Conjugation & Tables", "Quizzes + 20-verb lookup table", Icons.Filled.Translate, "practice_conjugation_card", onOpenConjugationTrainer),
+                HubToolEntry("refl", "Reflexive Verbs & sich", "Akkusativ vs. Dativ pronouns", Icons.Filled.CompareArrows, "practice_reflexive_card", onOpenReflexiveVerbs),
+                HubToolEntry("rel", "Relative Clauses", "der / den / dem / dessen order", Icons.Filled.ShortText, "practice_relative_card", onOpenRelativeClauses),
                 HubToolEntry("prep", "Prepositions (Wo/Wohin)", "Dativ vs. Akkusativ & verbs", Icons.Filled.AltRoute, "practice_wechsel_card", onOpenWechselpraepositionen),
                 HubToolEntry("adj", "Adjective Endings", "der / ein / zero tables", Icons.Filled.TableChart, "practice_adj_endings_card", onOpenAdjectiveEndings),
                 HubToolEntry("plur", "Plural Rules", "5 plural ending patterns", Icons.Filled.ViewCarousel, "practice_plural_card", onOpenPluralTrainer),
@@ -216,11 +223,12 @@ fun PracticeHubScreen(
                 HubToolEntry("news", "German News", "DW Langsam & Tagesschau", Icons.Filled.Newspaper, "practice_news_reader_card", onOpenNewsReader),
                 HubToolEntry("lingq", "Word-Status Reader", "New / learning / known", Icons.Filled.FormatColorFill, "practice_lingq_reader_card", onOpenLingqReader),
                 HubToolEntry("par", "Parallel Reader", "Dual-text karaoke sync", Icons.Filled.Layers, "practice_parallel_reader_card", onOpenParallelReader),
+                HubToolEntry("part", "Modal Particles", "mal, doch, halt, ja, eigentlich", Icons.Filled.ChatBubbleOutline, "practice_particles_card", onOpenModalParticles),
                 HubToolEntry("cloze", "Cloze Cards", "Fill-in-context sentences", Icons.Filled.ShortText, "practice_cloze_cards_card", onOpenClozeCards),
                 HubToolEntry("freq", "Frequency Mass Fill", "Top 100 / 500 / 1000 words", Icons.Filled.ShortText, "practice_frequency_cloze_card", onOpenFrequencyCloze),
                 HubToolEntry("weak", "Weak Words Cram", "Lapsed cards & mistakes", Icons.Filled.PsychologyAlt, "practice_weak_cram_card", onOpenWeakWordsCram),
                 HubToolEntry("mist", "Mistake Notebook", "Review missed answers", Icons.Filled.ErrorOutline, "practice_mistake_notebook_card", onOpenMistakeNotebook),
-                HubToolEntry("desk", "OLED Desk Card", "Pure black desk screensaver", Icons.Filled.DarkMode, "practice_desk_card", onOpenDeskFlashcard),
+                HubToolEntry("desk", "OLED Desk Card", "Pure black + sleep timer", Icons.Filled.DarkMode, "practice_desk_card", onOpenDeskFlashcard),
                 HubToolEntry("vc", "Voice Flashcards", "Hands-free card review", Icons.Filled.Mic, "practice_voice_cards_card", onOpenVoiceFlashcards),
                 HubToolEntry("mnem", "Memory Palace", "Personal word tricks", Icons.Filled.Lightbulb, "practice_mnemonics_card", onOpenMnemonics),
                 HubToolEntry("street", "Street German", "Slang, particles & short forms", Icons.Filled.RecordVoiceOver, "practice_street_german_card", onOpenStreetGerman),

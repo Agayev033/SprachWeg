@@ -103,6 +103,7 @@ import com.example.ui.screens.MediaPlayerScreen
 import com.example.ui.screens.MinimalPairsScreen
 import com.example.ui.screens.MistakeNotebookScreen
 import com.example.ui.screens.MnemonicsScreen
+import com.example.ui.screens.ModalParticlesScreen
 import com.example.ui.screens.NDeklinationScreen
 import com.example.ui.screens.NativeReviewScreen
 import com.example.ui.screens.NumbersTimeTrainerScreen
@@ -117,9 +118,12 @@ import com.example.ui.screens.PomodoroTimerScreen
 import com.example.ui.screens.PracticeHubScreen
 import com.example.ui.screens.ProfileSettingsScreen
 import com.example.ui.screens.PronunciationScreen
+import com.example.ui.screens.ReflexiveVerbsScreen
+import com.example.ui.screens.RelativeClausesScreen
 import com.example.ui.screens.RootFamilyScreen
 import com.example.ui.screens.SentenceBuilderScreen
 import com.example.ui.screens.ShadowingLoopScreen
+import com.example.ui.screens.SieVsDuScreen
 import com.example.ui.screens.StreetGermanScreen
 import com.example.ui.screens.StudyAnalyticsScreen
 import com.example.ui.screens.StudyPlanScreen
@@ -216,6 +220,10 @@ private sealed interface SubRoute {
     data object DeskFlashcard : SubRoute
     data object VoiceFlashcards : SubRoute
     data object CheatSheetPdf : SubRoute
+    data object ReflexiveVerbs : SubRoute
+    data object ModalParticles : SubRoute
+    data object SieVsDu : SubRoute
+    data object RelativeClauses : SubRoute
     data class Downloads(val initialFilter: String = "all") : SubRoute
     data class MediaPlayer(
         val itemId: String = "",
@@ -285,6 +293,7 @@ fun SprachWegApp(viewModel: SprachWegViewModel) {
 
         var currentTab by remember { mutableStateOf(MainTab.HOME) }
         var subRoute by remember { mutableStateOf<SubRoute?>(null) }
+        var learnFocusUnitIndex by remember { mutableStateOf<Int?>(null) }
         var showCheatSheet by remember { mutableStateOf(false) }
         val streakDays = remember(activity) { viewModel.computeStreak(activity) }
         val dueCardsCount = remember(flashcards) {
@@ -410,6 +419,9 @@ fun SprachWegApp(viewModel: SprachWegViewModel) {
                                 is SubRoute.Lesson -> {
                                     val lesson = lessons.firstOrNull { it.id == active.lessonId }
                                     if (lesson != null) {
+                                        val nextLesson = remember(lesson.id, lessons) {
+                                            com.example.data.seed.CourseCurriculumEngine.nextLessonAfter(lesson, lessons)
+                                        }
                                         LessonPlayerScreen(
                                             lesson = lesson,
                                             allVocab = vocab,
@@ -420,6 +432,8 @@ fun SprachWegApp(viewModel: SprachWegViewModel) {
                                             onOpenPronunciation = { subRoute = SubRoute.Pronunciation },
                                             onSaveStep = { step -> viewModel.saveLessonStep(lesson.id, step) },
                                             onComplete = { score -> viewModel.completeLesson(lesson.id, score) },
+                                            nextLesson = nextLesson,
+                                            onOpenNextLesson = { nextId -> subRoute = SubRoute.Lesson(nextId) },
                                         )
                                     } else {
                                         subRoute = null
@@ -882,6 +896,22 @@ fun SprachWegApp(viewModel: SprachWegViewModel) {
                                 SubRoute.CheatSheetPdf -> CheatSheetPdfScreen(
                                     onBack = { subRoute = null },
                                 )
+                                SubRoute.ReflexiveVerbs -> ReflexiveVerbsScreen(
+                                    onBack = { subRoute = null },
+                                    onSpeak = { viewModel.speakGerman(it) },
+                                )
+                                SubRoute.ModalParticles -> ModalParticlesScreen(
+                                    onBack = { subRoute = null },
+                                    onSpeak = { viewModel.speakGerman(it) },
+                                )
+                                SubRoute.SieVsDu -> SieVsDuScreen(
+                                    onBack = { subRoute = null },
+                                    onSpeak = { viewModel.speakGerman(it) },
+                                )
+                                SubRoute.RelativeClauses -> RelativeClausesScreen(
+                                    onBack = { subRoute = null },
+                                    onSpeak = { viewModel.speakGerman(it) },
+                                )
                                 SubRoute.GlobalSearch -> GlobalSearchScreen(
                                     lessons = lessons,
                                     vocab = vocab,
@@ -913,6 +943,10 @@ fun SprachWegApp(viewModel: SprachWegViewModel) {
                                             GlobalToolShortcut("s_desk", "OLED Desk Flashcard", "Pure black bedside flip", "night amoled ambient") { subRoute = SubRoute.DeskFlashcard },
                                             GlobalToolShortcut("s_vfc", "Voice Flashcards", "Hands-free mic review", "voice speak zeigen gut leicht") { subRoute = SubRoute.VoiceFlashcards },
                                             GlobalToolShortcut("s_pdf", "Cheat Sheet PDF", "Print A4 grammar summary", "export pdf printable") { subRoute = SubRoute.CheatSheetPdf },
+                                            GlobalToolShortcut("s_refl", "Reflexive Verbs & sich", "Akkusativ vs Dativ sich", "mich mir dich dir reflexive") { subRoute = SubRoute.ReflexiveVerbs },
+                                            GlobalToolShortcut("s_part", "Modal Particles Lab", "mal, doch, halt, eben, ja", "particles natural spoken") { subRoute = SubRoute.ModalParticles },
+                                            GlobalToolShortcut("s_siedu", "Polite Sie vs. Warm Du", "Formal vs casual switcher", "sie du formal informal") { subRoute = SubRoute.SieVsDu },
+                                            GlobalToolShortcut("s_rel", "Relative Clauses", "Relativsätze & word order", "der den dem deren dessen") { subRoute = SubRoute.RelativeClauses },
                                         )
                                     },
                                     onBack = { subRoute = null },
@@ -993,6 +1027,8 @@ fun SprachWegApp(viewModel: SprachWegViewModel) {
                                             viewModel.refreshStorageSummary()
                                             subRoute = SubRoute.Downloads(initialFilter = "course")
                                         },
+                                        selectedUnitFocus = learnFocusUnitIndex,
+                                        onClearUnitFocus = { learnFocusUnitIndex = null },
                                     )
                                     MainTab.PRACTICE -> PracticeHubScreen(
                                         dueCardsCount = dueCardsCount,
@@ -1066,6 +1102,10 @@ fun SprachWegApp(viewModel: SprachWegViewModel) {
                                         onOpenDeskFlashcard = { subRoute = SubRoute.DeskFlashcard },
                                         onOpenVoiceFlashcards = { subRoute = SubRoute.VoiceFlashcards },
                                         onOpenCheatSheetPdf = { subRoute = SubRoute.CheatSheetPdf },
+                                        onOpenReflexiveVerbs = { subRoute = SubRoute.ReflexiveVerbs },
+                                        onOpenModalParticles = { subRoute = SubRoute.ModalParticles },
+                                        onOpenSieVsDu = { subRoute = SubRoute.SieVsDu },
+                                        onOpenRelativeClauses = { subRoute = SubRoute.RelativeClauses },
                                     )
                                     MainTab.DW -> DwCoursesScreen(
                                         resources = dwResources,
@@ -1075,7 +1115,10 @@ fun SprachWegApp(viewModel: SprachWegViewModel) {
                                         onToggleCompleted = viewModel::toggleDwCompleted,
                                         downloads = downloads,
                                         onInstallCoursePack = viewModel::startOrResumeDownload,
-                                        onOpenLearn = { currentTab = MainTab.LEARN },
+                                        onOpenLearn = {
+                                            learnFocusUnitIndex = null
+                                            currentTab = MainTab.LEARN
+                                        },
                                         onPlayMedia = { t, u, s, l ->
                                             val match = downloads.firstOrNull { it.localPath == u || (t.isNotBlank() && it.title == t) }
                                             val id = match?.id.orEmpty()
@@ -1093,6 +1136,19 @@ fun SprachWegApp(viewModel: SprachWegViewModel) {
                                         onOpenDownloadsMedia = {
                                             viewModel.refreshStorageSummary()
                                             subRoute = SubRoute.Downloads(initialFilter = "media")
+                                        },
+                                        lessons = lessons,
+                                        onOpenLesson = { subRoute = SubRoute.Lesson(it) },
+                                        onOpenTrack = { unitIdx ->
+                                            learnFocusUnitIndex = unitIdx
+                                            currentTab = MainTab.LEARN
+                                        },
+                                        onInstallAndOpenPack = { packId ->
+                                            viewModel.ensureCoursePackInstalled(packId) { readyLessonId ->
+                                                if (!readyLessonId.isNullOrBlank()) {
+                                                    subRoute = SubRoute.Lesson(readyLessonId)
+                                                }
+                                            }
                                         },
                                     )
                                     MainTab.PROFILE -> ProfileSettingsScreen(

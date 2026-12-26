@@ -129,3 +129,45 @@ object GermanKompositaEngine {
         )
     }
 }
+
+data class GermanGenderHint(
+    val article: String,
+    val confidenceNote: String,
+    val splitParts: List<String>,
+)
+
+object GermanGenderAdvisor {
+    private val suffixRules: List<Triple<String, String, String>> = listOf(
+        Triple("ung", "die", "Nouns ending in -ung are almost always feminine (die)."),
+        Triple("heit", "die", "Nouns ending in -heit are feminine (die)."),
+        Triple("keit", "die", "Nouns ending in -keit are feminine (die)."),
+        Triple("schaft", "die", "Nouns ending in -schaft are feminine (die)."),
+        Triple("tion", "die", "Nouns ending in -tion are feminine (die)."),
+        Triple("tät", "die", "Nouns ending in -tät are feminine (die)."),
+        Triple("ik", "die", "Nouns ending in -ik are usually feminine (die)."),
+        Triple("chen", "das", "Diminutives in -chen are always neuter (das)."),
+        Triple("lein", "das", "Diminutives in -lein are always neuter (das)."),
+        Triple("ment", "das", "Nouns ending in -ment are usually neuter (das)."),
+        Triple("um", "das", "Nouns ending in -um are usually neuter (das)."),
+        Triple("ling", "der", "Nouns ending in -ling are masculine (der)."),
+        Triple("ismus", "der", "Nouns ending in -ismus are always masculine (der)."),
+        Triple("or", "der", "Agent nouns ending in -or are masculine (der)."),
+    )
+
+    fun inspect(rawWord: String): GermanGenderHint? {
+        val clean = rawWord.trim().replace(Regex("^(der|die|das)\\s+", RegexOption.IGNORE_CASE), "")
+        if (clean.length < 3 || clean.contains(" ")) return null
+        val lower = clean.lowercase(Locale.GERMAN)
+        val suffixHit = suffixRules.firstOrNull { lower.endsWith(it.first) }
+        val comp = GermanKompositaEngine.split(clean)
+        val parts = comp.segments.map { it.part }.filter { it.isNotBlank() && !it.startsWith("-") }
+        if (suffixHit != null) {
+            return GermanGenderHint(suffixHit.second, suffixHit.third, parts)
+        }
+        if (comp.detectedArticle.isNotBlank()) {
+            return GermanGenderHint(comp.detectedArticle, comp.ruleNote, parts)
+        }
+        return null
+    }
+}
+

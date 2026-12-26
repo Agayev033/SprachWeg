@@ -689,6 +689,49 @@ class SprachWegDomainTest {
         val empty = engine.split("   ")
         assertTrue(empty.segments.isEmpty())
     }
+
+    @Test
+    fun genderAdvisorPredictsArticlesFromSuffixesAndCompounds() {
+        val advisor = com.example.data.extras.GermanGenderAdvisor
+        assertEquals("die", advisor.inspect("Freiheit")?.article)
+        assertEquals("das", advisor.inspect("Mädchen")?.article)
+        assertEquals("der", advisor.inspect("Tourismus")?.article)
+        assertEquals("das", advisor.inspect("Krankenhaus")?.article)
+        assertEquals(null, advisor.inspect("ab"))
+        assertEquals(null, advisor.inspect("guten tag"))
+    }
+
+    @Test
+    fun courseCurriculumEngineOrganizesTracksDialoguesAndExercises() {
+        val engine = com.example.data.seed.CourseCurriculumEngine
+        val allCombined = com.example.data.seed.SeedLessons.lessons +
+            com.example.data.seed.SeedOfflineCoursePacks.allPacks.flatMap { it.lessons }
+
+        assertEquals(38, allCombined.size)
+        val storyLesson = com.example.data.seed.SeedOfflineCoursePacks.allPacks.first().lessons.first()
+        val track = engine.trackForUnit(storyLesson.unitIndex, storyLesson)
+        assertEquals("story", track.categoryTag)
+        assertEquals("course_pack_everyday_story", track.packId)
+
+        val turns = engine.extractDialogueTurns(storyLesson)
+        assertTrue(turns.size >= 2)
+        assertEquals("Lina", turns.first().speaker)
+
+        val puzzle = engine.buildWordOrderExercise(storyLesson, SupportLanguage.EN)
+        assertTrue(puzzle != null)
+        assertEquals(puzzle!!.correctTokens.sorted(), puzzle.shuffledTokens.sorted())
+
+        val next = engine.nextLessonAfter(storyLesson, allCombined)
+        assertEquals("cp_story_2", next?.id)
+
+        val allVocab = com.example.data.seed.SeedVocabulary.entries +
+            com.example.data.seed.SeedOfflineCoursePacks.allPacks.flatMap { it.vocab }
+        val lessonVocab = allVocab.filter { it.id in storyLesson.vocabIdsCsv.split(",") }
+        val checks = engine.buildArticleChecks(lessonVocab, SupportLanguage.EN)
+        assertTrue(checks.isNotEmpty())
+        assertTrue(checks.all { it.correctArticle in listOf("der", "die", "das") })
+    }
 }
+
 
 

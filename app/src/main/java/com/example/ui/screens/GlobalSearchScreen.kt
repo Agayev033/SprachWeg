@@ -36,8 +36,10 @@ import androidx.compose.ui.unit.dp
 import com.example.data.database.GrammarTopicEntity
 import com.example.data.database.LessonEntity
 import com.example.data.database.VocabEntry
+import com.example.data.extras.GermanGenderAdvisor
 import com.example.ui.components.CefrBadge
 import com.example.ui.components.EditorialCard
+import com.example.ui.components.GenderBadge
 import com.example.ui.components.SectionHeading
 import com.example.ui.components.SubScreenHeader
 
@@ -89,6 +91,7 @@ fun GlobalSearchScreen(
             it.titleDe.lowercase().contains(q) || it.titleEn.lowercase().contains(q) || it.summaryEn.lowercase().contains(q)
         }.take(6)
     }
+    val wordAdvisor = remember(query) { GermanGenderAdvisor.inspect(query) }
 
     Column(
         modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
@@ -117,6 +120,42 @@ fun GlobalSearchScreen(
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
+                if (wordAdvisor != null) {
+                    item {
+                        val wordDisplay = "${wordAdvisor.article} ${query.trim()}"
+                        EditorialCard(
+                            modifier = Modifier.fillMaxWidth().testTag("global_search_gender_advisor"),
+                            containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f),
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(14.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                GenderBadge(wordAdvisor.article)
+                                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(
+                                        text = if (wordAdvisor.splitParts.size > 1) {
+                                            "$wordDisplay  (${wordAdvisor.splitParts.joinToString(" + ")})"
+                                        } else {
+                                            wordDisplay
+                                        },
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Bold,
+                                    )
+                                    Text(
+                                        text = wordAdvisor.confidenceNote,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                                IconButton(onClick = { onSpeak(wordDisplay) }) {
+                                    Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = "Speak analyzed word", modifier = Modifier.size(20.dp))
+                                }
+                            }
+                        }
+                    }
+                }
                 if (matchedTools.isNotEmpty()) {
                     item { SectionHeading(if (q.isBlank()) "Popular Studios" else "Studios (${matchedTools.size})") }
                     items(matchedTools, key = { "tl_${it.id}" }) { tool ->
