@@ -67,7 +67,7 @@ private fun a1Fallback(): List<Material> {
     ) + (1..3).map { Material("A1 Hören $it (MP4)", "$video${it}_hoeren_a1_erwachsene.mp4") }
 }
 
-private fun <T> fetch(url: String, read: (okhttp3.Response) -> T): T =
+internal fun <T> fetch(url: String, read: (okhttp3.Response) -> T): T =
     client.newCall(Request.Builder().url(url).header("User-Agent", USER_AGENT).build()).execute().use {
         check(it.isSuccessful) { "HTTP ${it.code}" }
         read(it)
@@ -129,7 +129,7 @@ private object Downloads {
     val slots = kotlinx.coroutines.sync.Semaphore(2)
 }
 
-private fun download(url: String, target: File, onProgress: (Int) -> Unit) {
+internal fun download(url: String, target: File, onProgress: (Int) -> Unit) {
     target.parentFile?.mkdirs()
     val part = File(target.path + ".part")
     val have = if (part.exists()) part.length() else 0L
@@ -217,6 +217,11 @@ fun OfficialMaterialsScreen(initialUrl: String?, onBack: () -> Unit, onPlayMedia
         status = if (materials.isEmpty()) "Could not load this list. $error" else ""
     }
 
+    var showExtras by remember { mutableStateOf(false) }
+    if (showExtras) {
+        ExtrasScreen(onBack = { showExtras = false }, onPlayMedia = onPlayMedia)
+        return
+    }
     BackHandler { if (pdf != null) pdf = null else onBack() }
 
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
@@ -226,6 +231,9 @@ fun OfficialMaterialsScreen(initialUrl: String?, onBack: () -> Unit, onPlayMedia
             return@Column
         }
         TextButton(onClick = onBack) { Text("← Back") }
+        Button(onClick = { showExtras = true }, modifier = Modifier.padding(horizontal = 16.dp)) {
+            Text("SprachWeg downloads")
+        }
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
             SOURCES.forEach {
                 FilterChip(selected = it == source, onClick = { source = it }, label = { Text(it.title) })
@@ -296,7 +304,7 @@ fun OfficialMaterialsScreen(initialUrl: String?, onBack: () -> Unit, onPlayMedia
 }
 
 @Composable
-private fun PdfViewer(file: File) {
+internal fun PdfViewer(file: File) {
     val renderer = remember(file) {
         runCatching { PdfRenderer(ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)) }.getOrNull()
     }
