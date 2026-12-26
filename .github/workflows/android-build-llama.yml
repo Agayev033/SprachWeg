@@ -3,6 +3,8 @@ name: Build SprachWeg Android (with llama.cpp)
 on:
   push:
     branches: [main, master]
+    # Content and docs changes must not publish a new app version.
+    paths-ignore: ['downloadables/**', '**.md']
   pull_request:
     branches: [main, master]
   workflow_dispatch:
@@ -158,10 +160,14 @@ jobs:
           if-no-files-found: error
 
       - name: Publish GitHub release for in-app updates
-        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && env.KEYSTORE_BASE64 != ''
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && env.KEYSTORE_BASE64 != ''
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "v${{ github.run_number }}" app/build/outputs/apk/release/*.apk --title "SprachWeg ${{ github.run_number }}" --generate-notes
+        run: |
+          TAG="v${{ github.run_number }}"
+          APK=(app/build/outputs/apk/release/*.apk)
+          # A re-run of the same job replaces the file instead of failing on the existing tag.
+          gh release upload "$TAG" "${APK[@]}" --clobber || gh release create "$TAG" "${APK[@]}" --target "$GITHUB_SHA" --title "SprachWeg ${{ github.run_number }}" --generate-notes
 
       - name: Upload native .so libraries
         uses: actions/upload-artifact@v4

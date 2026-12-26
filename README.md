@@ -123,8 +123,8 @@ You can also trigger it manually from the **Actions** tab (`workflow_dispatch`) 
 ## Releases & In-App Updates
 
 1. Add the repository secrets `KEYSTORE_BASE64`, `STORE_PASSWORD` and `KEY_PASSWORD` (key alias: `upload`).
-2. Push to `main`.
-3. In **Actions**, start the build workflow with **Run workflow**. It publishes a release tagged `v<run number>` with the signed APK. A normal push publishes nothing.
+2. Commit your changes.
+3. In **Actions**, start the build workflow with **Run workflow**, or just push code to `main`. Either publishes a release tagged `v<run number>` with the signed APK. Pushes that change only `downloadables/` or Markdown files build nothing.
 
 The run number becomes the app's `versionCode`, and the app offers a release only if its number is higher. Android installs an update only if it is signed with the same key, so users of a debug build must back up, uninstall and install the release APK once.
 
