@@ -33,6 +33,7 @@ class MainActivity : ComponentActivity() {
             val settings by viewModel.settings.collectAsStateWithLifecycle()
             SprachWegTheme(themeMode = settings.themeMode) {
                 SprachWegApp(viewModel = viewModel)
+                com.example.core.UpdatePrompt()
             }
         }
     }

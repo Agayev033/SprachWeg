@@ -212,6 +212,10 @@ class BookLibraryRepository(private val appContext: Context) {
         if (book.downloadUrl.startsWith("ia_resolve://")) {
             return@withContext downloadFromInternetArchive(book, book.downloadUrl.removePrefix("ia_resolve://"))
         }
+        if (book.downloadUrl.startsWith("wiki_parse://")) {
+            val (host, page) = book.downloadUrl.removePrefix("wiki_parse://").split('/', limit = 2)
+            return@withContext downloadFromWiki(book, host, page)
+        }
         if (book.downloadUrl.startsWith("wikisource_parse://")) {
             return@withContext downloadFromWikisource(book, book.downloadUrl.removePrefix("wikisource_parse://"))
         }
@@ -308,6 +312,21 @@ class BookLibraryRepository(private val appContext: Context) {
         saveDownloadedText(book, raw)
     }
 
+    // Wikimedia serves the API under /w/, some other wikis at the root.
+    private fun wikiApi(host: String, query: String): String {
+        fun call(path: String) = httpGetUtf8("https://$host$path?$query", timeoutMs = 12_000, maxBytes = 3 * 1024 * 1024)
+            .also { check(it.trimStart().startsWith("{")) { "No API response from $host" } }
+        return runCatching { call("/w/api.php") }.getOrElse { call("/api.php") }
+    }
+
+    private fun downloadFromWiki(book: GermanBook, host: String, page: String): Result<File> = runCatching {
+        val json = wikiApi(host, "action=parse&page=$page&prop=text&format=json")
+        val html = JSONObject(json).getJSONObject("parse").getJSONObject("text").getString("*")
+        val plain = LocalBookParser.stripHtmlToPlainText(html)
+        check(plain.length >= 60) { "This page is empty." }
+        saveDownloadedText(book, "$plain\n\nQuelle: $host (CC BY-SA)")
+    }
+
     private fun downloadFromWikisource(book: GermanBook, encodedTitle: String): Result<File> = runCatching {
         val endpoint = "https://de.wikisource.org/w/api.php?action=parse&page=$encodedTitle&prop=text&format=json"
         val json = httpGetUtf8(endpoint, timeoutMs = 15_000, maxBytes = 3 * 1024 * 1024)
@@ -365,7 +384,36 @@ class BookLibraryRepository(private val appContext: Context) {
                 ExternalBookSources.parseWikisourceSearchJson(json, fallbackLevel)
             }
 
+            suspend fun fetchWiki(wiki: BookSearchSource): Result<List<GermanBook>> = runCatching {
+                val q = URLEncoder.encode(trimmed.ifBlank { "Deutschland" }, "UTF-8")
+                val json = wikiApi(wiki.wikiHost, "action=query&list=search&srsearch=$q&srlimit=8&format=json")
+                val hits = JSONObject(json).getJSONObject("query").getJSONArray("search")
+                (0 until hits.length()).map { i ->
+                    val hit = hits.getJSONObject(i)
+                    val title = hit.getString("title")
+                    val summary = LocalBookParser.stripHtmlToPlainText(hit.optString("snippet"))
+                    GermanBook(
+                        id = "${wiki.id}_${hit.getInt("pageid")}",
+                        title = title,
+                        author = wiki.label,
+                        cefrLevel = wiki.wikiLevel,
+                        tierOrder = SeedGermanBooks.tierOrderOf(wiki.wikiLevel),
+                        summaryEn = summary,
+                        summaryAz = summary,
+                        summaryTr = summary,
+                        sourceLabel = "${wiki.label} (${wiki.wikiHost}, CC BY-SA)",
+                        downloadUrl = "wiki_parse://${wiki.wikiHost}/${URLEncoder.encode(title, "UTF-8")}",
+                        coverUrl = "",
+                        wordCountHint = wiki.label,
+                        isBundled = false,
+                    )
+                }
+            }
+            val wikis = BookSearchSource.entries.filter { it.wikiHost.isNotEmpty() }
+
             when (source) {
+                BookSearchSource.KLEXIKON, BookSearchSource.MINIKLEXIKON,
+                BookSearchSource.WIKIVOYAGE, BookSearchSource.WIKIBOOKS -> fetchWiki(source)
                 BookSearchSource.GUTENBERG -> fetchGutenberg()
                 BookSearchSource.ARCHIVE -> fetchArchive()
                 BookSearchSource.OPEN_LIBRARY -> fetchOpenLibrary()
@@ -375,7 +423,9 @@ class BookLibraryRepository(private val appContext: Context) {
                     val aJob = async { fetchArchive() }
                     val oJob = async { fetchOpenLibrary() }
                     val wJob = async { fetchWikisource() }
-                    val results = listOf(gJob.await(), aJob.await(), oJob.await(), wJob.await())
+                    val wikiJobs = wikis.map { async { fetchWiki(it) } }
+                    val results = listOf(gJob.await(), aJob.await(), oJob.await(), wJob.await()) +
+                        wikiJobs.map { it.await() }
                     val merged = results.flatMap { it.getOrNull().orEmpty() }
                     if (merged.isNotEmpty() || results.any { it.isSuccess }) {
                         Result.success(merged)

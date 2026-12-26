@@ -16,7 +16,11 @@ on:
         required: false
         default: "arm64-v8a"
 
+permissions:
+  contents: write
+
 env:
+  VERSION_CODE: ${{ github.run_number }}
   NDK_VERSION: "27.2.12479018"
   CMAKE_VERSION: "3.22.1"
   ANDROID_API: "24"
@@ -152,6 +156,12 @@ jobs:
           name: SprachWeg-release-llama-${{ steps.params.outputs.abis }}
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
+
+      - name: Publish GitHub release for in-app updates
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && env.KEYSTORE_BASE64 != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v${{ github.run_number }}" app/build/outputs/apk/release/*.apk --title "SprachWeg ${{ github.run_number }}" --generate-notes
 
       - name: Upload native .so libraries
         uses: actions/upload-artifact@v4

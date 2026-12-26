@@ -18,6 +18,9 @@
   - **Optional Custom API Keys** encrypted at rest with Android Keystore (`AES-256-GCM`).
   - **Deterministic Offline Rule Tutor** with distinct scenario-aware replies requiring no network or model weights.
 - **DW Learn German Hub:** Curated links to official Deutsche Welle resources (including *Nicos Weg*, *Deutschtrainer*, *Harry*, *Top-Thema*, and *News*). Streaming videos open on `learngerman.dw.com` to respect DW copyright & DRM.
+- **Official Goethe & DW Materials:** Lists practice PDFs and listening videos from `goethe.de` and episodes from DW podcast feeds. Files download from the publishers to the device and open in the app. The repository contains links only, never the materials. Interactive courses such as *Nicos Weg* are not included.
+- **Book Finder:** Searches Project Gutenberg, Internet Archive, Open Library, German Wikisource, Klexikon, MiniKlexikon, Wikivoyage and Wikibooks. Licences vary by source and item.
+- **In-App Updates:** Checks the latest GitHub release at startup, downloads its APK and hands it to the Android installer.
 - **Writing Center, Goethe Exam Prep & Vocabulary Vault:** Original CEFR-style simulations (Goethe/TELC/ÖSD-inspired) with downloadable offline A1–C2 JSON exam database packs, custom JSON import, official `goethe.de` Modellsatz links, searchable dictionary with favorites/notes, and local backup/restore.
 
 ---
@@ -117,6 +120,18 @@ You can also trigger it manually from the **Actions** tab (`workflow_dispatch`) 
 
 ---
 
+## Releases & In-App Updates
+
+1. Add the repository secrets `KEYSTORE_BASE64`, `STORE_PASSWORD` and `KEY_PASSWORD` (key alias: `upload`).
+2. Push to `main`.
+3. In **Actions**, start the build workflow with **Run workflow**. It publishes a release tagged `v<run number>` with the signed APK. A normal push publishes nothing.
+
+The run number becomes the app's `versionCode`, and the app offers a release only if its number is higher. Android installs an update only if it is signed with the same key, so users of a debug build must back up, uninstall and install the release APK once.
+
+For a local signed build, run `scripts/release-apk.sh`.
+
+---
+
 ## Testing
 
 Run the JVM unit test suite:
@@ -130,6 +145,8 @@ Run the JVM unit test suite:
 ---
 
 ## Copyright & Disclaimers
+
+- SprachWeg is not affiliated with Goethe-Institut or Deutsche Welle. Their materials remain their property and are subject to their terms of use.
 
 - **Deutsche Welle:** SprachWeg links directly to official `learngerman.dw.com` pages and does not scrape, re-host, or bypass DRM on DW media.
 - **Exam Prep:** Practice tasks are original simulations inspired by CEFR exam formats and are not official Goethe, TELC, or ÖSD exams.

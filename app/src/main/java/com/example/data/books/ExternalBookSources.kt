@@ -3,12 +3,21 @@ package com.example.data.books
 import org.json.JSONObject
 import java.net.URLEncoder
 
-enum class BookSearchSource(val id: String, val label: String) {
+enum class BookSearchSource(
+    val id: String,
+    val label: String,
+    val wikiHost: String = "",
+    val wikiLevel: String = "",
+) {
     ALL("all", "All Sources"),
     GUTENBERG("gutenberg", "Gutenberg"),
     ARCHIVE("archive", "Internet Archive"),
     OPEN_LIBRARY("openlibrary", "Open Library"),
     WIKISOURCE("wikisource", "Wikisource"),
+    KLEXIKON("klexikon", "Klexikon", "klexikon.zum.de", "A2"),
+    MINIKLEXIKON("miniklexikon", "MiniKlexikon", "miniklexikon.zum.de", "A1"),
+    WIKIVOYAGE("wikivoyage", "Wikivoyage", "de.wikivoyage.org", "B1"),
+    WIKIBOOKS("wikibooks", "Wikibooks", "de.wikibooks.org", "B2"),
 }
 
 object ExternalBookSources {
