@@ -149,7 +149,9 @@ fun DwCoursesScreen(
 
     val bannerPainter = if (LocalInspectionMode.current) painterResource(R.drawable.img_dw_banner_1798155611129) else null
 
+    val openOfficial = LocalOpenOfficial.current
     fun openExternal(url: String) {
+        if (isOfficial(url)) return openOfficial(url)
         try {
             val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
             context.startActivity(intent)

@@ -75,6 +75,8 @@ import com.example.ui.screens.DeskFlashcardScreen
 import com.example.ui.screens.DialectTrainerScreen
 import com.example.ui.screens.DictationTrainerScreen
 import com.example.ui.screens.DownloadsStorageScreen
+import com.example.ui.screens.OfficialMaterialsScreen
+import com.example.ui.screens.LocalOpenOfficial
 import com.example.ui.screens.DrillsScreen
 import com.example.ui.screens.DwCoursesScreen
 import com.example.ui.screens.ExamPrepScreen
@@ -224,6 +226,7 @@ private sealed interface SubRoute {
     data object ModalParticles : SubRoute
     data object SieVsDu : SubRoute
     data object RelativeClauses : SubRoute
+    data class OfficialMaterials(val url: String? = null, val returnTo: SubRoute? = null) : SubRoute
     data class Downloads(val initialFilter: String = "all") : SubRoute
     data class MediaPlayer(
         val itemId: String = "",
@@ -281,7 +284,11 @@ fun SprachWegApp(viewModel: SprachWegViewModel) {
         }
     }
 
-    CompositionLocalProvider(LocalAppStrings provides appStrings) {
+    val officialRequest = remember { mutableStateOf<String?>(null) }
+    CompositionLocalProvider(
+        LocalAppStrings provides appStrings,
+        LocalOpenOfficial provides { url -> officialRequest.value = url },
+    ) {
         if (!settings.onboardingCompleted) {
             OnboardingScreen(
                 onComplete = { ui, support, level, min ->
@@ -293,6 +300,12 @@ fun SprachWegApp(viewModel: SprachWegViewModel) {
 
         var currentTab by remember { mutableStateOf(MainTab.HOME) }
         var subRoute by remember { mutableStateOf<SubRoute?>(null) }
+        LaunchedEffect(officialRequest.value) {
+            officialRequest.value?.let {
+                subRoute = SubRoute.OfficialMaterials(it, subRoute)
+                officialRequest.value = null
+            }
+        }
         var learnFocusUnitIndex by remember { mutableStateOf<Int?>(null) }
         var showCheatSheet by remember { mutableStateOf(false) }
         val streakDays = remember(activity) { viewModel.computeStreak(activity) }
@@ -530,7 +543,13 @@ fun SprachWegApp(viewModel: SprachWegViewModel) {
                                     onSpeak = { viewModel.speakGerman(it) },
                                     onImportJson = viewModel::importVocabFromJson,
                                 )
+                                is SubRoute.OfficialMaterials -> OfficialMaterialsScreen(
+                                    initialUrl = active.url,
+                                    onBack = { subRoute = active.returnTo },
+                                    onPlayMedia = { t, path -> subRoute = SubRoute.MediaPlayer(title = t, mediaUrl = path) },
+                                )
                                 is SubRoute.Downloads -> DownloadsStorageScreen(
+                                    onOpenOfficial = { subRoute = SubRoute.OfficialMaterials(returnTo = active) },
                                     items = downloads,
                                     storage = storageSummary,
                                     settings = settings,
@@ -987,6 +1006,7 @@ fun SprachWegApp(viewModel: SprachWegViewModel) {
                                 )
                                 null -> when (currentTab) {
                                     MainTab.HOME -> HomeScreen(
+                                        onOpenCourses = { subRoute = SubRoute.OfficialMaterials() },
                                         settings = settings,
                                         isOnline = isOnline,
                                         lessons = lessons,

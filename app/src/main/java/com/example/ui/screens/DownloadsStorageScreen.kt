@@ -109,6 +109,7 @@ fun DownloadsStorageScreen(
     onPlayMedia: (title: String, url: String, subtitle: String, licenseNote: String) -> Unit = { _, _, _, _ -> },
     inspectGguf: (DownloadItemEntity) -> GgufRuntimeStatus,
     initialFilter: String = "all",
+    onOpenOfficial: () -> Unit = {},
 ) {
     BackHandler { onBack() }
     val strings = LocalAppStrings.current
@@ -322,6 +323,12 @@ fun DownloadsStorageScreen(
             }
 
             // Add Local Content card — makes every single category locally addable!
+            item {
+                Button(onClick = onOpenOfficial, modifier = Modifier.fillMaxWidth()) {
+                    Text("Official Goethe / DW materials")
+                }
+            }
+
             if (filter == "all") {
                 item {
                     EditorialCard(modifier = Modifier.fillMaxWidth()) {

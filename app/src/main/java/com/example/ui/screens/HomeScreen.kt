@@ -93,6 +93,7 @@ fun HomeScreen(
     onOpenPronunciation: () -> Unit,
     onOpenAiTutor: () -> Unit,
     onOpenDownloads: () -> Unit,
+    onOpenCourses: () -> Unit = {},
     onOpenVideoCatalog: () -> Unit = {},
     onOpenDrills: () -> Unit = {},
     onOpenReader: () -> Unit = {},
@@ -247,6 +248,16 @@ fun HomeScreen(
                     }
                 }
             }
+        }
+
+        item {
+            QuietRhythmRow(
+                icon = Icons.AutoMirrored.Filled.MenuBook,
+                title = pickLocalized(support, "Free courses", "Pulsuz kurslar", "Ücretsiz kurslar"),
+                subtitle = pickLocalized(support, "Goethe & DW: download and open here", "Goethe və DW: yüklə və burada aç", "Goethe ve DW: indir ve burada aç"),
+                done = false,
+                onClick = onOpenCourses,
+            )
         }
 
         // 2. Warm Illustrated Sanctuary Hero Card (sunlit window & coffee illustration)
@@ -574,7 +585,7 @@ fun HomeScreen(
         item {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    text = pickLocalized(support, "Today's quiet rhythm", "Bu günün sakit ritmi", "Bugünün sakin ritmi"),
+                    text = pickLocalized(support, "What to do today", "Bu gün nə edək?", "Bugün ne yapalım?"),
                     style = MaterialTheme.typography.headlineMedium,
                     color = MaterialTheme.colorScheme.onBackground,
                 )

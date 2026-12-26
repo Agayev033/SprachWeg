@@ -189,6 +189,7 @@ fun ExamPrepScreen(
             subtitle = "${questionBank.size} items · Goethe · TELC · DTZ · ÖSD · TestDaF",
             onBack = onBack,
         )
+    val openOfficial = LocalOpenOfficial.current
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
@@ -459,7 +460,8 @@ fun ExamPrepScreen(
                     modifier = Modifier.fillMaxWidth(),
                     onClick = {
                         runCatching {
-                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link.url)))
+                            if (isOfficial(link.url)) openOfficial(link.url)
+                            else context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link.url)))
                         }
                     },
                 ) {
