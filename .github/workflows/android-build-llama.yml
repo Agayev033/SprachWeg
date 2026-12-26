@@ -20,6 +20,7 @@ env:
   NDK_VERSION: "27.2.12479018"
   CMAKE_VERSION: "3.22.1"
   ANDROID_API: "24"
+  KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
 
 jobs:
   build-android-llama:
@@ -125,6 +126,31 @@ jobs:
         with:
           name: SprachWeg-debug-llama-${{ steps.params.outputs.abis }}
           path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+      - name: Restore release keystore
+        if: github.event_name != 'pull_request' && env.KEYSTORE_BASE64 != ''
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 --decode > "${{ runner.temp }}/my-upload-key.jks"
+          keytool -list -keystore "${{ runner.temp }}/my-upload-key.jks" -storepass "${{ secrets.STORE_PASSWORD }}" -alias upload
+
+      - name: Build signed release APK with bundled libsprachweg_llama.so
+        if: github.event_name != 'pull_request' && env.KEYSTORE_BASE64 != ''
+        env:
+          KEYSTORE_PATH: ${{ runner.temp }}/my-upload-key.jks
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: ./gradlew :app:assembleRelease --no-daemon
+
+      - name: Upload signed release APK artifact
+        if: github.event_name != 'pull_request' && env.KEYSTORE_BASE64 != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: SprachWeg-release-llama-${{ steps.params.outputs.abis }}
+          path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
       - name: Upload native .so libraries
