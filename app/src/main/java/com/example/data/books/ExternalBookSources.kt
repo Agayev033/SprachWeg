@@ -13,6 +13,7 @@ enum class BookSearchSource(
     GUTENBERG("gutenberg", "Gutenberg"),
     ARCHIVE("archive", "Internet Archive"),
     OPEN_LIBRARY("openlibrary", "Open Library"),
+    SPRACHWEG("sprachweg", "SprachWeg GitHub"),
     WIKISOURCE("wikisource", "Wikisource"),
     KLEXIKON("klexikon", "Klexikon", "klexikon.zum.de", "A2"),
     MINIKLEXIKON("miniklexikon", "MiniKlexikon", "miniklexikon.zum.de", "A1"),

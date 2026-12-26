@@ -1,7 +1,8 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -21,9 +22,7 @@ import java.io.File
 private const val REPO = "Agayev033/SprachWeg"
 private val TYPES = setOf("md", "txt", "csv", "pdf", "mp3", "mp4")
 
-private val CATEGORIES = listOf("courses", "cards", "books", "audio", "videos", "exams", "ai")
-
-private data class Extra(val path: String, val sha: String) {
+internal data class Extra(val path: String, val sha: String) {
     val category get() = path.split('/').getOrElse(1) { "" }
     val name get() = path.substringAfterLast('/')
     val url get() = android.net.Uri.Builder().scheme("https").authority("raw.githubusercontent.com")
@@ -40,92 +39,112 @@ private fun parseTree(json: String): List<Extra> {
         }
 }
 
-/** Lessons and cards published in the repository's downloadables folder. */
-@Composable
-internal fun ExtrasScreen(onBack: () -> Unit, onPlayMedia: (String, String) -> Unit) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val dir = remember { File(context.filesDir, "extras") }
-    var extras by remember { mutableStateOf(emptyList<Extra>()) }
-    var status by remember { mutableStateOf("Loading…") }
-    var attempt by remember { mutableStateOf(0) }
-    var version by remember { mutableStateOf(0) }
-    var busy by remember { mutableStateOf("") }
-    var open by remember { mutableStateOf<File?>(null) }
-    var category by remember { mutableStateOf(CATEGORIES.first()) }
+/** Which tab of Downloads & Storage a repository folder belongs to. */
+private fun tabOf(folder: String) = when (folder) {
+    "audio", "videos" -> "media"
+    "courses", "books" -> "course"
+    "cards" -> "cards"
+    "exams" -> "exam"
+    "ai" -> "gguf"
+    else -> "all"
+}
 
-    LaunchedEffect(attempt) {
-        status = "Loading…"
+internal class Extras {
+    var all by mutableStateOf(emptyList<Extra>())
+    var status by mutableStateOf("Loading…")
+    var attempt by mutableStateOf(0)
+    var version by mutableStateOf(0)
+    var busy by mutableStateOf("")
+    fun count(tab: String) = all.count { tab == "all" || tabOf(it.category) == tab }
+}
+
+/** Loads the list of files published in the repository's downloadables folder. */
+@Composable
+internal fun rememberExtras(): Extras {
+    val context = LocalContext.current
+    val state = remember { Extras() }
+    LaunchedEffect(state.attempt) {
+        state.status = "Loading…"
+        val dir = File(context.filesDir, "extras")
         val cache = File(dir, "tree.json")
         var error = ""
-        extras = withContext(Dispatchers.IO) {
+        state.all = withContext(Dispatchers.IO) {
             runCatching {
-                val json = fetch("https://api.github.com/repos/$REPO/git/trees/main?recursive=1") { it.body!!.string() }
+                // The index file has no API rate limit. The API is the backup if it is missing.
+                val json = runCatching {
+                    fetch("https://raw.githubusercontent.com/$REPO/main/downloadables/index.json") { it.body!!.string() }
+                }.getOrElse {
+                    fetch("https://api.github.com/repos/$REPO/git/trees/main?recursive=1") { it.body!!.string() }
+                }
                 parseTree(json).also { dir.mkdirs(); cache.writeText(json) }
             }.getOrElse {
                 error = it.message.orEmpty()
                 runCatching { parseTree(cache.readText()) }.getOrDefault(emptyList())
             }
         }
-        status = if (extras.isEmpty()) "Nothing to show. $error" else ""
+        state.status = if (state.all.isEmpty()) "Could not load online files. $error" else ""
+    }
+    return state
+}
+
+/** Repository files shown inside the matching tab of Downloads & Storage. */
+@Composable
+internal fun ExtrasSection(extras: Extras, tab: String, onPlayMedia: (String, String) -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val dir = remember { File(context.filesDir, "extras") }
+    var open by remember { mutableStateOf<File?>(null) }
+
+    open?.let { file ->
+        Dialog(onDismissRequest = { open = null }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+            Surface(Modifier.fillMaxSize()) {
+                Column(Modifier.padding(16.dp)) {
+                    TextButton(onClick = { open = null }) { Text("← Back") }
+                    when (file.extension) {
+                        "pdf" -> PdfViewer(file)
+                        "csv" -> Cards(file)
+                        else -> Text(file.readText(), Modifier.verticalScroll(rememberScrollState()))
+                    }
+                }
+            }
+        }
     }
 
-    androidx.activity.compose.BackHandler { if (open != null) open = null else onBack() }
-
-    Column(Modifier.fillMaxSize().statusBarsPadding().padding(16.dp)) {
-        val file = open
-        if (file != null) {
-            TextButton(onClick = { open = null }) { Text("← Back") }
-            when (file.extension) {
-                "pdf" -> PdfViewer(file)
-                "csv" -> Cards(file)
-                else -> Text(file.readText(), Modifier.verticalScroll(rememberScrollState()))
-            }
-            return@Column
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+            Text("Online from SprachWeg", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+            TextButton(onClick = { extras.attempt++ }) { Text("Refresh") }
         }
-        Row {
-            TextButton(onClick = onBack) { Text("← Back") }
-            TextButton(onClick = { attempt++ }) { Text("Refresh") }
-        }
-        if (status.isNotEmpty()) Text(status)
-        Row(Modifier.horizontalScroll(rememberScrollState())) {
-            (CATEGORIES + extras.map { it.category }).distinct().forEach { name ->
-                FilterChip(
-                    selected = name == category,
-                    onClick = { category = name },
-                    label = { Text(name.replaceFirstChar { it.uppercase() }) },
-                )
-                Spacer(Modifier.width(8.dp))
-            }
-        }
-        val shown = extras.filter { it.category == category }.sortedBy { it.path }
-        if (status.isEmpty() && shown.isEmpty()) Text("Nothing here yet.")
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(shown, key = { it.path }) { item ->
+        if (extras.status.isNotEmpty()) Text(extras.status)
+        extras.all.filter { tab == "all" || tabOf(it.category) == tab }.sortedBy { it.path }.forEach { item ->
+            key(item.path) {
                 // The content hash is in the file name, so an edited file is offered again.
                 val target = File(dir, "${item.sha.take(8)}_${item.name}")
-                val saved = remember(item.sha, version) { target.exists() }
+                val saved = remember(item.sha, extras.version) { target.exists() }
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
-                        Text(item.path.removePrefix("downloadables/").substringBeforeLast('/'), style = MaterialTheme.typography.labelMedium)
+                        Text(item.category, style = MaterialTheme.typography.labelMedium)
                         Text(item.name.substringBeforeLast('.'), style = MaterialTheme.typography.titleMedium)
-                        Button(
-                            enabled = busy.isEmpty(),
-                            onClick = {
-                                if (saved) {
-                                    if (target.extension in setOf("mp3", "mp4")) onPlayMedia(item.name, target.absolutePath)
-                                    else open = target
-                                } else {
-                                    busy = item.path
-                                    scope.launch {
-                                        runCatching { withContext(Dispatchers.IO) { download(item.url, target) {} } }
-                                            .onFailure { status = "Download failed: ${it.message}" }
-                                        busy = ""
-                                        version++
+                        Row {
+                            Button(
+                                enabled = extras.busy.isEmpty(),
+                                onClick = {
+                                    if (saved) {
+                                        if (target.extension in setOf("mp3", "mp4")) onPlayMedia(item.name, target.absolutePath)
+                                        else open = target
+                                    } else {
+                                        extras.busy = item.path
+                                        scope.launch {
+                                            runCatching { withContext(Dispatchers.IO) { download(item.url, target) {} } }
+                                                .onFailure { extras.status = "Download failed: ${it.message}" }
+                                            extras.busy = ""
+                                            extras.version++
+                                        }
                                     }
-                                }
-                            },
-                        ) { Text(if (busy == item.path) "Downloading…" else if (saved) "Open" else "Download") }
+                                },
+                            ) { Text(if (extras.busy == item.path) "Downloading…" else if (saved) "Open" else "Download") }
+                            if (saved) TextButton(onClick = { target.delete(); extras.version++ }) { Text("Delete") }
+                        }
                     }
                 }
             }

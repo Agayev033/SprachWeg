@@ -112,6 +112,7 @@ fun DownloadsStorageScreen(
     onOpenOfficial: () -> Unit = {},
 ) {
     BackHandler { onBack() }
+    val extras = rememberExtras()
     val strings = LocalAppStrings.current
     val context = LocalContext.current
     var filter by remember(initialFilter) { mutableStateOf(initialFilter) }
@@ -306,12 +307,12 @@ fun DownloadsStorageScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     listOf(
-                        "all" to "All (${items.size})",
-                        "media" to "Media & Audio ($mediaCount)",
-                        "course" to "Courses ($courseCount)",
-                        "cards" to "Card Decks ($deckCount)",
-                        "exam" to "Exams & Tests ($examCount)",
-                        "gguf" to "Local AI GGUF ($ggufCount)",
+                        "all" to "All (${items.size + extras.count("all")})",
+                        "media" to "Media & Audio (${mediaCount + extras.count("media")})",
+                        "course" to "Courses (${courseCount + extras.count("course")})",
+                        "cards" to "Card Decks (${deckCount + extras.count("cards")})",
+                        "exam" to "Exams & Tests (${examCount + extras.count("exam")})",
+                        "gguf" to "Local AI GGUF (${ggufCount + extras.count("gguf")})",
                     ).forEach { (key, label) ->
                         FilterChip(
                             selected = filter == key,
@@ -327,6 +328,10 @@ fun DownloadsStorageScreen(
                 Button(onClick = onOpenOfficial, modifier = Modifier.fillMaxWidth()) {
                     Text("Official Goethe / DW materials")
                 }
+            }
+
+            item {
+                ExtrasSection(extras, filter) { title, path -> onPlayMedia(title, path, "SprachWeg", "") }
             }
 
             if (filter == "all") {

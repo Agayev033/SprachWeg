@@ -212,6 +212,12 @@ class BookLibraryRepository(private val appContext: Context) {
         if (book.downloadUrl.startsWith("ia_resolve://")) {
             return@withContext downloadFromInternetArchive(book, book.downloadUrl.removePrefix("ia_resolve://"))
         }
+        if (book.downloadUrl.startsWith("sprachweg_text://")) {
+            return@withContext runCatching {
+                val url = book.downloadUrl.removePrefix("sprachweg_text://")
+                saveDownloadedText(book, httpGetUtf8(url, timeoutMs = 20_000, maxBytes = 3 * 1024 * 1024))
+            }
+        }
         if (book.downloadUrl.startsWith("wiki_parse://")) {
             val (host, page) = book.downloadUrl.removePrefix("wiki_parse://").split('/', limit = 2)
             return@withContext downloadFromWiki(book, host, page)
@@ -411,7 +417,45 @@ class BookLibraryRepository(private val appContext: Context) {
             }
             val wikis = BookSearchSource.entries.filter { it.wikiHost.isNotEmpty() }
 
+            // Text files in the app's own repository, downloadables/books.
+            suspend fun fetchSprachWeg(): Result<List<GermanBook>> = runCatching {
+                val base = "https://raw.githubusercontent.com/Agayev033/SprachWeg/main/"
+                val tree = JSONObject(httpGetUtf8(base + "downloadables/index.json", timeoutMs = 12_000, maxBytes = 1024 * 1024))
+                    .getJSONArray("tree")
+                (0 until tree.length()).map { tree.getJSONObject(it) }
+                    .filter {
+                        val path = it.getString("path")
+                        path.startsWith("downloadables/books/") &&
+                            (path.endsWith(".txt") || path.endsWith(".md")) &&
+                            path.substringAfterLast('/').contains(trimmed, ignoreCase = true)
+                    }
+                    .map { entry ->
+                        val path = entry.getString("path")
+                        // Optional level prefix in the file name, such as "A2 - Title.txt".
+                        val name = path.substringAfterLast('/').substringBeforeLast('.')
+                        val level = Regex("^(A1|A2|B1|B2|C1|C2) - ").find(name)?.groupValues?.get(1) ?: "A1"
+                        val title = name.removePrefix("$level - ")
+                        val url = base + path.split('/').joinToString("/") { URLEncoder.encode(it, "UTF-8").replace("+", "%20") }
+                        GermanBook(
+                            id = "sprachweg_${entry.getString("sha").take(12)}",
+                            title = title,
+                            author = "SprachWeg",
+                            cefrLevel = level,
+                            tierOrder = SeedGermanBooks.tierOrderOf(level),
+                            summaryEn = "From the SprachWeg repository",
+                            summaryAz = "SprachWeg repozitoriyasından",
+                            summaryTr = "SprachWeg deposundan",
+                            sourceLabel = "SprachWeg GitHub",
+                            downloadUrl = "sprachweg_text://$url",
+                            coverUrl = "",
+                            wordCountHint = "SprachWeg",
+                            isBundled = false,
+                        )
+                    }
+            }
+
             when (source) {
+                BookSearchSource.SPRACHWEG -> fetchSprachWeg()
                 BookSearchSource.KLEXIKON, BookSearchSource.MINIKLEXIKON,
                 BookSearchSource.WIKIVOYAGE, BookSearchSource.WIKIBOOKS -> fetchWiki(source)
                 BookSearchSource.GUTENBERG -> fetchGutenberg()
@@ -425,7 +469,7 @@ class BookLibraryRepository(private val appContext: Context) {
                     val wJob = async { fetchWikisource() }
                     val wikiJobs = wikis.map { async { fetchWiki(it) } }
                     val results = listOf(gJob.await(), aJob.await(), oJob.await(), wJob.await()) +
-                        wikiJobs.map { it.await() }
+                        wikiJobs.map { it.await() } + async { fetchSprachWeg() }.await()
                     val merged = results.flatMap { it.getOrNull().orEmpty() }
                     if (merged.isNotEmpty() || results.any { it.isSuccess }) {
                         Result.success(merged)

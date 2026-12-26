@@ -1,0 +1,36 @@
+{
+ "tree": [
+  {
+   "path": "downloadables/ai/A2 - Café roleplay.md",
+   "sha": "cdc693edd7cead17468906b5663c5ad01a5ae2cc"
+  },
+  {
+   "path": "downloadables/books/A1 - Ein Tag in Baku.txt",
+   "sha": "189d14287c390ea15d8dddcfc8f93ee9d45b761e"
+  },
+  {
+   "path": "downloadables/cards/A1 - Essen.csv",
+   "sha": "0f12d950ce115ce1a0b1a5e6f52571e79bd83ef2"
+  },
+  {
+   "path": "downloadables/cards/A2 - Reisen.csv",
+   "sha": "1d4ade93f87de0c93191a915b6dd55f3acf57a42"
+  },
+  {
+   "path": "downloadables/courses/A1 - In der Bäckerei.md",
+   "sha": "2c4f1be3e21052ad7905ddad205beb1e6937d7fc"
+  },
+  {
+   "path": "downloadables/courses/A2 - Beim Arzt.md",
+   "sha": "ff6a4d7acae3cedfcbbe173b7006f26c1625481e"
+  },
+  {
+   "path": "downloadables/courses/B1 - Wohnungssuche.md",
+   "sha": "4b02f61b4366bf036f5981084a25b2f68cb3c1f6"
+  },
+  {
+   "path": "downloadables/exams/A1 - Mini test.md",
+   "sha": "b7d18cf972cc5a59443655a74116f2bd82d1a94c"
+  }
+ ]
+}

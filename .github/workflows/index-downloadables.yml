@@ -1,0 +1,19 @@
+name: Index downloadables
+on:
+  push:
+    branches: [main]
+    paths: ['downloadables/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 scripts/index-downloadables.py
+          git add downloadables/index.json
+          git diff --cached --quiet && exit 0
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "chore: update downloadables index"
+          git push

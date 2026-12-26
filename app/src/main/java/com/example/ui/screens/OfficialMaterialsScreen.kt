@@ -217,11 +217,6 @@ fun OfficialMaterialsScreen(initialUrl: String?, onBack: () -> Unit, onPlayMedia
         status = if (materials.isEmpty()) "Could not load this list. $error" else ""
     }
 
-    var showExtras by remember { mutableStateOf(false) }
-    if (showExtras) {
-        ExtrasScreen(onBack = { showExtras = false }, onPlayMedia = onPlayMedia)
-        return
-    }
     BackHandler { if (pdf != null) pdf = null else onBack() }
 
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
@@ -231,9 +226,6 @@ fun OfficialMaterialsScreen(initialUrl: String?, onBack: () -> Unit, onPlayMedia
             return@Column
         }
         TextButton(onClick = onBack) { Text("← Back") }
-        Button(onClick = { showExtras = true }, modifier = Modifier.padding(horizontal = 16.dp)) {
-            Text("SprachWeg downloads")
-        }
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
             SOURCES.forEach {
                 FilterChip(selected = it == source, onClick = { source = it }, label = { Text(it.title) })
