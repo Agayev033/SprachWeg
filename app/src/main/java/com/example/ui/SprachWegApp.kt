@@ -2,6 +2,7 @@ package com.example.ui
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.exclude
@@ -21,11 +22,15 @@ import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.PlayCircle
 import androidx.compose.material.icons.outlined.Psychology
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -43,24 +48,89 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.core.LocalAppStrings
+import com.example.core.ThemeMode
 import com.example.core.stringsFor
+import com.example.ui.components.GrammarCheatSheetModal
+import com.example.ui.theme.LocalIsPureBlack
+import com.example.ui.screens.AdjectiveEndingsScreen
 import com.example.ui.screens.AiTutorScreen
+import com.example.ui.screens.ArticleGenderGameScreen
+import com.example.ui.screens.AudioOnlyListenScreen
+import com.example.ui.screens.AudioPodcastModeScreen
+import com.example.ui.screens.AudiobookLibraryScreen
+import com.example.ui.screens.BackupRestoreScreen
+import com.example.ui.screens.BranchingStoryScreen
+import com.example.ui.screens.BureaucracyGuideScreen
+import com.example.ui.screens.CheatSheetPdfScreen
+import com.example.ui.screens.CitizenshipTestScreen
+import com.example.ui.screens.ClozeCardsScreen
+import com.example.ui.screens.CommuteAudioDrillScreen
+import com.example.ui.screens.ConjugationTrainerScreen
+import com.example.ui.screens.ConnectorBankScreen
+import com.example.ui.screens.CorrectionJournalScreen
+import com.example.ui.screens.CultureTipsScreen
+import com.example.ui.screens.CustomDecksScreen
+import com.example.ui.screens.DailyQuestsAndPathScreen
+import com.example.ui.screens.DeskFlashcardScreen
+import com.example.ui.screens.DialectTrainerScreen
+import com.example.ui.screens.DictationTrainerScreen
 import com.example.ui.screens.DownloadsStorageScreen
+import com.example.ui.screens.DrillsScreen
 import com.example.ui.screens.DwCoursesScreen
 import com.example.ui.screens.ExamPrepScreen
+import com.example.ui.screens.FalseFriendsScreen
 import com.example.ui.screens.FlashcardsScreen
+import com.example.ui.screens.FrequencyClozeScreen
+import com.example.ui.screens.FullCertificateExamScreen
+import com.example.ui.screens.GermanNewsScreen
+import com.example.ui.screens.GlobalSearchScreen
+import com.example.ui.screens.GlobalToolShortcut
+import com.example.ui.screens.GradedReaderScreen
 import com.example.ui.screens.GrammarCenterScreen
 import com.example.ui.screens.HomeScreen
+import com.example.ui.screens.IdiomsScreen
+import com.example.ui.screens.KompositaSplitterScreen
+import com.example.ui.screens.KonjunktivStudioScreen
 import com.example.ui.screens.LearnScreen
 import com.example.ui.screens.LessonPlayerScreen
+import com.example.ui.screens.LetterBuilderScreen
+import com.example.ui.screens.LingQReaderScreen
 import com.example.ui.screens.ListeningReadingScreen
+import com.example.ui.screens.ListeningSpeakingTestScreen
+import com.example.ui.screens.LiteralBreakdownScreen
+import com.example.ui.screens.MatchMadnessScreen
 import com.example.ui.screens.MediaPlayerScreen
+import com.example.ui.screens.MinimalPairsScreen
+import com.example.ui.screens.MistakeNotebookScreen
+import com.example.ui.screens.MnemonicsScreen
+import com.example.ui.screens.NDeklinationScreen
+import com.example.ui.screens.NativeReviewScreen
+import com.example.ui.screens.NumbersTimeTrainerScreen
 import com.example.ui.screens.OnboardingScreen
+import com.example.ui.screens.ParallelReaderScreen
+import com.example.ui.screens.PassivVoiceScreen
+import com.example.ui.screens.PhrasebookScreen
+import com.example.ui.screens.PictureImmersionScreen
+import com.example.ui.screens.PlacementTestScreen
+import com.example.ui.screens.PluralTrainerScreen
+import com.example.ui.screens.PomodoroTimerScreen
 import com.example.ui.screens.PracticeHubScreen
 import com.example.ui.screens.ProfileSettingsScreen
 import com.example.ui.screens.PronunciationScreen
+import com.example.ui.screens.RootFamilyScreen
+import com.example.ui.screens.SentenceBuilderScreen
+import com.example.ui.screens.ShadowingLoopScreen
+import com.example.ui.screens.StreetGermanScreen
+import com.example.ui.screens.StudyAnalyticsScreen
+import com.example.ui.screens.StudyPlanScreen
+import com.example.ui.screens.TopicSprintsScreen
+import com.example.ui.screens.UmlautTypingTestScreen
+import com.example.ui.screens.VerbPrefixScreen
 import com.example.ui.screens.VideoCatalogScreen
 import com.example.ui.screens.VocabVaultScreen
+import com.example.ui.screens.VoiceFlashcardsScreen
+import com.example.ui.screens.WeakWordsCramScreen
+import com.example.ui.screens.WechselpraepositionenScreen
 import com.example.ui.screens.WritingCenterScreen
 
 private enum class MainTab(
@@ -85,6 +155,67 @@ private sealed interface SubRoute {
     data object Exams : SubRoute
     data object VocabVault : SubRoute
     data object VideoCatalog : SubRoute
+    data object Drills : SubRoute
+    data object GradedReader : SubRoute
+    data object ListeningSpeakingTest : SubRoute
+    data object GermanNews : SubRoute
+    data object FullCertificateExam : SubRoute
+    data object DictationTrainer : SubRoute
+    data object ConjugationTrainer : SubRoute
+    data object PlacementTest : SubRoute
+    data object ArticleGenderGame : SubRoute
+    data object SentenceBuilder : SubRoute
+    data object NumbersTimeTrainer : SubRoute
+    data object BranchingStory : SubRoute
+    data object Audiobooks : SubRoute
+    data object Phrasebook : SubRoute
+    data object CustomDecks : SubRoute
+    data object MistakeNotebook : SubRoute
+    data object DailyQuestsPath : SubRoute
+    data object MatchMadness : SubRoute
+    data object AudioOnlyListen : SubRoute
+    data object NativeReview : SubRoute
+    data object CultureTips : SubRoute
+    data object StudyPlan : SubRoute
+    data object TopicSprints : SubRoute
+    data object MinimalPairs : SubRoute
+    data object ClozeCards : SubRoute
+    data object WeakWordsCram : SubRoute
+    data object LingqReader : SubRoute
+    data object ParallelReader : SubRoute
+    data object CommuteAudio : SubRoute
+    data object FrequencyCloze : SubRoute
+    data object StreetGerman : SubRoute
+    data object LiteralBreakdown : SubRoute
+    data object PictureImmersion : SubRoute
+    data object CorrectionJournal : SubRoute
+    data object StudyAnalytics : SubRoute
+    data object RootFamilies : SubRoute
+    data object DialectTrainer : SubRoute
+    data object UmlautTyping : SubRoute
+    data object LetterBuilder : SubRoute
+    data object Wechselpraepositionen : SubRoute
+    data object AdjectiveEndings : SubRoute
+    data object CitizenshipTest : SubRoute
+    data object GlobalSearch : SubRoute
+    data object PomodoroTimer : SubRoute
+    data object KompositaSplitter : SubRoute
+    data object FalseFriends : SubRoute
+    data object BackupRestore : SubRoute
+    data object VerbPrefixes : SubRoute
+    data object AudioPodcast : SubRoute
+    data object ShadowingLoop : SubRoute
+    data object PluralTrainer : SubRoute
+    data object NDeklinationStudio : SubRoute
+    data object KonjunktivStudio : SubRoute
+    data object PassivVoice : SubRoute
+    data object ConnectorBank : SubRoute
+    data object Idioms : SubRoute
+    data object BureaucracyGuide : SubRoute
+    data object Mnemonics : SubRoute
+    data object DeskFlashcard : SubRoute
+    data object VoiceFlashcards : SubRoute
+    data object CheatSheetPdf : SubRoute
     data class Downloads(val initialFilter: String = "all") : SubRoute
     data class MediaPlayer(
         val itemId: String = "",
@@ -124,6 +255,13 @@ fun SprachWegApp(viewModel: SprachWegViewModel) {
     val storageSummary by viewModel.storageSummary.collectAsStateWithLifecycle()
     val bundledSubtitles by viewModel.bundledSubtitles.collectAsStateWithLifecycle()
     val statusMsg by viewModel.statusMessage.collectAsStateWithLifecycle()
+    val cloudSyncBusy by viewModel.cloudSyncBusy.collectAsStateWithLifecycle()
+    val cloudSyncStatus by viewModel.cloudSyncStatus.collectAsStateWithLifecycle()
+    val downloadedBooks by viewModel.downloadedBooks.collectAsStateWithLifecycle()
+    val downloadingBookId by viewModel.downloadingBookId.collectAsStateWithLifecycle()
+    val bookSearchResults by viewModel.bookSearchResults.collectAsStateWithLifecycle()
+    val bookSearchBusy by viewModel.bookSearchBusy.collectAsStateWithLifecycle()
+    val bookSearchError by viewModel.bookSearchError.collectAsStateWithLifecycle()
 
     val appStrings = remember(settings.uiLanguage) { stringsFor(settings.uiLanguage) }
     val snackbarHostState = remember { SnackbarHostState() }
@@ -147,21 +285,49 @@ fun SprachWegApp(viewModel: SprachWegViewModel) {
 
         var currentTab by remember { mutableStateOf(MainTab.HOME) }
         var subRoute by remember { mutableStateOf<SubRoute?>(null) }
+        var showCheatSheet by remember { mutableStateOf(false) }
         val streakDays = remember(activity) { viewModel.computeStreak(activity) }
         val dueCardsCount = remember(flashcards) {
             val now = System.currentTimeMillis()
             flashcards.count { it.nextReviewAt <= now }
         }
+        val appContext = androidx.compose.ui.platform.LocalContext.current
+        LaunchedEffect(vocab.size, streakDays, dueCardsCount) {
+            val noun = vocab.firstOrNull { it.article.isNotBlank() } ?: vocab.firstOrNull()
+            if (noun != null) {
+                com.example.data.extras.LearnerExtrasStore.saveWidgetSnapshot(
+                    context = appContext,
+                    snapshot = com.example.data.extras.WidgetSnapshot(
+                        germanWord = noun.german,
+                        article = noun.article,
+                        meaning = noun.meaningEn,
+                        streakDays = streakDays,
+                        dueCards = dueCardsCount,
+                    ),
+                )
+            }
+        }
+
+        if (showCheatSheet) {
+            GrammarCheatSheetModal(onDismiss = { showCheatSheet = false })
+        }
 
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             val useRail = maxWidth >= 600.dp
+            val isPureBlack = LocalIsPureBlack.current
+            val navBarContainer = if (isPureBlack) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.surface
 
             Scaffold(
+                containerColor = MaterialTheme.colorScheme.background,
                 contentWindowInsets = WindowInsets.safeDrawing.exclude(WindowInsets.ime),
                 snackbarHost = { SnackbarHost(snackbarHostState) },
                 bottomBar = {
                     if (!useRail && subRoute == null) {
-                        NavigationBar {
+                        NavigationBar(
+                            containerColor = if (isPureBlack) MaterialTheme.colorScheme.background
+                            else MaterialTheme.colorScheme.surface,
+                            tonalElevation = 0.dp,
+                        ) {
                             MainTab.entries.forEach { tab ->
                                 val label = when (tab) {
                                     MainTab.HOME -> appStrings.navHome
@@ -174,13 +340,20 @@ fun SprachWegApp(viewModel: SprachWegViewModel) {
                                 NavigationBarItem(
                                     selected = selected,
                                     onClick = { currentTab = tab },
+                                    colors = NavigationBarItemDefaults.colors(
+                                        selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        selectedTextColor = MaterialTheme.colorScheme.primary,
+                                        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    ),
                                     icon = {
                                         Icon(
                                             if (selected) tab.selectedIcon else tab.unselectedIcon,
                                             contentDescription = label,
                                         )
                                     },
-                                    label = { Text(label) },
+                                    label = { Text(label, style = MaterialTheme.typography.labelSmall) },
                                 )
                             }
                         }
@@ -193,7 +366,7 @@ fun SprachWegApp(viewModel: SprachWegViewModel) {
                         .padding(innerPadding),
                 ) {
                     if (useRail && subRoute == null) {
-                        NavigationRail {
+                        NavigationRail(containerColor = navBarContainer) {
                             MainTab.entries.forEach { tab ->
                                 val label = when (tab) {
                                     MainTab.HOME -> appStrings.navHome
@@ -206,6 +379,13 @@ fun SprachWegApp(viewModel: SprachWegViewModel) {
                                 NavigationRailItem(
                                     selected = selected,
                                     onClick = { currentTab = tab },
+                                    colors = NavigationRailItemDefaults.colors(
+                                        selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        selectedTextColor = MaterialTheme.colorScheme.primary,
+                                        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    ),
                                     icon = {
                                         Icon(
                                             if (selected) tab.selectedIcon else tab.unselectedIcon,
@@ -396,6 +576,365 @@ fun SprachWegApp(viewModel: SprachWegViewModel) {
                                     onOpenPronunciation = { subRoute = SubRoute.Pronunciation },
                                     onOpenFlashcards = { subRoute = SubRoute.Flashcards },
                                 )
+                                SubRoute.Drills -> DrillsScreen(
+                                    vocab = vocab,
+                                    supportLanguage = settings.supportLanguage,
+                                    onBack = { subRoute = null },
+                                    onSpeak = { viewModel.speakGerman(it) },
+                                    onOpenCheatSheet = { showCheatSheet = true },
+                                    onRecordDrillMinutes = viewModel::recordQuickPracticeMinutes,
+                                )
+                                SubRoute.GradedReader -> GradedReaderScreen(
+                                    vocab = vocab,
+                                    supportLanguage = settings.supportLanguage,
+                                    downloadedBooks = downloadedBooks,
+                                    downloadingBookId = downloadingBookId,
+                                    searchResults = bookSearchResults,
+                                    searchBusy = bookSearchBusy,
+                                    searchError = bookSearchError,
+                                    onSearchBooks = viewModel::searchGermanBooks,
+                                    onDownloadBook = viewModel::downloadBook,
+                                    onDeleteDownloadedBook = viewModel::deleteDownloadedBook,
+                                    onImportLocalBookUri = viewModel::importLocalBookUri,
+                                    loadBookText = viewModel::loadBookText,
+                                    onBack = { subRoute = null },
+                                    onSpeak = { text, spd -> viewModel.speakGerman(text, spd) },
+                                    onAddFlashcard = viewModel::addWordToFlashcards,
+                                    onAddCustomWordCard = viewModel::addCustomWordCard,
+                                    onOpenCheatSheet = { showCheatSheet = true },
+                                )
+                                SubRoute.GermanNews -> GermanNewsScreen(
+                                    vocab = vocab,
+                                    supportLanguage = settings.supportLanguage,
+                                    onBack = { subRoute = null },
+                                    onSpeak = { text, spd -> viewModel.speakGerman(text, spd) },
+                                    onAddFlashcard = viewModel::addWordToFlashcards,
+                                    onAddCustomWordCard = viewModel::addCustomWordCard,
+                                )
+                                SubRoute.FullCertificateExam -> FullCertificateExamScreen(
+                                    settings = settings,
+                                    onBack = { subRoute = null },
+                                    onSpeak = { text, spd -> viewModel.speakGerman(text, spd) },
+                                    onRecordAttempt = viewModel::recordExamAttempt,
+                                    onOpenListeningTest = { subRoute = SubRoute.ListeningSpeakingTest },
+                                    onOpenWriting = { subRoute = SubRoute.Writing },
+                                    onOpenReader = { subRoute = SubRoute.GradedReader },
+                                )
+                                SubRoute.DictationTrainer -> DictationTrainerScreen(
+                                    initialLevel = settings.currentLevel.code,
+                                    onBack = { subRoute = null },
+                                    onSpeak = { text, spd -> viewModel.speakGerman(text, spd) },
+                                    onRecordMinutes = viewModel::recordQuickPracticeMinutes,
+                                )
+                                SubRoute.ConjugationTrainer -> ConjugationTrainerScreen(
+                                    onBack = { subRoute = null },
+                                    onRecordMinutes = viewModel::recordQuickPracticeMinutes,
+                                )
+                                SubRoute.PlacementTest -> PlacementTestScreen(
+                                    onBack = { subRoute = null },
+                                    onApplyLevel = viewModel::setCurrentLevel,
+                                )
+                                SubRoute.ArticleGenderGame -> ArticleGenderGameScreen(
+                                    vocab = vocab,
+                                    onBack = { subRoute = null },
+                                    onSpeak = { text, spd -> viewModel.speakGerman(text, spd) },
+                                    onRecordMinutes = viewModel::recordQuickPracticeMinutes,
+                                )
+                                SubRoute.SentenceBuilder -> SentenceBuilderScreen(
+                                    onBack = { subRoute = null },
+                                    onSpeak = { text, spd -> viewModel.speakGerman(text, spd) },
+                                    onRecordMinutes = viewModel::recordQuickPracticeMinutes,
+                                )
+                                SubRoute.NumbersTimeTrainer -> NumbersTimeTrainerScreen(
+                                    onBack = { subRoute = null },
+                                    onSpeak = { text, spd -> viewModel.speakGerman(text, spd) },
+                                    onRecordMinutes = viewModel::recordQuickPracticeMinutes,
+                                )
+                                SubRoute.BranchingStory -> BranchingStoryScreen(
+                                    onBack = { subRoute = null },
+                                    onSpeak = { text, spd -> viewModel.speakGerman(text, spd) },
+                                    onRecordMinutes = viewModel::recordQuickPracticeMinutes,
+                                )
+                                SubRoute.Audiobooks -> AudiobookLibraryScreen(
+                                    onBack = { subRoute = null },
+                                )
+                                SubRoute.Phrasebook -> PhrasebookScreen(
+                                    supportLanguage = settings.supportLanguage,
+                                    onBack = { subRoute = null },
+                                    onSpeak = { text, spd -> viewModel.speakGerman(text, spd) },
+                                )
+                                SubRoute.CustomDecks -> CustomDecksScreen(
+                                    onBack = { subRoute = null },
+                                    onSpeak = { text, spd -> viewModel.speakGerman(text, spd) },
+                                )
+                                SubRoute.MistakeNotebook -> MistakeNotebookScreen(
+                                    onBack = { subRoute = null },
+                                    onSpeak = { text, spd -> viewModel.speakGerman(text, spd) },
+                                )
+                                SubRoute.DailyQuestsPath -> DailyQuestsAndPathScreen(
+                                    targetLevelCode = settings.currentLevel.code,
+                                    lessons = lessons,
+                                    flashcards = flashcards,
+                                    examAttempts = examAttempts,
+                                    writingSubmissions = writingSubs,
+                                    onBack = { subRoute = null },
+                                    onOpenLesson = { subRoute = SubRoute.Lesson(it) },
+                                )
+                                SubRoute.MatchMadness -> MatchMadnessScreen(
+                                    vocab = vocab,
+                                    supportLanguage = settings.supportLanguage,
+                                    onBack = { subRoute = null },
+                                    onSpeak = { text, spd -> viewModel.speakGerman(text, spd) },
+                                    onRecordMinutes = viewModel::recordQuickPracticeMinutes,
+                                )
+                                SubRoute.AudioOnlyListen -> AudioOnlyListenScreen(
+                                    vocab = vocab,
+                                    supportLanguage = settings.supportLanguage,
+                                    onBack = { subRoute = null },
+                                    onSpeak = { text, spd -> viewModel.speakGerman(text, spd) },
+                                    onRecordMinutes = viewModel::recordQuickPracticeMinutes,
+                                )
+                                SubRoute.NativeReview -> NativeReviewScreen(
+                                    supportLanguage = settings.supportLanguage,
+                                    onBack = { subRoute = null },
+                                    onSpeak = { viewModel.speakGerman(it) },
+                                    onRecordMinutes = viewModel::recordQuickPracticeMinutes,
+                                )
+                                SubRoute.CultureTips -> CultureTipsScreen(
+                                    onBack = { subRoute = null },
+                                    onSpeak = { viewModel.speakGerman(it) },
+                                    onSavePhrase = { german, _, _ -> viewModel.addCustomWordCard(german) },
+                                )
+                                SubRoute.StudyPlan -> StudyPlanScreen(
+                                    onBack = { subRoute = null },
+                                    onRecordMinutes = viewModel::recordQuickPracticeMinutes,
+                                )
+                                SubRoute.TopicSprints -> TopicSprintsScreen(
+                                    onBack = { subRoute = null },
+                                    onSpeak = { viewModel.speakGerman(it) },
+                                    onRecordMinutes = viewModel::recordQuickPracticeMinutes,
+                                )
+                                SubRoute.MinimalPairs -> MinimalPairsScreen(
+                                    onBack = { subRoute = null },
+                                    onSpeak = { text, spd -> viewModel.speakGerman(text, spd) },
+                                    onRecordMinutes = viewModel::recordQuickPracticeMinutes,
+                                )
+                                SubRoute.ClozeCards -> ClozeCardsScreen(
+                                    vocab = vocab,
+                                    supportLanguage = settings.supportLanguage,
+                                    onBack = { subRoute = null },
+                                    onSpeak = { viewModel.speakGerman(it) },
+                                    onRecordMinutes = viewModel::recordQuickPracticeMinutes,
+                                )
+                                SubRoute.WeakWordsCram -> WeakWordsCramScreen(
+                                    flashcards = flashcards,
+                                    supportLanguage = settings.supportLanguage,
+                                    onBack = { subRoute = null },
+                                    onSpeak = { viewModel.speakGerman(it) },
+                                    onRecordMinutes = viewModel::recordQuickPracticeMinutes,
+                                )
+                                SubRoute.LingqReader -> LingQReaderScreen(
+                                    vocab = vocab,
+                                    supportLanguage = settings.supportLanguage,
+                                    onBack = { subRoute = null },
+                                    onSpeak = { viewModel.speakGerman(it) },
+                                    onAddCustomWordCard = viewModel::addCustomWordCard,
+                                    onRecordMinutes = viewModel::recordQuickPracticeMinutes,
+                                )
+                                SubRoute.ParallelReader -> ParallelReaderScreen(
+                                    supportLanguage = settings.supportLanguage,
+                                    onBack = { subRoute = null },
+                                    onSpeak = { text, spd -> viewModel.speakGerman(text, spd) },
+                                    onRecordMinutes = viewModel::recordQuickPracticeMinutes,
+                                )
+                                SubRoute.CommuteAudio -> CommuteAudioDrillScreen(
+                                    onBack = { subRoute = null },
+                                    onSpeak = { text, spd -> viewModel.speakGerman(text, spd) },
+                                    onRecordMinutes = viewModel::recordQuickPracticeMinutes,
+                                )
+                                SubRoute.FrequencyCloze -> FrequencyClozeScreen(
+                                    onBack = { subRoute = null },
+                                    onSpeak = { viewModel.speakGerman(it) },
+                                    onRecordMinutes = viewModel::recordQuickPracticeMinutes,
+                                )
+                                SubRoute.StreetGerman -> StreetGermanScreen(
+                                    onBack = { subRoute = null },
+                                    onSpeak = { viewModel.speakGerman(it) },
+                                )
+                                SubRoute.LiteralBreakdown -> LiteralBreakdownScreen(
+                                    onBack = { subRoute = null },
+                                    onSpeak = { viewModel.speakGerman(it) },
+                                )
+                                SubRoute.PictureImmersion -> PictureImmersionScreen(
+                                    onBack = { subRoute = null },
+                                    onSpeak = { viewModel.speakGerman(it) },
+                                    onRecordMinutes = viewModel::recordQuickPracticeMinutes,
+                                )
+                                SubRoute.CorrectionJournal -> CorrectionJournalScreen(
+                                    onBack = { subRoute = null },
+                                    onSpeak = { viewModel.speakGerman(it) },
+                                    onRecordMinutes = viewModel::recordQuickPracticeMinutes,
+                                )
+                                SubRoute.StudyAnalytics -> StudyAnalyticsScreen(
+                                    activity = activity,
+                                    flashcards = flashcards,
+                                    streakDays = streakDays,
+                                    onBack = { subRoute = null },
+                                )
+                                SubRoute.RootFamilies -> RootFamilyScreen(
+                                    onBack = { subRoute = null },
+                                    onSpeak = { viewModel.speakGerman(it) },
+                                    onAddCustomWordCard = viewModel::addCustomWordCard,
+                                )
+                                SubRoute.DialectTrainer -> DialectTrainerScreen(
+                                    onBack = { subRoute = null },
+                                    onSpeak = { viewModel.speakGerman(it) },
+                                )
+                                SubRoute.UmlautTyping -> UmlautTypingTestScreen(
+                                    onBack = { subRoute = null },
+                                    onSpeak = { viewModel.speakGerman(it) },
+                                    onRecordMinutes = viewModel::recordQuickPracticeMinutes,
+                                )
+                                SubRoute.LetterBuilder -> LetterBuilderScreen(
+                                    onBack = { subRoute = null },
+                                    onSpeak = { viewModel.speakGerman(it) },
+                                )
+                                SubRoute.Wechselpraepositionen -> WechselpraepositionenScreen(
+                                    onBack = { subRoute = null },
+                                    onSpeak = { viewModel.speakGerman(it) },
+                                )
+                                SubRoute.AdjectiveEndings -> AdjectiveEndingsScreen(
+                                    onBack = { subRoute = null },
+                                    onSpeak = { viewModel.speakGerman(it) },
+                                )
+                                SubRoute.CitizenshipTest -> CitizenshipTestScreen(
+                                    onBack = { subRoute = null },
+                                    onSpeak = { viewModel.speakGerman(it) },
+                                )
+                                SubRoute.PomodoroTimer -> PomodoroTimerScreen(
+                                    onBack = { subRoute = null },
+                                    onRecordMinutes = viewModel::recordQuickPracticeMinutes,
+                                )
+                                SubRoute.KompositaSplitter -> KompositaSplitterScreen(
+                                    onBack = { subRoute = null },
+                                    onSpeak = { viewModel.speakGerman(it) },
+                                )
+                                SubRoute.FalseFriends -> FalseFriendsScreen(
+                                    onBack = { subRoute = null },
+                                    onSpeak = { viewModel.speakGerman(it) },
+                                )
+                                SubRoute.BackupRestore -> BackupRestoreScreen(
+                                    onBack = { subRoute = null },
+                                )
+                                SubRoute.VerbPrefixes -> VerbPrefixScreen(
+                                    onBack = { subRoute = null },
+                                    onSpeak = { viewModel.speakGerman(it) },
+                                )
+                                SubRoute.AudioPodcast -> AudioPodcastModeScreen(
+                                    onBack = { subRoute = null },
+                                    onSpeak = { text, spd -> viewModel.speakGerman(text, spd) },
+                                    onRecordMinutes = viewModel::recordQuickPracticeMinutes,
+                                )
+                                SubRoute.ShadowingLoop -> ShadowingLoopScreen(
+                                    onBack = { subRoute = null },
+                                    onSpeak = { text, spd -> viewModel.speakGerman(text, spd) },
+                                )
+                                SubRoute.PluralTrainer -> PluralTrainerScreen(
+                                    onBack = { subRoute = null },
+                                    onSpeak = { viewModel.speakGerman(it) },
+                                )
+                                SubRoute.NDeklinationStudio -> NDeklinationScreen(
+                                    onBack = { subRoute = null },
+                                    onSpeak = { viewModel.speakGerman(it) },
+                                )
+                                SubRoute.KonjunktivStudio -> KonjunktivStudioScreen(
+                                    onBack = { subRoute = null },
+                                    onSpeak = { viewModel.speakGerman(it) },
+                                )
+                                SubRoute.PassivVoice -> PassivVoiceScreen(
+                                    onBack = { subRoute = null },
+                                    onSpeak = { viewModel.speakGerman(it) },
+                                )
+                                SubRoute.ConnectorBank -> ConnectorBankScreen(
+                                    onBack = { subRoute = null },
+                                    onSpeak = { viewModel.speakGerman(it) },
+                                )
+                                SubRoute.Idioms -> IdiomsScreen(
+                                    onBack = { subRoute = null },
+                                    onSpeak = { viewModel.speakGerman(it) },
+                                )
+                                SubRoute.BureaucracyGuide -> BureaucracyGuideScreen(
+                                    onBack = { subRoute = null },
+                                )
+                                SubRoute.Mnemonics -> MnemonicsScreen(
+                                    onBack = { subRoute = null },
+                                )
+                                SubRoute.DeskFlashcard -> DeskFlashcardScreen(
+                                    vocab = vocab,
+                                    onBack = { subRoute = null },
+                                    onSpeak = { viewModel.speakGerman(it) },
+                                )
+                                SubRoute.VoiceFlashcards -> VoiceFlashcardsScreen(
+                                    vocab = vocab,
+                                    onBack = { subRoute = null },
+                                    onSpeak = { viewModel.speakGerman(it) },
+                                )
+                                SubRoute.CheatSheetPdf -> CheatSheetPdfScreen(
+                                    onBack = { subRoute = null },
+                                )
+                                SubRoute.GlobalSearch -> GlobalSearchScreen(
+                                    lessons = lessons,
+                                    vocab = vocab,
+                                    grammarTopics = grammar,
+                                    toolShortcuts = remember {
+                                        listOf(
+                                            GlobalToolShortcut("s_flash", "Flashcards", "SM-2 spaced repetition", "anki cards review") { subRoute = SubRoute.Flashcards },
+                                            GlobalToolShortcut("s_lingq", "Word-Status Reader", "LingQ highlighting", "read new learning known") { subRoute = SubRoute.LingqReader },
+                                            GlobalToolShortcut("s_par", "Parallel Reader", "Dual-language karaoke", "beelinguapp side by side") { subRoute = SubRoute.ParallelReader },
+                                            GlobalToolShortcut("s_komp", "Compound Word Splitter", "Komposita gender finder", "split long words der die das") { subRoute = SubRoute.KompositaSplitter },
+                                            GlobalToolShortcut("s_letter", "Official Letter Builder", "Kündigung, sick note", "brief email formal") { subRoute = SubRoute.LetterBuilder },
+                                            GlobalToolShortcut("s_prep", "Prepositions & Cases", "Wo/Wohin Dativ Akkusativ", "wechselpräpositionen verb") { subRoute = SubRoute.Wechselpraepositionen },
+                                            GlobalToolShortcut("s_adj", "Adjective Ending Decoder", "der / ein / zero tables", "declension endings") { subRoute = SubRoute.AdjectiveEndings },
+                                            GlobalToolShortcut("s_cit", "Leben in Deutschland", "Citizenship test quiz", "einbürgerung politics") { subRoute = SubRoute.CitizenshipTest },
+                                            GlobalToolShortcut("s_pomo", "Focus / Pomodoro Timer", "25/5 focus sessions", "timer study minutes") { subRoute = SubRoute.PomodoroTimer },
+                                            GlobalToolShortcut("s_backup", "Backup & Daily Quiz Push", "JSON export + notification quiz", "restore export push") { subRoute = SubRoute.BackupRestore },
+                                            GlobalToolShortcut("s_pref", "Verb Prefix Trainer", "Separable vs inseparable", "ab an auf be ver") { subRoute = SubRoute.VerbPrefixes },
+                                            GlobalToolShortcut("s_ff", "False Friends & Traps", "bekommen, aktuell, kennen/wissen", "confusable lookalikes") { subRoute = SubRoute.FalseFriends },
+                                            GlobalToolShortcut("s_pod", "Audio Podcast Mode", "Hands-free sentence playlist", "tts listen sleep") { subRoute = SubRoute.AudioPodcast },
+                                            GlobalToolShortcut("s_shad", "Shadowing A-B Loop", "Repeat phrases with pause", "shadowing speaking echo") { subRoute = SubRoute.ShadowingLoop },
+                                            GlobalToolShortcut("s_plur", "Plural Rule Trainer", "5 plural patterns & quiz", "plural umlaut endings") { subRoute = SubRoute.PluralTrainer },
+                                            GlobalToolShortcut("s_ndek", "N-Deklination Lab", "Weak masculine nouns", "n deklination den dem des") { subRoute = SubRoute.NDeklinationStudio },
+                                            GlobalToolShortcut("s_konj", "Konjunktiv I & II Studio", "Polite wishes & news speech", "wäre hätte würde") { subRoute = SubRoute.KonjunktivStudio },
+                                            GlobalToolShortcut("s_pass", "Passiv Voice Builder", "Vorgangs vs Zustandspassiv", "werden sein participle") { subRoute = SubRoute.PassivVoice },
+                                            GlobalToolShortcut("s_conn", "Essay Connectors", "B1-C2 transitions", "obwohl trotzdem je desto") { subRoute = SubRoute.ConnectorBank },
+                                            GlobalToolShortcut("s_idiom", "Idioms & Proverbs", "Redewendungen literal vs real", "slang sayings") { subRoute = SubRoute.Idioms },
+                                            GlobalToolShortcut("s_bur", "Holidays & Bureaucracy", "Anmeldung, Rundfunk, rules", "germany paperwork guide") { subRoute = SubRoute.BureaucracyGuide },
+                                            GlobalToolShortcut("s_mnem", "Memory Palace Notes", "Custom word mnemonics", "memory hooks associations") { subRoute = SubRoute.Mnemonics },
+                                            GlobalToolShortcut("s_desk", "OLED Desk Flashcard", "Pure black bedside flip", "night amoled ambient") { subRoute = SubRoute.DeskFlashcard },
+                                            GlobalToolShortcut("s_vfc", "Voice Flashcards", "Hands-free mic review", "voice speak zeigen gut leicht") { subRoute = SubRoute.VoiceFlashcards },
+                                            GlobalToolShortcut("s_pdf", "Cheat Sheet PDF", "Print A4 grammar summary", "export pdf printable") { subRoute = SubRoute.CheatSheetPdf },
+                                        )
+                                    },
+                                    onBack = { subRoute = null },
+                                    onOpenLesson = { subRoute = SubRoute.Lesson(it) },
+                                    onOpenGrammar = { subRoute = SubRoute.Grammar },
+                                    onSpeak = { viewModel.speakGerman(it) },
+                                )
+                                SubRoute.ListeningSpeakingTest -> ListeningSpeakingTestScreen(
+                                    settings = settings,
+                                    onBack = { subRoute = null },
+                                    onSpeak = { text, spd -> viewModel.speakGerman(text, spd) },
+                                    onRecordAttempt = { board, level, skill, score, total, durationSec ->
+                                        viewModel.recordExamAttempt(
+                                            board = board,
+                                            level = com.example.core.CefrLevel.fromCode(level),
+                                            skill = skill,
+                                            score = score,
+                                            total = total,
+                                            durationSec = durationSec,
+                                        )
+                                    },
+                                )
                                 is SubRoute.MediaPlayer -> MediaPlayerScreen(
                                     itemId = active.itemId,
                                     initialTitle = active.title,
@@ -405,6 +944,10 @@ fun SprachWegApp(viewModel: SprachWegViewModel) {
                                     initialSubtitlePath = active.subtitlePath,
                                     startFullscreen = active.startFullscreen,
                                     supportLanguage = settings.supportLanguage,
+                                    vocab = vocab,
+                                    onSpeak = { viewModel.speakGerman(it) },
+                                    onAddFlashcard = viewModel::addWordToFlashcards,
+                                    onAddCustomWordCard = viewModel::addCustomWordCard,
                                     onAttachSubtitle = viewModel::attachSubtitleToMedia,
                                     onBack = { subRoute = null },
                                 )
@@ -424,8 +967,20 @@ fun SprachWegApp(viewModel: SprachWegViewModel) {
                                         onOpenAiTutor = { subRoute = SubRoute.AiTutor },
                                         onOpenDownloads = { viewModel.refreshStorageSummary(); subRoute = SubRoute.Downloads() },
                                         onOpenVideoCatalog = { viewModel.refreshBundledSubtitles(); subRoute = SubRoute.VideoCatalog },
+                                        onOpenDrills = { subRoute = SubRoute.Drills },
+                                        onOpenReader = { subRoute = SubRoute.GradedReader },
                                         onOpenLearn = { currentTab = MainTab.LEARN },
+                                        onOpenGlobalSearch = { subRoute = SubRoute.GlobalSearch },
                                         onSpeak = { viewModel.speakGerman(it) },
+                                        onCycleTheme = {
+                                            val next = when (settings.themeMode) {
+                                                ThemeMode.SYSTEM -> ThemeMode.LIGHT
+                                                ThemeMode.LIGHT -> ThemeMode.DARK
+                                                ThemeMode.DARK -> ThemeMode.BLACK
+                                                ThemeMode.BLACK -> ThemeMode.LIGHT
+                                            }
+                                            viewModel.setThemeMode(next)
+                                        },
                                     )
                                     MainTab.LEARN -> LearnScreen(
                                         settings = settings,
@@ -444,11 +999,73 @@ fun SprachWegApp(viewModel: SprachWegViewModel) {
                                         downloadedMediaCount = downloads.count { it.category == "media_pack" && it.status == "completed" && it.localPath.isNotBlank() },
                                         supportLanguage = settings.supportLanguage,
                                         onOpenVideoCatalog = { viewModel.refreshBundledSubtitles(); subRoute = SubRoute.VideoCatalog },
+                                        onOpenDrills = { subRoute = SubRoute.Drills },
+                                        onOpenReader = { subRoute = SubRoute.GradedReader },
+                                        onOpenCheatSheet = { showCheatSheet = true },
                                         onOpenFlashcards = { subRoute = SubRoute.Flashcards },
                                         onOpenPronunciation = { subRoute = SubRoute.Pronunciation },
                                         onOpenAiTutor = { subRoute = SubRoute.AiTutor },
                                         onOpenWriting = { subRoute = SubRoute.Writing },
                                         onOpenExams = { subRoute = SubRoute.Exams },
+                                        onOpenListeningSpeakingTest = { subRoute = SubRoute.ListeningSpeakingTest },
+                                        onOpenNewsReader = { subRoute = SubRoute.GermanNews },
+                                        onOpenCertificateExam = { subRoute = SubRoute.FullCertificateExam },
+                                        onOpenDictationTrainer = { subRoute = SubRoute.DictationTrainer },
+                                        onOpenConjugationTrainer = { subRoute = SubRoute.ConjugationTrainer },
+                                        onOpenPlacementTest = { subRoute = SubRoute.PlacementTest },
+                                        onOpenArticleGame = { subRoute = SubRoute.ArticleGenderGame },
+                                        onOpenSentenceBuilder = { subRoute = SubRoute.SentenceBuilder },
+                                        onOpenNumbersTrainer = { subRoute = SubRoute.NumbersTimeTrainer },
+                                        onOpenBranchingStory = { subRoute = SubRoute.BranchingStory },
+                                        onOpenAudiobooks = { subRoute = SubRoute.Audiobooks },
+                                        onOpenPhrasebook = { subRoute = SubRoute.Phrasebook },
+                                        onOpenCustomDecks = { subRoute = SubRoute.CustomDecks },
+                                        onOpenMistakeNotebook = { subRoute = SubRoute.MistakeNotebook },
+                                        onOpenDailyQuestsPath = { subRoute = SubRoute.DailyQuestsPath },
+                                        onOpenMatchMadness = { subRoute = SubRoute.MatchMadness },
+                                        onOpenAudioOnlyListen = { subRoute = SubRoute.AudioOnlyListen },
+                                        onOpenNativeReview = { subRoute = SubRoute.NativeReview },
+                                        onOpenCultureTips = { subRoute = SubRoute.CultureTips },
+                                        onOpenStudyPlan = { subRoute = SubRoute.StudyPlan },
+                                        onOpenTopicSprints = { subRoute = SubRoute.TopicSprints },
+                                        onOpenMinimalPairs = { subRoute = SubRoute.MinimalPairs },
+                                        onOpenClozeCards = { subRoute = SubRoute.ClozeCards },
+                                        onOpenWeakWordsCram = { subRoute = SubRoute.WeakWordsCram },
+                                        onOpenLingqReader = { subRoute = SubRoute.LingqReader },
+                                        onOpenParallelReader = { subRoute = SubRoute.ParallelReader },
+                                        onOpenCommuteAudio = { subRoute = SubRoute.CommuteAudio },
+                                        onOpenFrequencyCloze = { subRoute = SubRoute.FrequencyCloze },
+                                        onOpenStreetGerman = { subRoute = SubRoute.StreetGerman },
+                                        onOpenLiteralBreakdown = { subRoute = SubRoute.LiteralBreakdown },
+                                        onOpenPictureImmersion = { subRoute = SubRoute.PictureImmersion },
+                                        onOpenCorrectionJournal = { subRoute = SubRoute.CorrectionJournal },
+                                        onOpenStudyAnalytics = { subRoute = SubRoute.StudyAnalytics },
+                                        onOpenRootFamilies = { subRoute = SubRoute.RootFamilies },
+                                        onOpenDialectTrainer = { subRoute = SubRoute.DialectTrainer },
+                                        onOpenUmlautTyping = { subRoute = SubRoute.UmlautTyping },
+                                        onOpenLetterBuilder = { subRoute = SubRoute.LetterBuilder },
+                                        onOpenWechselpraepositionen = { subRoute = SubRoute.Wechselpraepositionen },
+                                        onOpenAdjectiveEndings = { subRoute = SubRoute.AdjectiveEndings },
+                                        onOpenCitizenshipTest = { subRoute = SubRoute.CitizenshipTest },
+                                        onOpenGlobalSearch = { subRoute = SubRoute.GlobalSearch },
+                                        onOpenPomodoroTimer = { subRoute = SubRoute.PomodoroTimer },
+                                        onOpenKompositaSplitter = { subRoute = SubRoute.KompositaSplitter },
+                                        onOpenFalseFriends = { subRoute = SubRoute.FalseFriends },
+                                        onOpenBackupRestore = { subRoute = SubRoute.BackupRestore },
+                                        onOpenVerbPrefixes = { subRoute = SubRoute.VerbPrefixes },
+                                        onOpenAudioPodcast = { subRoute = SubRoute.AudioPodcast },
+                                        onOpenShadowingLoop = { subRoute = SubRoute.ShadowingLoop },
+                                        onOpenPluralTrainer = { subRoute = SubRoute.PluralTrainer },
+                                        onOpenNDeklination = { subRoute = SubRoute.NDeklinationStudio },
+                                        onOpenKonjunktiv = { subRoute = SubRoute.KonjunktivStudio },
+                                        onOpenPassivVoice = { subRoute = SubRoute.PassivVoice },
+                                        onOpenConnectors = { subRoute = SubRoute.ConnectorBank },
+                                        onOpenIdioms = { subRoute = SubRoute.Idioms },
+                                        onOpenBureaucracy = { subRoute = SubRoute.BureaucracyGuide },
+                                        onOpenMnemonics = { subRoute = SubRoute.Mnemonics },
+                                        onOpenDeskFlashcard = { subRoute = SubRoute.DeskFlashcard },
+                                        onOpenVoiceFlashcards = { subRoute = SubRoute.VoiceFlashcards },
+                                        onOpenCheatSheetPdf = { subRoute = SubRoute.CheatSheetPdf },
                                     )
                                     MainTab.DW -> DwCoursesScreen(
                                         resources = dwResources,
@@ -492,6 +1109,8 @@ fun SprachWegApp(viewModel: SprachWegViewModel) {
                                         onOpenVocabVault = { subRoute = SubRoute.VocabVault },
                                         onOpenDownloads = { viewModel.refreshStorageSummary(); subRoute = SubRoute.Downloads() },
                                         onOpenMediaPlayer = { subRoute = SubRoute.MediaPlayer() },
+                                        onOpenPlacementTest = { subRoute = SubRoute.PlacementTest },
+                                        onOpenMistakeNotebook = { subRoute = SubRoute.MistakeNotebook },
                                         onUiLangChange = viewModel::setUiLanguage,
                                         onSupportLangChange = viewModel::setSupportLanguage,
                                         onLevelChange = viewModel::setCurrentLevel,
@@ -512,6 +1131,12 @@ fun SprachWegApp(viewModel: SprachWegViewModel) {
                                         buildBackupJson = viewModel::buildBackupJson,
                                         onRestoreJson = viewModel::restoreFromJson,
                                         onClearAllData = viewModel::clearPersonalProgressAndData,
+                                        cloudSyncBusy = cloudSyncBusy,
+                                        cloudSyncStatus = cloudSyncStatus,
+                                        onSetCloudStatus = viewModel::setCloudStatusMessage,
+                                        onSyncProfileToCloud = viewModel::syncProfileToCloud,
+                                        onUploadCloudBackup = viewModel::uploadCloudBackup,
+                                        onRestoreCloudBackup = viewModel::restoreCloudBackup,
                                     )
                                 }
                             }

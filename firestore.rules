@@ -1,0 +1,99 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default-deny everything.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Shared primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidCefr(level) {
+      return level in ['A0', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+    }
+
+    function isValidCloudSyncProfile(data, userId) {
+      return data.userId == userId &&
+        data.cefrLevel is string && isValidCefr(data.cefrLevel) &&
+        (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 80)) &&
+        (!('uiLanguage' in data) || (data.uiLanguage is string && data.uiLanguage.size() <= 8)) &&
+        (!('supportLanguage' in data) || (data.supportLanguage is string && data.supportLanguage.size() <= 8)) &&
+        data.dailyGoalMinutes is int && data.dailyGoalMinutes >= 5 && data.dailyGoalMinutes <= 240 &&
+        data.streakDays is int && data.streakDays >= 0 && data.streakDays <= 10000 &&
+        data.completedLessonsCount is int && data.completedLessonsCount >= 0 && data.completedLessonsCount <= 10000 &&
+        data.reviewedCardsCount is int && data.reviewedCardsCount >= 0 && data.reviewedCardsCount <= 1000000 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCloudBackupSnapshot(data, userId) {
+      return data.userId == userId &&
+        data.schemaVersion is int && data.schemaVersion >= 1 && data.schemaVersion <= 20 &&
+        data.backupJson is string && data.backupJson.size() >= 2 && data.backupJson.size() <= 800000 &&
+        data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 200 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/sync_profile/{docId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(docId);
+
+      allow create: if isOwner(userId) &&
+        isValidId(docId) &&
+        incoming().keys().hasAll(['userId', 'cefrLevel', 'dailyGoalMinutes', 'streakDays', 'completedLessonsCount', 'reviewedCardsCount', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'displayName', 'cefrLevel', 'uiLanguage', 'supportLanguage', 'dailyGoalMinutes', 'streakDays', 'completedLessonsCount', 'reviewedCardsCount', 'createdAt', 'updatedAt']) &&
+        isValidCloudSyncProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(docId) &&
+        isValidCloudSyncProfile(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'cefrLevel', 'uiLanguage', 'supportLanguage', 'dailyGoalMinutes', 'streakDays', 'completedLessonsCount', 'reviewedCardsCount', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(docId);
+    }
+
+    match /users/{userId}/backups/{backupId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(backupId);
+
+      allow create: if isOwner(userId) &&
+        isValidId(backupId) &&
+        incoming().keys().hasAll(['userId', 'schemaVersion', 'backupJson', 'summary', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'schemaVersion', 'backupJson', 'summary', 'createdAt', 'updatedAt']) &&
+        isValidCloudBackupSnapshot(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(backupId) &&
+        isValidCloudBackupSnapshot(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['schemaVersion', 'backupJson', 'summary', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(backupId);
+    }
+  }
+}

@@ -45,6 +45,7 @@ import com.example.data.database.AchievementEntity
 import com.example.data.database.DailyActivityEntity
 import com.example.ui.components.CefrBadge
 import com.example.ui.components.EditorialCard
+import com.example.ui.theme.LocalIsPureBlack
 
 @Composable
 internal fun ProfileCalmHeroCard(
@@ -56,6 +57,7 @@ internal fun ProfileCalmHeroCard(
     support: SupportLanguage,
     privacyNote: String,
 ) {
+    val isPureBlack = LocalIsPureBlack.current
     val heroPainter = if (LocalInspectionMode.current) {
         painterResource(R.drawable.img_profile_calm_1798192626107)
     } else null
@@ -65,6 +67,7 @@ internal fun ProfileCalmHeroCard(
     } else 0f
 
     val nextLevel = CefrLevel.entries.getOrNull(level.ordinal + 1)?.code ?: "C2+"
+    val scrimBase = if (isPureBlack) androidx.compose.ui.graphics.Color.Black else MaterialTheme.colorScheme.surface
 
     EditorialCard(modifier = Modifier.fillMaxWidth()) {
         Box(
@@ -86,9 +89,9 @@ internal fun ProfileCalmHeroCard(
                     .background(
                         Brush.verticalGradient(
                             listOf(
-                                MaterialTheme.colorScheme.surface.copy(alpha = 0.14f),
-                                MaterialTheme.colorScheme.surface.copy(alpha = 0.86f),
-                                MaterialTheme.colorScheme.surface.copy(alpha = 0.97f),
+                                scrimBase.copy(alpha = if (isPureBlack) 0.25f else 0.14f),
+                                scrimBase.copy(alpha = 0.88f),
+                                scrimBase.copy(alpha = 0.99f),
                             )
                         )
                     )

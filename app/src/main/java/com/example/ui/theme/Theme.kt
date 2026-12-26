@@ -18,35 +18,35 @@ import androidx.core.view.WindowCompat
 import com.example.core.ThemeMode
 
 private val LightColors = lightColorScheme(
-    primary = PrussianBlue,
-    onPrimary = OnPrussianBlue,
-    primaryContainer = PrussianContainer,
-    onPrimaryContainer = OnPrussianContainer,
-    secondary = AmberOchre,
-    onSecondary = OnAmberOchre,
-    secondaryContainer = AmberContainer,
-    onSecondaryContainer = OnAmberContainer,
-    tertiary = SageGreen,
-    onTertiary = OnSageGreen,
+    primary = WarmTerracotta,
+    onPrimary = OnWarmTerracotta,
+    primaryContainer = TerracottaContainer,
+    onPrimaryContainer = OnTerracottaContainer,
+    secondary = HoneyAmber,
+    onSecondary = OnHoneyAmber,
+    secondaryContainer = HoneyContainer,
+    onSecondaryContainer = OnHoneyContainer,
+    tertiary = CalmSage,
+    onTertiary = OnCalmSage,
     tertiaryContainer = SageContainer,
     onTertiaryContainer = OnSageContainer,
-    error = EditorialError,
-    onError = OnEditorialError,
-    errorContainer = EditorialErrorContainer,
-    onErrorContainer = OnEditorialErrorContainer,
-    background = AlabasterBackground,
-    onBackground = InkOnSurface,
-    surface = PaperSurface,
-    onSurface = InkOnSurface,
-    surfaceVariant = SurfaceMuted,
-    onSurfaceVariant = InkMuted,
-    surfaceContainerLowest = PaperSurface,
-    surfaceContainerLow = Color(0xFFF9FAFC),
-    surfaceContainer = SurfaceMuted,
-    surfaceContainerHigh = SurfaceHigh,
-    surfaceContainerHighest = Color(0xFFDCE1EA),
-    outline = HairlineOutline,
-    outlineVariant = HairlineVariant,
+    error = WarmError,
+    onError = OnWarmError,
+    errorContainer = WarmErrorContainer,
+    onErrorContainer = OnWarmErrorContainer,
+    background = LinenBackground,
+    onBackground = EspressoInk,
+    surface = CreamSurface,
+    onSurface = EspressoInk,
+    surfaceVariant = SandSurfaceMuted,
+    onSurfaceVariant = UmberInkMuted,
+    surfaceContainerLowest = CreamSurface,
+    surfaceContainerLow = Color(0xFFFAF3EA),
+    surfaceContainer = SandSurfaceMuted,
+    surfaceContainerHigh = SandSurfaceHigh,
+    surfaceContainerHighest = Color(0xFFDFD2C3),
+    outline = WarmOutline,
+    outlineVariant = WarmOutlineVariant,
 )
 
 private val DarkColors = darkColorScheme(
@@ -66,19 +66,51 @@ private val DarkColors = darkColorScheme(
     onError = DarkOnError,
     errorContainer = DarkErrorContainer,
     onErrorContainer = DarkOnErrorContainer,
-    background = CharcoalBackground,
-    onBackground = CharcoalOnSurface,
-    surface = CharcoalSurface,
-    onSurface = CharcoalOnSurface,
-    surfaceVariant = CharcoalSurfaceMuted,
-    onSurfaceVariant = CharcoalInkMuted,
-    surfaceContainerLowest = Color(0xFF0E1014),
-    surfaceContainerLow = CharcoalSurface,
-    surfaceContainer = CharcoalSurfaceMuted,
-    surfaceContainerHigh = CharcoalSurfaceHigh,
-    surfaceContainerHighest = Color(0xFF39404E),
-    outline = CharcoalOutline,
-    outlineVariant = CharcoalOutlineVariant,
+    background = WalnutBackground,
+    onBackground = WalnutOnSurface,
+    surface = WalnutSurface,
+    onSurface = WalnutOnSurface,
+    surfaceVariant = WalnutSurfaceMuted,
+    onSurfaceVariant = WalnutInkMuted,
+    surfaceContainerLowest = Color(0xFF120E0B),
+    surfaceContainerLow = WalnutSurface,
+    surfaceContainer = WalnutSurfaceMuted,
+    surfaceContainerHigh = WalnutSurfaceHigh,
+    surfaceContainerHighest = Color(0xFF42362D),
+    outline = WalnutOutline,
+    outlineVariant = WalnutOutlineVariant,
+)
+
+private val PureBlackColors = darkColorScheme(
+    primary = BlackPrimary,
+    onPrimary = BlackOnPrimary,
+    primaryContainer = BlackPrimaryContainer,
+    onPrimaryContainer = BlackOnPrimaryContainer,
+    secondary = BlackSecondary,
+    onSecondary = BlackOnSecondary,
+    secondaryContainer = BlackSecondaryContainer,
+    onSecondaryContainer = BlackOnSecondaryContainer,
+    tertiary = BlackTertiary,
+    onTertiary = BlackOnTertiary,
+    tertiaryContainer = BlackTertiaryContainer,
+    onTertiaryContainer = BlackOnTertiaryContainer,
+    error = BlackError,
+    onError = BlackOnError,
+    errorContainer = BlackErrorContainer,
+    onErrorContainer = BlackOnErrorContainer,
+    background = AmoledBackground,
+    onBackground = AmoledOnSurface,
+    surface = AmoledSurface,
+    onSurface = AmoledOnSurface,
+    surfaceVariant = AmoledSurfaceMuted,
+    onSurfaceVariant = AmoledInkMuted,
+    surfaceContainerLowest = AmoledBackground,
+    surfaceContainerLow = AmoledSurface,
+    surfaceContainer = AmoledSurfaceMuted,
+    surfaceContainerHigh = AmoledSurfaceHigh,
+    surfaceContainerHighest = Color(0xFF2B241F),
+    outline = AmoledOutline,
+    outlineVariant = AmoledOutlineVariant,
 )
 
 data class GenderPalette(
@@ -101,12 +133,14 @@ val LocalGenderPalette = staticCompositionLocalOf {
     )
 }
 
+val LocalIsPureBlack = staticCompositionLocalOf { false }
+
 val SprachWegShapes = Shapes(
-    extraSmall = RoundedCornerShape(6.dp),
-    small = RoundedCornerShape(10.dp),
-    medium = RoundedCornerShape(14.dp),
-    large = RoundedCornerShape(18.dp),
-    extraLarge = RoundedCornerShape(24.dp),
+    extraSmall = RoundedCornerShape(10.dp),
+    small = RoundedCornerShape(14.dp),
+    medium = RoundedCornerShape(20.dp),
+    large = RoundedCornerShape(24.dp),
+    extraLarge = RoundedCornerShape(30.dp),
 )
 
 @Composable
@@ -114,14 +148,27 @@ fun SprachWegTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
     content: @Composable () -> Unit,
 ) {
+    val isPureBlack = themeMode == ThemeMode.BLACK
     val isDark = when (themeMode) {
         ThemeMode.LIGHT -> false
-        ThemeMode.DARK -> true
+        ThemeMode.DARK, ThemeMode.BLACK -> true
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
     }
-    val colorScheme = if (isDark) DarkColors else LightColors
-    val genderPalette = if (isDark) {
-        GenderPalette(
+    val colorScheme = when {
+        isPureBlack -> PureBlackColors
+        isDark -> DarkColors
+        else -> LightColors
+    }
+    val genderPalette = when {
+        isPureBlack -> GenderPalette(
+            derText = GenderDerBlack,
+            derBg = GenderDerBgBlack,
+            dieText = GenderDieBlack,
+            dieBg = GenderDieBgBlack,
+            dasText = GenderDasBlack,
+            dasBg = GenderDasBgBlack,
+        )
+        isDark -> GenderPalette(
             derText = GenderDerDark,
             derBg = GenderDerBgDark,
             dieText = GenderDieDark,
@@ -129,8 +176,7 @@ fun SprachWegTheme(
             dasText = GenderDasDark,
             dasBg = GenderDasBgDark,
         )
-    } else {
-        GenderPalette(
+        else -> GenderPalette(
             derText = GenderDerLight,
             derBg = GenderDerBgLight,
             dieText = GenderDieLight,
@@ -148,10 +194,24 @@ fun SprachWegTheme(
                 isAppearanceLightStatusBars = !isDark
                 isAppearanceLightNavigationBars = !isDark
             }
+            @Suppress("DEPRECATION")
+            if (isPureBlack) {
+                window.statusBarColor = android.graphics.Color.BLACK
+                window.navigationBarColor = android.graphics.Color.BLACK
+                window.decorView.setBackgroundColor(android.graphics.Color.BLACK)
+            } else {
+                window.decorView.setBackgroundColor(
+                    if (isDark) android.graphics.Color.parseColor("#16120F")
+                    else android.graphics.Color.parseColor("#FBF6EF")
+                )
+            }
         }
     }
 
-    CompositionLocalProvider(LocalGenderPalette provides genderPalette) {
+    CompositionLocalProvider(
+        LocalGenderPalette provides genderPalette,
+        LocalIsPureBlack provides isPureBlack,
+    ) {
         MaterialTheme(
             colorScheme = colorScheme,
             typography = SprachWegTypography,

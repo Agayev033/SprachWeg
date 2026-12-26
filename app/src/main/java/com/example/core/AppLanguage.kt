@@ -38,7 +38,16 @@ enum class CefrLevel(val code: String, val order: Int, val germanName: String) {
 enum class ThemeMode(val key: String) {
     SYSTEM("system"),
     LIGHT("light"),
-    DARK("dark");
+    DARK("dark"),
+    BLACK("black");
+
+    val displayLabel: String
+        get() = when (this) {
+            SYSTEM -> "System"
+            LIGHT -> "Light"
+            DARK -> "Dark"
+            BLACK -> "Pure Black"
+        }
 
     companion object {
         fun fromKey(key: String): ThemeMode = entries.firstOrNull { it.key == key } ?: SYSTEM

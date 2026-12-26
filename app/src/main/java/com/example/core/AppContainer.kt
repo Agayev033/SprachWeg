@@ -4,6 +4,7 @@ import android.content.Context
 import com.example.data.ai.AiTutorRepository
 import com.example.data.anki.AnkiCardManager
 import com.example.data.backup.LocalBackupManager
+import com.example.data.cloud.CloudSyncRepository
 import com.example.data.database.SprachWegDatabase
 import com.example.data.downloads.AppDownloadManager
 import com.example.data.exams.ExamDatabaseManager
@@ -25,6 +26,8 @@ class AppContainer(context: Context) {
     val ankiManager: AnkiCardManager = AnkiCardManager(appContext)
     val examDbManager: ExamDatabaseManager = ExamDatabaseManager(appContext)
     val tts: GermanTtsController = GermanTtsController(appContext)
+    val cloudSync: CloudSyncRepository by lazy { CloudSyncRepository(appContext) }
+    val bookLibrary: com.example.data.books.BookLibraryRepository by lazy { com.example.data.books.BookLibraryRepository(appContext) }
 
     fun dispose() {
         networkMonitor.unregister()

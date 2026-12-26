@@ -15,6 +15,9 @@ import com.example.data.ai.AiTutorScenarios
 import com.example.data.ai.ConnectionTestResult
 import com.example.data.ai.GgufRuntimeStatus
 import com.example.data.anki.AnkiTextCodec
+import com.example.data.books.BookSearchSource
+import com.example.data.books.DownloadedBookMeta
+import com.example.data.books.GermanBook
 import com.example.data.database.AchievementEntity
 import com.example.data.database.AiMessageEntity
 import com.example.data.database.DailyActivityEntity
@@ -144,6 +147,27 @@ class SprachWegViewModel(val container: AppContainer) : ViewModel() {
     private val _statusMessage = MutableStateFlow<String?>(null)
     val statusMessage: StateFlow<String?> = _statusMessage.asStateFlow()
 
+    private val _cloudSyncBusy = MutableStateFlow(false)
+    val cloudSyncBusy: StateFlow<Boolean> = _cloudSyncBusy.asStateFlow()
+
+    private val _cloudSyncStatus = MutableStateFlow<String?>(null)
+    val cloudSyncStatus: StateFlow<String?> = _cloudSyncStatus.asStateFlow()
+
+    private val _downloadedBooks = MutableStateFlow<List<DownloadedBookMeta>>(emptyList())
+    val downloadedBooks: StateFlow<List<DownloadedBookMeta>> = _downloadedBooks.asStateFlow()
+
+    private val _downloadingBookId = MutableStateFlow<String?>(null)
+    val downloadingBookId: StateFlow<String?> = _downloadingBookId.asStateFlow()
+
+    private val _bookSearchResults = MutableStateFlow<List<GermanBook>>(emptyList())
+    val bookSearchResults: StateFlow<List<GermanBook>> = _bookSearchResults.asStateFlow()
+
+    private val _bookSearchBusy = MutableStateFlow(false)
+    val bookSearchBusy: StateFlow<Boolean> = _bookSearchBusy.asStateFlow()
+
+    private val _bookSearchError = MutableStateFlow<String?>(null)
+    val bookSearchError: StateFlow<String?> = _bookSearchError.asStateFlow()
+
     private val _isSeeded = MutableStateFlow(false)
     val isSeeded: StateFlow<Boolean> = _isSeeded.asStateFlow()
 
@@ -154,6 +178,7 @@ class SprachWegViewModel(val container: AppContainer) : ViewModel() {
             refreshExamQuestions()
             refreshStorageSummary()
             refreshBundledSubtitles()
+            refreshDownloadedBooks()
             syncAchievements()
         }
         viewModelScope.launch {
@@ -303,6 +328,50 @@ class SprachWegViewModel(val container: AppContainer) : ViewModel() {
                 )
             )
             _statusMessage.value = "Queued '${front}' for flashcard review."
+        }
+    }
+
+    fun addCustomWordCard(germanWord: String) {
+        val clean = germanWord.trim()
+        if (clean.isBlank()) return
+        viewModelScope.launch {
+            val existingVocab = vocabEntries.value.firstOrNull {
+                it.german.equals(clean, ignoreCase = true)
+            }
+            if (existingVocab != null) {
+                addWordToFlashcards(existingVocab)
+                return@launch
+            }
+            val id = "fc_custom_${clean.lowercase().replace(Regex("[^a-z0-9äöüß]+"), "_")}"
+            db.flashcardDao().upsert(
+                FlashcardEntity(
+                    id = id,
+                    vocabId = "",
+                    cefrLevel = settings.value.currentLevel.code,
+                    cardType = "de_to_support",
+                    frontText = clean,
+                    promptHint = "Saved from video / reader",
+                    backEn = "Add translation note in Vocab Vault",
+                    backAz = "Tərcüməni lüğətdə əlavə et",
+                    backTr = "Sözlükte çeviri notu ekle",
+                    article = "",
+                    ipa = "",
+                    exampleDe = clean,
+                    exampleEn = "",
+                    exampleAz = "",
+                    exampleTr = "",
+                    nextReviewAt = System.currentTimeMillis(),
+                )
+            )
+            _statusMessage.value = "Saved '$clean' to Flashcards."
+        }
+    }
+
+    fun recordQuickPracticeMinutes(minutes: Int) {
+        val safe = minutes.coerceIn(1, 120)
+        viewModelScope.launch {
+            recordActivity(minutesDelta = safe)
+            syncAchievements()
         }
     }
 
@@ -858,6 +927,160 @@ class SprachWegViewModel(val container: AppContainer) : ViewModel() {
             container.backupManager.importVocabJson(rawJson)
                 .onSuccess { _statusMessage.value = "Imported $it vocabulary entries." }
                 .onFailure { _statusMessage.value = "Import failed: ${it.localizedMessage}" }
+        }
+    }
+
+    // --- Optional Cloud Sync (Google Sign-In + Firestore) ---
+    fun setCloudStatusMessage(message: String?) {
+        _cloudSyncStatus.value = message
+    }
+
+    fun syncProfileToCloud(displayName: String = "") {
+        viewModelScope.launch {
+            _cloudSyncBusy.value = true
+            _cloudSyncStatus.value = "Syncing study profile..."
+            val s = settings.value
+            val completedCount = lessons.value.count { it.isCompleted }
+            val reviewedCount = reviewLogs.value.size
+            val streak = computeStreak(recentActivity.value)
+            container.cloudSync.pushSyncProfile(
+                displayName = displayName.ifBlank { "SprachWeg Learner" },
+                cefrLevel = s.currentLevel.code,
+                uiLanguage = s.uiLanguage.name.lowercase(),
+                supportLanguage = s.supportLanguage.name.lowercase(),
+                dailyGoalMinutes = s.dailyGoalMinutes,
+                streakDays = streak,
+                completedLessonsCount = completedCount,
+                reviewedCardsCount = reviewedCount,
+            ).onSuccess {
+                _cloudSyncStatus.value = "Profile synced (${s.currentLevel.code}, ${streak}d streak, $completedCount lessons)."
+                _statusMessage.value = "Cloud profile synced."
+            }.onFailure { err ->
+                _cloudSyncStatus.value = "Sync failed: ${err.localizedMessage ?: "Check connection & sign-in."}"
+            }
+            _cloudSyncBusy.value = false
+        }
+    }
+
+    fun uploadCloudBackup() {
+        viewModelScope.launch {
+            _cloudSyncBusy.value = true
+            _cloudSyncStatus.value = "Uploading encrypted backup..."
+            runCatching {
+                val json = container.backupManager.exportFullBackupJson()
+                val summary = "${lessons.value.count { it.isCompleted }} lessons · ${allFlashcards.value.size} cards · ${examAttempts.value.size} exams"
+                container.cloudSync.uploadBackup(json, summary).getOrThrow()
+                summary
+            }.onSuccess { summary ->
+                _cloudSyncStatus.value = "Cloud backup saved ($summary)."
+                _statusMessage.value = "Cloud backup uploaded."
+            }.onFailure { err ->
+                _cloudSyncStatus.value = "Backup failed: ${err.localizedMessage ?: "Try local JSON export."}"
+            }
+            _cloudSyncBusy.value = false
+        }
+    }
+
+    fun restoreCloudBackup() {
+        viewModelScope.launch {
+            _cloudSyncBusy.value = true
+            _cloudSyncStatus.value = "Checking cloud backup..."
+            container.cloudSync.fetchLatestBackup()
+                .onSuccess { snapshot ->
+                    if (snapshot == null || snapshot.backupJson.isBlank()) {
+                        _cloudSyncStatus.value = "No cloud backup found yet."
+                    } else {
+                        container.backupManager.restoreBackupJson(snapshot.backupJson)
+                            .onSuccess { msg ->
+                                _cloudSyncStatus.value = "Restored cloud backup: ${snapshot.summary}"
+                                _statusMessage.value = msg
+                            }
+                            .onFailure { err ->
+                                _cloudSyncStatus.value = "Restore error: ${err.localizedMessage}"
+                            }
+                    }
+                }
+                .onFailure { err ->
+                    _cloudSyncStatus.value = "Could not fetch backup: ${err.localizedMessage}"
+                }
+            _cloudSyncBusy.value = false
+        }
+    }
+
+    // --- Tiered German Book Library (A0-C2) & Online Search ---
+    fun refreshDownloadedBooks() {
+        _downloadedBooks.value = container.bookLibrary.listDownloadedMetadata()
+    }
+
+    suspend fun loadBookText(book: GermanBook): String = container.bookLibrary.loadBookText(book)
+
+    fun downloadBook(book: GermanBook) {
+        if (_downloadingBookId.value != null) return
+        viewModelScope.launch {
+            _downloadingBookId.value = book.id
+            container.bookLibrary.downloadBook(book)
+                .onSuccess {
+                    refreshDownloadedBooks()
+                    refreshStorageSummary()
+                    _statusMessage.value = "Downloaded '${book.title}' for offline reading."
+                }
+                .onFailure { err ->
+                    _statusMessage.value = "Could not download '${book.title}': ${err.localizedMessage ?: "Check connection"}"
+                }
+            _downloadingBookId.value = null
+        }
+    }
+
+    fun deleteDownloadedBook(bookId: String) {
+        viewModelScope.launch {
+            container.bookLibrary.deleteDownloadedBook(bookId)
+            refreshDownloadedBooks()
+            refreshStorageSummary()
+            _statusMessage.value = "Removed downloaded book from device."
+        }
+    }
+
+    fun importLocalBook(title: String, rawText: String) {
+        viewModelScope.launch {
+            container.bookLibrary.saveLocalImportedBook(title, rawText, settings.value.currentLevel.code)
+                .onSuccess { book ->
+                    refreshDownloadedBooks()
+                    refreshStorageSummary()
+                    _statusMessage.value = "Added '${book.title}' to your shelf."
+                }
+                .onFailure { err ->
+                    _statusMessage.value = "Book import failed: ${err.localizedMessage}"
+                }
+        }
+    }
+
+    fun importLocalBookUri(uri: Uri, displayName: String) {
+        viewModelScope.launch {
+            _statusMessage.value = "Importing '$displayName'..."
+            container.bookLibrary.importLocalBookUri(uri, displayName, settings.value.currentLevel.code)
+                .onSuccess { book ->
+                    refreshDownloadedBooks()
+                    refreshStorageSummary()
+                    _statusMessage.value = "Added '${book.title}' (${book.cefrLevel}) to your shelf."
+                }
+                .onFailure { err ->
+                    _statusMessage.value = "Import failed: ${err.localizedMessage ?: "Unsupported file"}"
+                }
+        }
+    }
+
+    fun searchGermanBooks(query: String, source: BookSearchSource = BookSearchSource.ALL) {
+        viewModelScope.launch {
+            _bookSearchBusy.value = true
+            _bookSearchError.value = null
+            container.bookLibrary.searchOnlineBooks(query, source, settings.value.currentLevel.code)
+                .onSuccess { results ->
+                    _bookSearchResults.value = results
+                }
+                .onFailure { err ->
+                    _bookSearchError.value = "Book search failed: ${err.localizedMessage ?: "Check internet connection"}"
+                }
+            _bookSearchBusy.value = false
         }
     }
 

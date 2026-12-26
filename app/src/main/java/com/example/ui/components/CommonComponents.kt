@@ -12,14 +12,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
-import androidx.compose.material.icons.filled.CloudDone
-import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -39,6 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.core.LocalAppStrings
 import com.example.ui.theme.LocalGenderPalette
+import com.example.ui.theme.LocalIsPureBlack
 
 @Composable
 fun GenderBadge(article: String, modifier: Modifier = Modifier) {
@@ -53,14 +51,14 @@ fun GenderBadge(article: String, modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier,
         color = bg,
-        shape = RoundedCornerShape(6.dp),
+        shape = RoundedCornerShape(50),
     ) {
         Text(
             text = article.lowercase(),
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.SemiBold,
             color = fg,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
         )
     }
 }
@@ -70,13 +68,14 @@ fun CefrBadge(level: String, modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier,
         color = MaterialTheme.colorScheme.primaryContainer,
-        shape = RoundedCornerShape(6.dp),
+        shape = RoundedCornerShape(50),
     ) {
         Text(
             text = level,
             style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onPrimaryContainer,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
         )
     }
 }
@@ -85,7 +84,12 @@ fun CefrBadge(level: String, modifier: Modifier = Modifier) {
 fun ConnectionPill(isOnline: Boolean, offlineOnly: Boolean, modifier: Modifier = Modifier) {
     val strings = LocalAppStrings.current
     val effectiveOnline = isOnline && !offlineOnly
-    val bg = if (effectiveOnline) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.surfaceVariant
+    val dotColor = if (effectiveOnline) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant
+    val bg = if (effectiveOnline) {
+        MaterialTheme.colorScheme.tertiaryContainer
+    } else {
+        MaterialTheme.colorScheme.surfaceVariant
+    }
     val fg = if (effectiveOnline) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
     Surface(
         modifier = modifier,
@@ -93,15 +97,15 @@ fun ConnectionPill(isOnline: Boolean, offlineOnly: Boolean, modifier: Modifier =
         shape = RoundedCornerShape(50),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(5.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Icon(
-                imageVector = if (effectiveOnline) Icons.Filled.CloudDone else Icons.Filled.CloudOff,
-                contentDescription = null,
-                tint = fg,
-                modifier = Modifier.size(14.dp),
+            Box(
+                modifier = Modifier
+                    .size(7.dp)
+                    .clip(CircleShape)
+                    .background(dotColor),
             )
             Text(
                 text = if (effectiveOnline) strings.onlineBadge else strings.offlineBadge,
@@ -117,14 +121,22 @@ fun EditorialCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     containerColor: Color = MaterialTheme.colorScheme.surface,
+    borderColor: Color? = null,
     content: @Composable () -> Unit,
 ) {
-    val cardModifier = if (onClick != null) modifier.clickable(onClick = onClick) else modifier
+    val isPureBlack = LocalIsPureBlack.current
+    val resolvedBorder = borderColor ?: if (isPureBlack) {
+        MaterialTheme.colorScheme.outline.copy(alpha = 0.7f)
+    } else {
+        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.75f)
+    }
+    val shape = RoundedCornerShape(24.dp)
+    val cardModifier = if (onClick != null) modifier.clip(shape).clickable(onClick = onClick) else modifier
     Card(
         modifier = cardModifier,
-        shape = RoundedCornerShape(18.dp),
+        shape = shape,
         colors = CardDefaults.cardColors(containerColor = containerColor),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        border = BorderStroke(if (isPureBlack) 1.dp else 0.75.dp, resolvedBorder),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
         content()
@@ -138,33 +150,42 @@ fun SubScreenHeader(
     onBack: () -> Unit,
     trailing: (@Composable () -> Unit)? = null,
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        IconButton(onClick = onBack) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = "Back",
-            )
-        }
-        Column(modifier = Modifier.weight(1f).padding(horizontal = 4.dp)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            if (!subtitle.isNullOrBlank()) {
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+    Column(modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Surface(
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
+                modifier = Modifier.padding(end = 6.dp),
+            ) {
+                IconButton(onClick = onBack) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = "Back",
+                        tint = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
             }
+            Column(modifier = Modifier.weight(1f).padding(horizontal = 4.dp)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                if (!subtitle.isNullOrBlank()) {
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            trailing?.invoke()
         }
-        trailing?.invoke()
     }
 }
 
@@ -179,7 +200,7 @@ fun AudioChipButton(
             .clip(RoundedCornerShape(50))
             .clickable(onClick = onClick)
             .semantics { contentDescription = label },
-        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f),
+        color = MaterialTheme.colorScheme.primaryContainer,
         shape = RoundedCornerShape(50),
     ) {
         Row(
@@ -225,9 +246,9 @@ fun SectionHeading(
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(50))
                     .clickable(onClick = onAction)
-                    .padding(horizontal = 10.dp, vertical = 12.dp),
+                    .padding(horizontal = 12.dp, vertical = 12.dp),
             )
         }
     }
@@ -248,9 +269,9 @@ fun EmptyStatePanel(
     ) {
         Box(
             modifier = Modifier
-                .size(56.dp)
+                .size(60.dp)
                 .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.surfaceVariant),
+                .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f)),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
@@ -260,12 +281,12 @@ fun EmptyStatePanel(
                 modifier = Modifier.size(28.dp),
             )
         }
-        Spacer(Modifier.height(12.dp))
-        Text(text = title, style = MaterialTheme.typography.titleMedium)
+        Spacer(Modifier.height(14.dp))
+        Text(text = title, style = MaterialTheme.typography.headlineMedium)
         Spacer(Modifier.height(4.dp))
         Text(
             text = subtitle,
-            style = MaterialTheme.typography.bodySmall,
+            style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }

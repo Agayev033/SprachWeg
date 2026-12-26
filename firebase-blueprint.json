@@ -1,0 +1,47 @@
+{
+  "entities": {
+    "CloudSyncProfile": {
+      "title": "CloudSyncProfile",
+      "description": "Per-user SprachWeg learning snapshot metadata and study stats synced across devices.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "displayName": { "type": "string", "description": "Learner display name." },
+        "cefrLevel": { "type": "string", "description": "Current CEFR level code (A0..C2)." },
+        "uiLanguage": { "type": "string", "description": "UI language code." },
+        "supportLanguage": { "type": "string", "description": "Support translation language code." },
+        "dailyGoalMinutes": { "type": "integer", "description": "Daily study goal in minutes." },
+        "streakDays": { "type": "integer", "description": "Current study streak in days." },
+        "completedLessonsCount": { "type": "integer", "description": "Number of completed lessons." },
+        "reviewedCardsCount": { "type": "integer", "description": "Number of flashcards reviewed." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on last update (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "cefrLevel", "dailyGoalMinutes", "streakDays", "completedLessonsCount", "reviewedCardsCount", "createdAt", "updatedAt"]
+    },
+    "CloudBackupSnapshot": {
+      "title": "CloudBackupSnapshot",
+      "description": "Compressed/serialized SprachWeg learner backup payload scoped to the owner.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "schemaVersion": { "type": "integer", "description": "Backup schema version." },
+        "backupJson": { "type": "string", "description": "Full JSON backup payload under 800KB." },
+        "summary": { "type": "string", "description": "Human-readable backup summary." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "schemaVersion", "backupJson", "summary", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/sync_profile/{docId}": {
+      "schema": { "$ref": "#/entities/CloudSyncProfile" },
+      "description": "Owner-only synced profile stats and preferences."
+    },
+    "/users/{userId}/backups/{backupId}": {
+      "schema": { "$ref": "#/entities/CloudBackupSnapshot" },
+      "description": "Owner-only cloud backup snapshots."
+    }
+  }
+}

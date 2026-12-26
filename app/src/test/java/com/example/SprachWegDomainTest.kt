@@ -355,4 +355,340 @@ class SprachWegDomainTest {
         assertEquals(androidx.media3.common.MimeTypes.TEXT_SSA, helper.mimeTypeFor("lesson.ass"))
         assertEquals(androidx.media3.common.MimeTypes.APPLICATION_TTML, helper.mimeTypeFor("lesson.ttml"))
     }
+
+    @Test
+    fun subtitleParserParsesSrtVttAndTokenizesGermanWords() {
+        val srt = """
+            1
+            00:00:01,000 --> 00:00:04,500
+            <i>Guten Morgen!</i> Die Straße ist groß.
+
+            2
+            00:00:05,200 --> 00:00:08,000
+            Ich öffne das Fenster.
+        """.trimIndent()
+        val srtCues = com.example.data.downloads.SubtitleParser.parse(srt)
+        assertEquals(2, srtCues.size)
+        assertEquals("Guten Morgen! Die Straße ist groß.", srtCues[0].text)
+        assertEquals(1000L, srtCues[0].startMs)
+        assertEquals(4500L, srtCues[0].endMs)
+        assertEquals(srtCues[0], com.example.data.downloads.SubtitleParser.activeCue(srtCues, 2500L))
+        assertEquals(null, com.example.data.downloads.SubtitleParser.activeCue(srtCues, 4800L))
+
+        val vtt = """
+            WEBVTT
+
+            NOTE Header comment
+
+            00:02.000 --> 00:05.500
+            Wir üben Deutsch &amp; Hören.
+        """.trimIndent()
+        val vttCues = com.example.data.downloads.SubtitleParser.parse(vtt)
+        assertEquals(1, vttCues.size)
+        assertEquals("Wir üben Deutsch & Hören.", vttCues[0].text)
+        assertEquals(2000L, vttCues[0].startMs)
+
+        val words = com.example.data.downloads.SubtitleParser.tokenizeWords("Äpfel, Straße und öffnen!")
+        assertEquals(listOf("Äpfel", "Straße", "und", "öffnen"), words)
+        assertEquals("straße", com.example.data.downloads.SubtitleParser.normalizeWord("Straße!"))
+        assertEquals("01:05", com.example.data.downloads.SubtitleParser.formatTimestamp(65_000L))
+        assertEquals("1:02:03", com.example.data.downloads.SubtitleParser.formatTimestamp(3_723_000L))
+    }
+
+    @Test
+    fun themeModeSupportsPureBlackAmoled() {
+        assertEquals(com.example.core.ThemeMode.BLACK, com.example.core.ThemeMode.fromKey("black"))
+        assertEquals("Pure Black", com.example.core.ThemeMode.BLACK.displayLabel)
+        assertEquals(com.example.core.ThemeMode.SYSTEM, com.example.core.ThemeMode.fromKey("unknown"))
+        assertEquals(4, com.example.core.ThemeMode.entries.size)
+    }
+
+    @Test
+    fun tieredGermanBooksCoverAllCefrLevelsInOrder() {
+        val tiers = com.example.data.books.SeedGermanBooks.tiers
+        assertEquals(listOf("A0", "A1", "A2", "B1", "B2", "C1", "C2"), tiers.map { it.code })
+
+        val books = com.example.data.books.SeedGermanBooks.allBooks
+        assertEquals(books.size, books.map { it.id }.toSet().size)
+        assertEquals(books.map { it.tierOrder }.sorted(), books.map { it.tierOrder })
+
+        val grouped = com.example.data.books.SeedGermanBooks.booksByTier()
+        grouped.forEach { (tier, list) ->
+            assertTrue("Tier ${tier.code} must have at least 2 books", list.size >= 2)
+        }
+        books.filter { it.downloadUrl.isNotBlank() }.forEach { book ->
+            assertTrue("Download URL must be HTTPS for ${book.id}", book.downloadUrl.startsWith("https://"))
+        }
+    }
+
+    @Test
+    fun bookRepositoryStripsBoilerplatePaginatesAndParsesGutendexJson() {
+        val raw = """
+            Header text
+            *** START OF THE PROJECT GUTENBERG EBOOK DIE VERWANDLUNG ***
+            Erster Absatz.
+
+            Zweiter Absatz mit Inhalt.
+            *** END OF THE PROJECT GUTENBERG EBOOK DIE VERWANDLUNG ***
+            Footer license text
+        """.trimIndent()
+        val stripped = com.example.data.books.BookLibraryRepository.stripGutenbergBoilerplate(raw)
+        assertFalse(stripped.contains("Header text"))
+        assertFalse(stripped.contains("Footer license"))
+        assertTrue(stripped.startsWith("Erster Absatz."))
+        assertTrue(stripped.endsWith("Zweiter Absatz mit Inhalt."))
+
+        val longText = (1..20).joinToString("\n\n") { i ->
+            "Absatz $i " + List(30) { "Wort" }.joinToString(" ")
+        }
+        val pages = com.example.data.books.BookLibraryRepository.paginateParagraphs(longText, maxWordsPerPage = 100)
+        assertTrue("Expected multiple pages", pages.size >= 5)
+    }
+
+    @Test
+    fun gutenbergOpdsParserAndCefrEstimatorWorkCorrectly() {
+        val sampleOpds = """
+            <?xml version="1.0" encoding="utf-8"?>
+            <feed xmlns="http://www.w3.org/2005/Atom">
+              <entry>
+                <id>https://www.gutenberg.org/ebooks/authors/search.opds/?query=kafka</id>
+                <title>Authors</title>
+                <content type="text">2 author names match your search.</content>
+              </entry>
+              <entry>
+                <id>https://www.gutenberg.org/ebooks/22367.opds</id>
+                <title>Die Verwandlung (German)</title>
+                <content type="text">Franz Kafka</content>
+              </entry>
+              <entry>
+                <id>https://www.gutenberg.org/ebooks/6343.opds</id>
+                <title>Kritik der reinen Vernunft (German)</title>
+                <content type="text">Immanuel Kant</content>
+              </entry>
+              <entry>
+                <id>https://www.gutenberg.org/ebooks/20051.opds</id>
+                <title>Märchen der Gebrüder Grimm 2 (German)</title>
+                <content type="text">Jacob Grimm &amp; Wilhelm Grimm</content>
+              </entry>
+            </feed>
+        """.trimIndent()
+
+        val parsed = com.example.data.books.BookLibraryRepository.parseGutenbergOpdsXml(sampleOpds)
+        assertEquals(3, parsed.size)
+        assertEquals("Die Verwandlung", parsed[0].title)
+        assertEquals("B2", parsed[0].cefrLevel)
+        assertEquals("curated", parsed[0].levelSource)
+        assertEquals("https://www.gutenberg.org/cache/epub/22367/pg22367.cover.medium.jpg", parsed[0].coverUrl)
+        assertEquals("C2", parsed[1].cefrLevel)
+        assertEquals("A2", parsed[2].cefrLevel)
+        assertEquals("Jacob Grimm & Wilhelm Grimm", parsed[2].author)
+
+        val simpleGerman = """
+            Hallo! Ich bin Sara. Es ist warm. Die Sonne ist da. Ich trinke Tee. Das Brot ist gut.
+            Mein Haus ist klein. Die Katze schläft. Ich gehe nach Hause. Gute Nacht!
+            Hallo! Ich bin Tom. Es ist kalt. Der Kaffee ist warm. Das Wasser ist gut.
+        """.trimIndent()
+        val denseGerman = """
+            Demzufolge erschöpft sich die transzendentale Untersuchung keineswegs im bloßen Widerlegen
+            tradierter Voraussetzungen, sondern zielt ungeachtet ihrer methodischen Strenge darauf ab,
+            die Bedingungen der Möglichkeit jeder vernünftigen Erkenntnis in umfassender Allgemeingültigkeit
+            sowie systematischer Widerspruchsfreiheit freizulegen, wenngleich eine abschließende Beurteilung
+            angesichts der komplexen Begriffsbestimmungen einer fortlaufenden Überprüfung bedarf.
+        """.trimIndent()
+        val easyEst = com.example.data.books.GermanCefrEstimator.estimateFromText(simpleGerman)
+        val hardEst = com.example.data.books.GermanCefrEstimator.estimateFromText(denseGerman)
+        assertTrue("Simple German should be A0-A2, got ${easyEst.level}", easyEst.level in listOf("A0", "A1", "A2"))
+        assertTrue("Dense German should be C1-C2, got ${hardEst.level}", hardEst.level in listOf("C1", "C2"))
+    }
+
+    @Test
+    fun localBookParserHandlesHtmlAndEpubZip() {
+        val html = "<html><head><style>body{color:red}</style></head><body><h1>Kapitel 1</h1><p>Gr&uuml;&szlig;e aus &Ouml;sterreich &amp; der Schweiz!</p></body></html>"
+        val plain = com.example.data.books.LocalBookParser.stripHtmlToPlainText(html)
+        assertTrue(plain.contains("Kapitel 1"))
+        assertTrue(plain.contains("Grüße aus Österreich & der Schweiz!"))
+        assertFalse(plain.contains("color:red"))
+
+        val baos = java.io.ByteArrayOutputStream()
+        java.util.zip.ZipOutputStream(baos).use { zos ->
+            fun put(name: String, content: String) {
+                zos.putNextEntry(java.util.zip.ZipEntry(name))
+                zos.write(content.toByteArray(Charsets.UTF_8))
+                zos.closeEntry()
+            }
+            put("META-INF/container.xml", """<container><rootfiles><rootfile full-path="OEBPS/content.opf"/></rootfiles></container>""")
+            put(
+                "OEBPS/content.opf",
+                """<package><metadata><dc:title>Mein Testbuch</dc:title><dc:creator>Max Mustermann</dc:creator></metadata><manifest><item id="c1" href="ch1.xhtml" media-type="application/xhtml+xml"/><item id="c2" href="ch2.xhtml" media-type="application/xhtml+xml"/></manifest><spine><itemref idref="c2"/><itemref idref="c1"/></spine></package>""",
+            )
+            put("OEBPS/ch1.xhtml", "<html><body><p>Zweites Kapitel mit gen&uuml;gend Text f&uuml;r den Test.</p></body></html>")
+            put("OEBPS/ch2.xhtml", "<html><body><p>Erstes Kapitel nach Spine-Reihenfolge mit genug Text.</p></body></html>")
+        }
+
+        val parsed = com.example.data.books.LocalBookParser.parseEpub(java.io.ByteArrayInputStream(baos.toByteArray())).getOrThrow()
+        assertEquals("Mein Testbuch", parsed.title)
+        assertEquals("Max Mustermann", parsed.author)
+        assertTrue("Spine order should put ch2 before ch1", parsed.text.indexOf("Erstes Kapitel") < parsed.text.indexOf("Zweites Kapitel"))
+        assertTrue(parsed.text.contains("genügend Text"))
+    }
+
+    @Test
+    fun listeningSpeakingTestBankCoversAllCefrLevelsWithValidOptions() {
+        val levels = com.example.data.exams.ListeningSpeakingTestBank.allLevels
+        assertEquals(listOf("A0", "A1", "A2", "B1", "B2", "C1", "C2"), levels)
+        levels.forEach { lvl ->
+            val pack = com.example.data.exams.ListeningSpeakingTestBank.forLevel(lvl)
+            assertEquals("Expected 3 listening tasks for $lvl", 3, pack.listening.size)
+            assertEquals("Expected 3 speaking tasks for $lvl", 3, pack.speaking.size)
+            pack.listening.forEach { item ->
+                assertTrue(item.correctIndex in item.options.indices)
+                assertTrue(item.audioDe.isNotBlank())
+                assertTrue(item.dictationKeyword.isNotBlank())
+            }
+            pack.speaking.forEach { item ->
+                assertTrue(item.targetDe.isNotBlank())
+                assertTrue(item.focusTip.isNotBlank())
+            }
+        }
+    }
+
+    @Test
+    fun readerStateStoreTocSearchAndWpmWorkCorrectly() {
+        val pages = listOf(
+            listOf("Kapitel 1", "Am Morgen scheint die Sonne über Berlin."),
+            listOf("Ein ruhiger Tag beginnt im Park."),
+            listOf("Kapitel 2", "Die Katze springt auf das Sofa."),
+        )
+        val toc = com.example.data.books.ReaderStateStore.extractTableOfContents(pages)
+        assertEquals(2, toc.size)
+        assertEquals("Kapitel 1", toc[0].title)
+        assertEquals(0, toc[0].pageIndex)
+        assertEquals("Kapitel 2", toc[1].title)
+        assertEquals(2, toc[1].pageIndex)
+
+        val hits = com.example.data.books.ReaderStateStore.searchInsidePages(pages, "katze")
+        assertEquals(1, hits.size)
+        assertEquals(2, hits[0].first)
+        assertTrue(hits[0].second.contains("Katze"))
+
+        val stats = com.example.data.books.BookReadingStats(
+            status = com.example.data.books.ReadingListStatus.READING,
+            pagesRead = 3,
+            totalPages = 10,
+            readingSeconds = 60,
+            wordsReadEstimate = 180,
+        )
+        assertEquals(180, stats.wpm)
+        assertEquals(0, com.example.data.books.BookReadingStats(readingSeconds = 5, wordsReadEstimate = 20).wpm)
+    }
+
+    @Test
+    fun chapterQuizBuilderProducesValidQuestions() {
+        val sampleVocab = listOf(
+            com.example.data.database.VocabEntry(id = "v1", german = "Haus", article = "das", wordClass = "noun", ipa = "", cefrLevel = "A1", category = "home", meaningEn = "house", meaningAz = "ev", meaningTr = "ev", exampleDe = "", exampleEn = "", exampleAz = "", exampleTr = ""),
+            com.example.data.database.VocabEntry(id = "v2", german = "Buch", article = "das", wordClass = "noun", ipa = "", cefrLevel = "A1", category = "home", meaningEn = "book", meaningAz = "kitab", meaningTr = "kitap", exampleDe = "", exampleEn = "", exampleAz = "", exampleTr = ""),
+            com.example.data.database.VocabEntry(id = "v3", german = "Tisch", article = "der", wordClass = "noun", ipa = "", cefrLevel = "A1", category = "home", meaningEn = "table", meaningAz = "masa", meaningTr = "masa", exampleDe = "", exampleEn = "", exampleAz = "", exampleTr = ""),
+            com.example.data.database.VocabEntry(id = "v4", german = "Stuhl", article = "der", wordClass = "noun", ipa = "", cefrLevel = "A1", category = "home", meaningEn = "chair", meaningAz = "stul", meaningTr = "sandalye", exampleDe = "", exampleEn = "", exampleAz = "", exampleTr = ""),
+        ).associateBy { it.german.lowercase() }
+        val qs = com.example.ui.screens.buildChapterCheckQuestions(
+            listOf("Das Buch liegt auf dem Tisch im Haus."),
+            sampleVocab,
+            SupportLanguage.EN,
+        )
+        assertTrue(qs.isNotEmpty())
+        qs.forEach { q ->
+            assertEquals(4, q.options.size)
+            assertTrue(q.correctIndex in q.options.indices)
+        }
+    }
+
+    @Test
+    fun gamificationRankAndExamReadinessWorkCorrectly() {
+        val store = com.example.data.extras.LearnerGamificationStore
+        val r0 = store.rankForXp(0)
+        assertEquals("Anfänger", r0.title)
+        assertEquals(1, r0.levelNumber)
+        assertEquals(0, r0.currentLevelXp)
+
+        val r500 = store.rankForXp(500)
+        assertEquals("Lerner", r500.title)
+        assertEquals(3, r500.levelNumber)
+
+        val r1250 = store.rankForXp(1250)
+        assertEquals("Entdecker", r1250.title)
+        assertEquals(6, r1250.levelNumber)
+
+        val r3500 = store.rankForXp(3500)
+        assertEquals("Sprachmeister", r3500.title)
+        assertEquals(15, r3500.levelNumber)
+
+        val a1Full = store.computeExamReadinessPercent(
+            targetLevelCode = "A1",
+            completedLessons = 10,
+            totalLessons = 10,
+            masteredCards = 50,
+            totalCards = 50,
+            avgExamPct = 100,
+            writingCount = 5,
+        )
+        val c2Full = store.computeExamReadinessPercent(
+            targetLevelCode = "C2",
+            completedLessons = 10,
+            totalLessons = 10,
+            masteredCards = 50,
+            totalCards = 50,
+            avgExamPct = 100,
+            writingCount = 5,
+        )
+        assertEquals(100, a1Full)
+        assertEquals(76, c2Full)
+        assertEquals(
+            0,
+            store.computeExamReadinessPercent("B1", 0, 10, 0, 50, 0, 0),
+        )
+    }
+
+    @Test
+    fun polyglotExtrasDiffForecastAndWordStateWorkCorrectly() {
+        val poly = com.example.data.extras.PolyglotExtrasStore
+        assertEquals("straße", poly.normalizeToken("Straße!"))
+        assertEquals(com.example.data.extras.LingqWordState.LEARNING, com.example.data.extras.LingqWordState.NEW.next())
+        assertEquals(com.example.data.extras.LingqWordState.KNOWN, com.example.data.extras.LingqWordState.LEARNING.next())
+        assertEquals(com.example.data.extras.LingqWordState.NEW, com.example.data.extras.LingqWordState.KNOWN.next())
+
+        val diff = poly.buildInlineWordDiff("Ich gehe zu Haus", "Ich gehe nach Hause")
+        assertTrue(diff.any { it.kind == com.example.data.extras.DiffTokenKind.MATCH && it.text == "Ich" })
+        assertTrue(diff.any { it.kind == com.example.data.extras.DiffTokenKind.REMOVE && it.text == "zu" })
+        assertTrue(diff.any { it.kind == com.example.data.extras.DiffTokenKind.ADD && it.text == "nach" })
+
+        val now = 1_000_000_000L
+        val day = 86_400_000L
+        val buckets = poly.computeForecastBuckets(
+            listOf(now - 5000L, now + 1000L, now + day * 3 + 1000L, now + day * 3 + 2000L, now + day * 40),
+            nowMs = now,
+            days = 10,
+        )
+        assertEquals(10, buckets.size)
+        assertEquals(2, buckets[0])
+        assertEquals(2, buckets[3])
+    }
+
+    @Test
+    fun kompositaEngineSplitsLongGermanNounsAndInfersGender() {
+        val engine = com.example.data.extras.GermanKompositaEngine
+        val insurance = engine.split("Krankenversicherungsgesellschaft")
+        assertEquals("die", insurance.detectedArticle)
+        assertTrue(insurance.segments.any { it.part.contains("Versicherung", ignoreCase = true) })
+        assertTrue(insurance.segments.any { it.part.contains("Gesellschaft", ignoreCase = true) })
+        assertTrue(insurance.segments.any { it.part == "-s-" })
+
+        val license = engine.split("der Führerschein")
+        assertEquals("der", license.detectedArticle)
+        assertEquals("Führerschein", license.original)
+
+        val empty = engine.split("   ")
+        assertTrue(empty.segments.isEmpty())
+    }
 }
+
+

@@ -28,10 +28,12 @@ import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.FileOpen
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -45,6 +47,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
@@ -59,6 +62,20 @@ import com.example.ui.components.SubScreenHeader
 import kotlinx.coroutines.delay
 import java.io.BufferedReader
 import java.io.InputStreamReader
+import java.util.Locale
+
+private fun timedMockDurationSeconds(skill: String): Int = when (skill.lowercase(Locale.ROOT)) {
+    "lesen" -> 20 * 60
+    "hören", "horen" -> 15 * 60
+    "schreiben" -> 20 * 60
+    "sprechen" -> 15 * 60
+    else -> 15 * 60
+}
+
+private fun formatMmSs(totalSec: Int): String {
+    val safe = totalSec.coerceAtLeast(0)
+    return String.format(Locale.US, "%02d:%02d", safe / 60, safe % 60)
+}
 
 @Composable
 fun ExamPrepScreen(
@@ -75,10 +92,13 @@ fun ExamPrepScreen(
     var board by remember { mutableStateOf("Goethe") }
     var level by remember { mutableStateOf(CefrLevel.A1) }
     var skill by remember { mutableStateOf("Lesen") }
+    var timedMockMode by remember { mutableStateOf(true) }
     var started by remember { mutableStateOf(false) }
     var elapsedSec by remember { mutableIntStateOf(0) }
     var answers by remember { mutableStateOf<Map<Int, Int>>(emptyMap()) }
     var submitted by remember { mutableStateOf(false) }
+    var autoSubmitted by remember { mutableStateOf(false) }
+    var replayQuestions by remember { mutableStateOf<List<ExamQuestionItem>?>(null) }
 
     val jsonPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
@@ -115,7 +135,7 @@ fun ExamPrepScreen(
     val exactMatches = remember(questionBank, level, skill) {
         questionBank.filter { it.cefrLevel.equals(level.code, ignoreCase = true) && it.skill.equals(skill, ignoreCase = true) }
     }
-    val questions = remember(boardExact, boardSkill, exactMatches, questionBank, skill) {
+    val baseQuestions = remember(boardExact, boardSkill, exactMatches, questionBank, skill) {
         when {
             boardExact.isNotEmpty() -> boardExact
             boardSkill.isNotEmpty() -> boardSkill
@@ -123,12 +143,38 @@ fun ExamPrepScreen(
             else -> questionBank.filter { it.skill.equals(skill, ignoreCase = true) }.take(6)
         }
     }
+    val questions = replayQuestions ?: baseQuestions
+    val totalAllowedSec = remember(skill) { timedMockDurationSeconds(skill) }
+    val remainingSec = (totalAllowedSec - elapsedSec).coerceAtLeast(0)
 
-    LaunchedEffect(started, submitted) {
+    fun resetSession(keepReplay: Boolean = false) {
+        started = false
+        submitted = false
+        autoSubmitted = false
+        elapsedSec = 0
+        answers = emptyMap()
+        if (!keepReplay) replayQuestions = null
+    }
+
+    fun submitCurrent(wasAuto: Boolean) {
+        if (submitted || questions.isEmpty()) return
+        val score = questions.indices.count { answers[it] == questions[it].correctIndex }
+        submitted = true
+        autoSubmitted = wasAuto
+        if (replayQuestions == null) {
+            onRecordAttempt(board, level, skill, score, questions.size, elapsedSec.coerceAtLeast(1))
+        }
+    }
+
+    LaunchedEffect(started, submitted, timedMockMode, totalAllowedSec) {
         if (started && !submitted) {
-            while (true) {
+            while (!submitted) {
                 delay(1000L)
                 elapsedSec++
+                if (timedMockMode && elapsedSec >= totalAllowedSec) {
+                    submitCurrent(wasAuto = true)
+                    break
+                }
             }
         }
     }
@@ -194,27 +240,46 @@ fun ExamPrepScreen(
                 }
             }
 
+            // Practice vs Timed Mock mode selector
+            item {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(
+                        selected = timedMockMode,
+                        onClick = { timedMockMode = true; resetSession() },
+                        leadingIcon = { Icon(Icons.Filled.Timer, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                        label = { Text("Timed Mock (${totalAllowedSec / 60}m)") },
+                        modifier = Modifier.testTag("exam_mode_timed_chip"),
+                    )
+                    FilterChip(
+                        selected = !timedMockMode,
+                        onClick = { timedMockMode = false; resetSession() },
+                        label = { Text("Untimed Practice") },
+                        modifier = Modifier.testTag("exam_mode_practice_chip"),
+                    )
+                }
+            }
+
             item {
                 Row(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     listOf("Goethe", "TELC", "DTZ", "ÖSD", "TestDaF").forEach { b ->
-                        FilterChip(selected = board == b, onClick = { board = b; started = false; submitted = false; answers = emptyMap() }, label = { Text(b) })
+                        FilterChip(selected = board == b, onClick = { board = b; resetSession() }, label = { Text(b) })
                     }
                 }
             }
             item {
                 Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(CefrLevel.A1, CefrLevel.A2, CefrLevel.B1, CefrLevel.B2, CefrLevel.C1, CefrLevel.C2).forEach { lvl ->
-                        FilterChip(selected = level == lvl, onClick = { level = lvl; started = false; submitted = false; answers = emptyMap() }, label = { Text(lvl.code) })
+                        FilterChip(selected = level == lvl, onClick = { level = lvl; resetSession() }, label = { Text(lvl.code) })
                     }
                 }
             }
             item {
                 Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf("Lesen", "Hören", "Schreiben", "Sprechen").forEach { sk ->
-                        FilterChip(selected = skill == sk, onClick = { skill = sk; started = false; submitted = false; answers = emptyMap() }, label = { Text(sk) })
+                        FilterChip(selected = skill == sk, onClick = { skill = sk; resetSession() }, label = { Text(sk) })
                     }
                 }
             }
@@ -225,27 +290,68 @@ fun ExamPrepScreen(
                         Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Text("$board-Zertifikat ${level.code} · $skill", style = MaterialTheme.typography.headlineMedium)
                             Text(
-                                "${questions.size} practice items ready (${if (exactMatches.isNotEmpty()) "exact ${level.code} match" else "mixed $skill bank — install more packs for dedicated ${level.code} items"}).",
+                                "${baseQuestions.size} items ready (${if (exactMatches.isNotEmpty()) "exact ${level.code} match" else "mixed $skill bank"})." +
+                                    if (timedMockMode) " Auto-submits when ${totalAllowedSec / 60}:00 countdown reaches 00:00." else " Relaxed practice without time limit.",
                                 style = MaterialTheme.typography.bodyMedium,
                             )
                             Button(
-                                onClick = { started = true; elapsedSec = 0; answers = emptyMap(); submitted = false },
-                                enabled = questions.isNotEmpty(),
+                                onClick = {
+                                    replayQuestions = null
+                                    started = true
+                                    elapsedSec = 0
+                                    answers = emptyMap()
+                                    submitted = false
+                                    autoSubmitted = false
+                                },
+                                enabled = baseQuestions.isNotEmpty(),
+                                modifier = Modifier.fillMaxWidth().height(48.dp).testTag("exam_start_btn"),
                             ) {
-                                Text("Start timed simulation")
+                                Text(if (timedMockMode) "Start timed mock (${totalAllowedSec / 60}:00)" else "Start practice session")
                             }
                         }
                     }
                 }
             } else {
                 item {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Icon(Icons.Filled.Timer, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                        Text("Elapsed: ${elapsedSec / 60}m ${elapsedSec % 60}s", style = MaterialTheme.typography.labelLarge)
+                    val isUrgent = timedMockMode && remainingSec <= 120 && !submitted
+                    val answeredRatio = if (questions.isEmpty()) 0f else answers.size.toFloat() / questions.size
+                    EditorialCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        containerColor = if (isUrgent) MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.65f) else MaterialTheme.colorScheme.surface,
+                    ) {
+                        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Icon(
+                                        Icons.Filled.Timer,
+                                        contentDescription = null,
+                                        tint = if (isUrgent) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                                    )
+                                    Text(
+                                        text = if (timedMockMode) "Remaining: ${formatMmSs(remainingSec)}" else "Elapsed: ${formatMmSs(elapsedSec)}",
+                                        style = MaterialTheme.typography.titleSmall,
+                                        color = if (isUrgent) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+                                    )
+                                }
+                                Text(
+                                    text = if (replayQuestions != null) "Mistake Replay · ${answers.size}/${questions.size}" else "${answers.size}/${questions.size} answered",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            LinearProgressIndicator(
+                                progress = { answeredRatio },
+                                modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50)),
+                            )
+                        }
                     }
                 }
                 questions.forEachIndexed { qIdx, q ->
-                    item {
+                    item(key = "exam_q_${replayQuestions != null}_${qIdx}_${q.prompt.hashCode()}") {
                         EditorialCard(modifier = Modifier.fillMaxWidth()) {
                             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -283,18 +389,64 @@ fun ExamPrepScreen(
                 item {
                     if (!submitted) {
                         Button(
-                            onClick = {
-                                val score = questions.indices.count { answers[it] == questions[it].correctIndex }
-                                submitted = true
-                                onRecordAttempt(board, level, skill, score, questions.size, elapsedSec.coerceAtLeast(1))
-                            },
-                            enabled = answers.size == questions.size,
-                            modifier = Modifier.fillMaxWidth().height(50.dp),
-                        ) { Text("Finish & score simulation") }
+                            onClick = { submitCurrent(wasAuto = false) },
+                            enabled = answers.isNotEmpty() && (answers.size == questions.size || timedMockMode),
+                            modifier = Modifier.fillMaxWidth().height(50.dp).testTag("exam_submit_btn"),
+                        ) {
+                            Text(if (answers.size == questions.size) "Finish & score simulation" else "Submit early (${answers.size}/${questions.size})")
+                        }
                     } else {
                         val score = questions.indices.count { answers[it] == questions[it].correctIndex }
-                        EditorialCard(modifier = Modifier.fillMaxWidth(), containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.5f)) {
-                            Text("Result: $score / ${questions.size} (${elapsedSec}s) saved locally.", modifier = Modifier.padding(16.dp), style = MaterialTheme.typography.titleMedium)
+                        val pct = if (questions.isEmpty()) 0 else (score * 100) / questions.size
+                        val missed = questions.filterIndexed { idx, q -> answers[idx] != q.correctIndex }
+                        val weakByLevel = missed.groupingBy { it.cefrLevel }.eachCount()
+                        EditorialCard(
+                            modifier = Modifier.fillMaxWidth(),
+                            containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.45f),
+                        ) {
+                            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(
+                                    text = if (autoSubmitted) "Time's up — auto-submitted!" else if (replayQuestions != null) "Mistake replay complete" else "Simulation complete",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                                Text(
+                                    "Score: $score / ${questions.size} ($pct%) · ${formatMmSs(elapsedSec)}",
+                                    style = MaterialTheme.typography.titleMedium,
+                                )
+                                if (weakByLevel.isNotEmpty()) {
+                                    Text(
+                                        "Focus areas: " + weakByLevel.entries.joinToString(" · ") { "${it.key} (${it.value} missed)" },
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    if (missed.isNotEmpty()) {
+                                        Button(
+                                            onClick = {
+                                                replayQuestions = missed
+                                                started = true
+                                                submitted = false
+                                                autoSubmitted = false
+                                                elapsedSec = 0
+                                                answers = emptyMap()
+                                            },
+                                            modifier = Modifier.weight(1f).height(48.dp).testTag("exam_retry_missed_btn"),
+                                        ) {
+                                            Icon(Icons.Filled.Replay, contentDescription = null, modifier = Modifier.size(16.dp))
+                                            Spacer(Modifier.width(6.dp))
+                                            Text("Retry ${missed.size} missed", maxLines = 1)
+                                        }
+                                    }
+                                    OutlinedButton(
+                                        onClick = { resetSession() },
+                                        modifier = Modifier.weight(1f).height(48.dp),
+                                    ) {
+                                        Text("New session")
+                                    }
+                                }
+                            }
                         }
                     }
                 }

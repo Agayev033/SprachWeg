@@ -19,3 +19,4 @@ debug.keystore
 .android-preview/
 third_party/
 app/src/main/jniLibs/
+*-debug.log

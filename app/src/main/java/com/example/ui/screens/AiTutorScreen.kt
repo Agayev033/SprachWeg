@@ -1,6 +1,15 @@
 package com.example.ui.screens
 
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Bundle
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -22,13 +31,18 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Memory
+import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.WarningAmber
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -69,6 +83,7 @@ import com.example.ui.AiChatUiState
 import com.example.ui.components.ConnectionPill
 import com.example.ui.components.EditorialCard
 import com.example.ui.components.SubScreenHeader
+import kotlinx.coroutines.delay
 
 @Composable
 fun AiTutorScreen(
@@ -96,9 +111,69 @@ fun AiTutorScreen(
 ) {
     BackHandler { onBack() }
     val strings = LocalAppStrings.current
+    val context = LocalContext.current
     var draft by remember { mutableStateOf("") }
     var showApiSettings by remember { mutableStateOf(false) }
     var keyRefreshTick by remember { mutableIntStateOf(0) }
+    var autoSpeakReplies by remember { mutableStateOf(false) }
+    var handsFreeMode by remember { mutableStateOf(false) }
+    var isVoiceListening by remember { mutableStateOf(false) }
+    var voiceStatus by remember { mutableStateOf<String?>(null) }
+    var lastSpokenMsgId by remember { mutableStateOf<Long?>(null) }
+    var pendingRestartTick by remember { mutableIntStateOf(0) }
+
+    val speechRecognizer = remember(context) {
+        if (SpeechRecognizer.isRecognitionAvailable(context)) SpeechRecognizer.createSpeechRecognizer(context) else null
+    }
+    DisposableEffect(Unit) {
+        onDispose { speechRecognizer?.destroy() }
+    }
+
+    fun startVoiceTurn() {
+        val sr = speechRecognizer ?: run {
+            voiceStatus = "Speech recognition unavailable on this device."
+            return
+        }
+        voiceStatus = null
+        sr.setRecognitionListener(object : RecognitionListener {
+            override fun onReadyForSpeech(params: Bundle?) { isVoiceListening = true }
+            override fun onBeginningOfSpeech() {}
+            override fun onRmsChanged(rmsdB: Float) {}
+            override fun onBufferReceived(buffer: ByteArray?) {}
+            override fun onEndOfSpeech() { isVoiceListening = false }
+            override fun onError(error: Int) {
+                isVoiceListening = false
+                voiceStatus = "Voice input ended (code $error). Try again."
+            }
+            override fun onResults(results: Bundle?) {
+                isVoiceListening = false
+                val spoken = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty().trim()
+                if (spoken.isNotBlank()) {
+                    voiceStatus = null
+                    onSendMessage(spoken)
+                }
+            }
+            override fun onPartialResults(partialResults: Bundle?) {
+                val partial = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
+                if (partial.isNotBlank()) draft = partial
+            }
+            override fun onEvent(eventType: Int, params: Bundle?) {}
+        })
+        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, settings.germanRegionTag)
+            putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+            putExtra(RecognizerIntent.EXTRA_PROMPT, "Speak in German...")
+        }
+        sr.startListening(intent)
+    }
+
+    val voicePermLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) startVoiceTurn() else voiceStatus = "Microphone permission denied."
+    }
+
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
@@ -108,6 +183,34 @@ fun AiTutorScreen(
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    LaunchedEffect(messages.size, autoSpeakReplies, handsFreeMode) {
+        val latest = messages.lastOrNull { it.role == "assistant" }
+        val shouldSpeak = autoSpeakReplies || handsFreeMode
+        if (shouldSpeak && latest != null && latest.id != lastSpokenMsgId) {
+            lastSpokenMsgId = latest.id
+            onSpeak(latest.text)
+            if (handsFreeMode) {
+                val estReadMs = (latest.text.length * 55L).coerceIn(2200L, 9000L)
+                delay(estReadMs)
+                pendingRestartTick++
+            }
+        } else if (!shouldSpeak && latest != null) {
+            lastSpokenMsgId = latest.id
+        }
+    }
+
+    LaunchedEffect(pendingRestartTick, handsFreeMode) {
+        if (handsFreeMode && pendingRestartTick > 0 && !isVoiceListening && uiState !is AiChatUiState.Loading) {
+            val hasPerm = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+            if (hasPerm) {
+                startVoiceTurn()
+            } else {
+                handsFreeMode = false
+                voiceStatus = "Microphone permission needed for Hands-Free mode."
+            }
+        }
     }
 
     val listState = rememberLazyListState()
@@ -262,6 +365,75 @@ fun AiTutorScreen(
                     label = { Text(sc.labelFor(settings.uiLanguage)) },
                     modifier = Modifier.testTag("ai_scenario_${sc.sessionId}"),
                 )
+            }
+            FilterChip(
+                selected = autoSpeakReplies,
+                onClick = { autoSpeakReplies = !autoSpeakReplies },
+                leadingIcon = {
+                    Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = null, modifier = Modifier.size(16.dp))
+                },
+                label = { Text(if (autoSpeakReplies) "Auto-Speak On" else "Auto-Speak") },
+                modifier = Modifier.testTag("ai_tutor_auto_speak_chip"),
+            )
+            FilterChip(
+                selected = handsFreeMode,
+                onClick = {
+                    if (handsFreeMode) {
+                        handsFreeMode = false
+                        speechRecognizer?.stopListening()
+                        isVoiceListening = false
+                    } else {
+                        val hasPerm = ContextCompat.checkSelfPermission(
+                            context, Manifest.permission.RECORD_AUDIO
+                        ) == PackageManager.PERMISSION_GRANTED
+                        handsFreeMode = true
+                        autoSpeakReplies = true
+                        if (hasPerm) {
+                            startVoiceTurn()
+                        } else {
+                            voicePermLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                        }
+                    }
+                },
+                leadingIcon = {
+                    Icon(
+                        if (handsFreeMode) Icons.Filled.Stop else Icons.Filled.Mic,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                    )
+                },
+                label = { Text(if (handsFreeMode) "Live: ON" else "Hands-Free") },
+                modifier = Modifier.testTag("ai_tutor_hands_free_chip"),
+            )
+        }
+
+        if (handsFreeMode) {
+            Surface(
+                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f),
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 2.dp),
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text(
+                        if (isVoiceListening) "● Live Hands-Free: Listening in German…"
+                        else if (uiState is AiChatUiState.Loading) "● Live Hands-Free: Tutor thinking…"
+                        else "● Live Hands-Free: Ready for next turn",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.weight(1f),
+                    )
+                    TextButton(onClick = {
+                        handsFreeMode = false
+                        speechRecognizer?.stopListening()
+                        isVoiceListening = false
+                    }) { Text("Stop") }
+                }
             }
         }
 
@@ -567,22 +739,51 @@ fun AiTutorScreen(
             }
         }
 
+        voiceStatus?.let { note ->
+            Text(
+                text = note,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
+            )
+        }
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
+            IconButton(
+                onClick = {
+                    if (isVoiceListening) {
+                        speechRecognizer?.stopListening()
+                        isVoiceListening = false
+                    } else {
+                        val hasPerm = ContextCompat.checkSelfPermission(
+                            context, Manifest.permission.RECORD_AUDIO
+                        ) == PackageManager.PERMISSION_GRANTED
+                        if (hasPerm) startVoiceTurn() else voicePermLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                    }
+                },
+                enabled = uiState !is AiChatUiState.Loading,
+                modifier = Modifier.testTag("ai_tutor_voice_btn"),
+            ) {
+                Icon(
+                    imageVector = if (isVoiceListening) Icons.Filled.Stop else Icons.Filled.Mic,
+                    contentDescription = if (isVoiceListening) "Stop voice input" else "Speak in German",
+                    tint = if (isVoiceListening) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                )
+            }
             OutlinedTextField(
                 value = draft,
                 onValueChange = { draft = it },
                 placeholder = {
                     Text(
-                        if (isKeyMissing) {
-                            "Add ${settings.preferredAiProvider.displayName} key to chat..."
-                        } else {
-                            "Write in German..."
+                        when {
+                            isVoiceListening -> "Listening in German..."
+                            isKeyMissing -> "Add ${settings.preferredAiProvider.displayName} key to chat..."
+                            else -> "Write or tap mic in German..."
                         }
                     )
                 },
