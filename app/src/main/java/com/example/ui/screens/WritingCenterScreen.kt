@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.core.tr
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -111,7 +112,7 @@ fun WritingCenterScreen(
                             if (isBusy) {
                                 CircularProgressIndicator(modifier = Modifier.size(18.dp), color = MaterialTheme.colorScheme.onPrimary, strokeWidth = 2.dp)
                             } else {
-                                Text("Evaluate writing")
+                                Text(tr("Evaluate writing"))
                             }
                         }
                     }
@@ -128,7 +129,7 @@ fun WritingCenterScreen(
                 }
             }
             if (submissions.isNotEmpty()) {
-                item { Text("Recent submissions", style = MaterialTheme.typography.titleMedium) }
+                item { Text(tr("Recent submissions"), style = MaterialTheme.typography.titleMedium) }
                 items(submissions.take(5), key = { it.id }) { sub ->
                     EditorialCard(modifier = Modifier.fillMaxWidth()) {
                         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {

@@ -555,7 +555,7 @@ fun VideoCatalogScreen(
                         actionLabel = pickLocalized(support, "Open archive", "Arxivi aç", "Arşivi aç"),
                         onOpen = {
                             runCatching {
-                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(arch.url)))
+                                com.example.ui.WebActivity.open(context, arch.url)
                             }
                         },
                     )
@@ -584,7 +584,7 @@ fun VideoCatalogScreen(
                         actionLabel = pickLocalized(support, "Watch channel", "Kanala bax", "Kanalı izle"),
                         onOpen = {
                             runCatching {
-                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(ch.url)))
+                                com.example.ui.WebActivity.open(context, ch.url)
                             }
                         },
                     )

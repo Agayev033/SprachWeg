@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.core.tr
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
@@ -159,7 +160,7 @@ fun GermanNewsScreen(
                                 IconButton(onClick = { onSpeak(w, 0.85f) }) {
                                     Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = "Listen")
                                 }
-                                TextButton(onClick = { selectedWord = null; wikiEntry = null }) { Text("Close") }
+                                TextButton(onClick = { selectedWord = null; wikiEntry = null }) { Text(tr("Close")) }
                             }
                             if (matchedVocab != null) {
                                 Text(pickLocalized(supportLanguage, matchedVocab.meaningEn, matchedVocab.meaningAz, matchedVocab.meaningTr), style = MaterialTheme.typography.bodySmall)
@@ -178,7 +179,7 @@ fun GermanNewsScreen(
                                         }
                                     },
                                     modifier = Modifier.height(48.dp),
-                                ) { Text("Wiktionary Definition") }
+                                ) { Text(tr("Wiktionary Definition")) }
                             }
                             Button(
                                 onClick = {
@@ -189,7 +190,7 @@ fun GermanNewsScreen(
                             ) {
                                 Icon(Icons.Filled.Style, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text("Save to Flashcards")
+                                Text(tr("Save to Flashcards"))
                             }
                         }
                     }
@@ -201,7 +202,7 @@ fun GermanNewsScreen(
                     Row(modifier = Modifier.fillMaxWidth().padding(24.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                         CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
                         Spacer(Modifier.width(10.dp))
-                        Text("Loading German headlines…", style = MaterialTheme.typography.bodySmall)
+                        Text(tr("Loading German headlines…"), style = MaterialTheme.typography.bodySmall)
                     }
                 }
             } else if (errorMsg != null) {
@@ -209,7 +210,7 @@ fun GermanNewsScreen(
                     Surface(color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f), shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
                         Column(modifier = Modifier.padding(14.dp)) {
                             Text(errorMsg!!, style = MaterialTheme.typography.bodySmall)
-                            TextButton(onClick = { loadFeed(selectedSource) }) { Text("Retry") }
+                            TextButton(onClick = { loadFeed(selectedSource) }) { Text(tr("Retry")) }
                         }
                     }
                 }
@@ -245,13 +246,13 @@ fun GermanNewsScreen(
                                 OutlinedButton(onClick = { onSpeak("${item.title}. ${item.summary}", 0.8f) }, modifier = Modifier.height(48.dp)) {
                                     Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(4.dp))
-                                    Text("0.8x Read")
+                                    Text(tr("0.8x Read"))
                                 }
                                 if (item.link.startsWith("https://") || item.link.startsWith("http://")) {
                                     TextButton(
                                         onClick = {
                                             runCatching {
-                                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(item.link)))
+                                                com.example.ui.WebActivity.open(context, item.link)
                                             }
                                         },
                                         modifier = Modifier.height(48.dp),

@@ -65,6 +65,10 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/sprachweg_widget_info" />
         </receiver>
+        <activity
+            android:name="com.example.ui.WebActivity"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
+            android:exported="false" />
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.updates"

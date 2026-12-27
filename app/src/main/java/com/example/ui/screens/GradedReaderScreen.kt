@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.core.tr
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
@@ -176,7 +177,7 @@ fun GradedReaderScreen(
     if (showAddOpdsDialog) {
         AlertDialog(
             onDismissRequest = { showAddOpdsDialog = false },
-            title = { Text("Add Custom OPDS Feed") },
+            title = { Text(tr("Add Custom OPDS Feed")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
@@ -187,14 +188,14 @@ fun GradedReaderScreen(
                     OutlinedTextField(
                         value = newOpdsName,
                         onValueChange = { newOpdsName = it },
-                        label = { Text("Feed name") },
+                        label = { Text(tr("Feed name")) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth().testTag("opds_name_input"),
                     )
                     OutlinedTextField(
                         value = newOpdsUrl,
                         onValueChange = { newOpdsUrl = it },
-                        label = { Text("https://… OPDS URL") },
+                        label = { Text(tr("https://… OPDS URL")) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth().testTag("opds_url_input"),
                     )
@@ -228,10 +229,10 @@ fun GradedReaderScreen(
                         }
                     },
                     enabled = newOpdsUrl.trim().startsWith("http"),
-                ) { Text("Save & Load") }
+                ) { Text(tr("Save & Load")) }
             },
             dismissButton = {
-                TextButton(onClick = { showAddOpdsDialog = false }) { Text("Cancel") }
+                TextButton(onClick = { showAddOpdsDialog = false }) { Text(tr("Cancel")) }
             },
         )
     }
@@ -277,7 +278,7 @@ fun GradedReaderScreen(
                 ) {
                     CircularProgressIndicator()
                     Spacer(Modifier.height(8.dp))
-                    Text("Opening book…", style = MaterialTheme.typography.bodySmall)
+                    Text(tr("Opening book…"), style = MaterialTheme.typography.bodySmall)
                 }
             } else {
                 val b = activeBook!!
@@ -347,7 +348,7 @@ fun GradedReaderScreen(
                             FilterChip(
                                 selected = selectedTierFilter == "ALL",
                                 onClick = { selectedTierFilter = "ALL" },
-                                label = { Text("All (A0–C2)") },
+                                label = { Text(tr("All (A0–C2)")) },
                             )
                             SeedGermanBooks.tiers.forEach { tier ->
                                 FilterChip(
@@ -490,7 +491,7 @@ fun GradedReaderScreen(
                                     selected = false,
                                     onClick = { showAddOpdsDialog = true },
                                     leadingIcon = { Icon(Icons.Filled.AddCircleOutline, contentDescription = null, modifier = Modifier.size(16.dp)) },
-                                    label = { Text("+ OPDS Feed") },
+                                    label = { Text(tr("+ OPDS Feed")) },
                                     modifier = Modifier.testTag("reader_add_opds_chip"),
                                 )
                             }
@@ -566,7 +567,7 @@ fun GradedReaderScreen(
                                         } else {
                                             onSearchBooks(searchQuery, selectedSource)
                                         }
-                                    }) { Text("Retry") }
+                                    }) { Text(tr("Retry")) }
                                 }
                             }
                         }
@@ -855,7 +856,7 @@ private fun BookCatalogCard(
                                 } else {
                                     Icon(Icons.Filled.CloudDownload, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(4.dp))
-                                    Text("Get")
+                                    Text(tr("Get"))
                                 }
                             }
                         }

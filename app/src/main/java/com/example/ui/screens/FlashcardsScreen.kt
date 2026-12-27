@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.core.tr
 import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.activity.compose.BackHandler
@@ -158,7 +159,7 @@ fun FlashcardsScreen(
             ) {
                 Icon(Icons.Filled.Download, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Get Decks", maxLines = 1)
+                Text(tr("Get Decks"), maxLines = 1)
             }
             OutlinedButton(
                 onClick = { importAnkiLauncher.launch(arrayOf("*/*")) },
@@ -169,7 +170,7 @@ fun FlashcardsScreen(
             ) {
                 Icon(Icons.Filled.FileUpload, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Import Anki", maxLines = 1)
+                Text(tr("Import Anki"), maxLines = 1)
             }
             OutlinedButton(
                 onClick = { exportAnkiLauncher.launch("sprachweg_anki_deck.txt") },
@@ -180,7 +181,7 @@ fun FlashcardsScreen(
             ) {
                 Icon(Icons.Filled.FileDownload, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Export TSV", maxLines = 1)
+                Text(tr("Export TSV"), maxLines = 1)
             }
         }
 

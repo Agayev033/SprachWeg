@@ -622,7 +622,9 @@ fun ProfileSettingsScreen(
                 }
 
                 // Expandable AI Tutor & Keys drawer (calmly tucked away)
-                item {
+                item { com.example.core.CheckForUpdatesButton() }
+
+        item {
                     WarmSettingsGroup(
                         title = pickLocalized(support, "Advanced", "Əlavə ayarlar", "Gelişmiş"),
                     ) {

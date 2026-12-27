@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.core.tr
 import android.content.Intent
 import android.net.Uri
 import android.provider.OpenableColumns
@@ -224,7 +225,7 @@ fun ExamPrepScreen(
                     ) {
                         Icon(Icons.Filled.Download, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Download DBs", maxLines = 1)
+                        Text(tr("Download DBs"), maxLines = 1)
                     }
                     OutlinedButton(
                         onClick = { jsonPicker.launch(arrayOf("application/json", "*/*")) },
@@ -236,7 +237,7 @@ fun ExamPrepScreen(
                     ) {
                         Icon(Icons.Filled.FileOpen, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Import JSON", maxLines = 1)
+                        Text(tr("Import JSON"), maxLines = 1)
                     }
                 }
             }
@@ -254,7 +255,7 @@ fun ExamPrepScreen(
                     FilterChip(
                         selected = !timedMockMode,
                         onClick = { timedMockMode = false; resetSession() },
-                        label = { Text("Untimed Practice") },
+                        label = { Text(tr("Untimed Practice")) },
                         modifier = Modifier.testTag("exam_mode_practice_chip"),
                     )
                 }
@@ -444,7 +445,7 @@ fun ExamPrepScreen(
                                         onClick = { resetSession() },
                                         modifier = Modifier.weight(1f).height(48.dp),
                                     ) {
-                                        Text("New session")
+                                        Text(tr("New session"))
                                     }
                                 }
                             }
@@ -454,14 +455,14 @@ fun ExamPrepScreen(
             }
 
             // Official Exam Portals & Community AnkiWeb Decks
-            item { Text("Official Exam Portals & AnkiWeb Decks", style = MaterialTheme.typography.titleMedium) }
+            item { Text(tr("Official Exam Portals & AnkiWeb Decks"), style = MaterialTheme.typography.titleMedium) }
             items(SeedExamBank.officialGoetheLinks, key = { it.url }) { link ->
                 EditorialCard(
                     modifier = Modifier.fillMaxWidth(),
                     onClick = {
                         runCatching {
                             if (isOfficial(link.url)) openOfficial(link.url)
-                            else context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link.url)))
+                            else com.example.ui.WebActivity.open(context, link.url)
                         }
                     },
                 ) {
@@ -481,7 +482,7 @@ fun ExamPrepScreen(
             }
 
             if (attempts.isNotEmpty()) {
-                item { Text("Past simulations", style = MaterialTheme.typography.titleMedium) }
+                item { Text(tr("Past simulations"), style = MaterialTheme.typography.titleMedium) }
                 items(attempts.take(6), key = { it.id }) { a ->
                     EditorialCard(modifier = Modifier.fillMaxWidth()) {
                         Row(modifier = Modifier.padding(14.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {

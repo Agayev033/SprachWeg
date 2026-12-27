@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.core.tr
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -286,10 +287,10 @@ fun DrillsScreen(
                                         OutlinedButton(onClick = { onSpeak("${current.article} ${current.german}") }, modifier = Modifier.height(48.dp)) {
                                             Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = null, modifier = Modifier.size(18.dp))
                                             Spacer(Modifier.width(4.dp))
-                                            Text("Listen")
+                                            Text(tr("Listen"))
                                         }
                                         Button(onClick = { nounIdx++; chosenArticle = null }, modifier = Modifier.height(48.dp).testTag("drill_article_next")) {
-                                            Text("Next noun")
+                                            Text(tr("Next noun"))
                                         }
                                     }
                                 }
@@ -338,7 +339,7 @@ fun DrillsScreen(
                                         }
                                     }
                                     if (verbAnswerPicked != null) {
-                                        Button(onClick = { verbQuizIdx++; verbAnswerPicked = null }, modifier = Modifier.height(48.dp)) { Text("Next verb") }
+                                        Button(onClick = { verbQuizIdx++; verbAnswerPicked = null }, modifier = Modifier.height(48.dp)) { Text(tr("Next verb")) }
                                     }
                                 }
                             }
@@ -376,7 +377,7 @@ fun DrillsScreen(
                             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     CefrBadge(currentPuzzle.level)
-                                    Text("Build the German sentence", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                                    Text(tr("Build the German sentence"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                                     IconButton(onClick = { pickedIndices = emptyList(); puzzleChecked = null }) {
                                         Icon(Icons.Filled.Refresh, contentDescription = "Reset sentence")
                                     }
@@ -385,7 +386,7 @@ fun DrillsScreen(
                                 Surface(color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
                                     FlowRow(modifier = Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                         if (pickedIndices.isEmpty()) {
-                                            Text("Tap words below in order…", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            Text(tr("Tap words below in order…"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         } else {
                                             pickedIndices.forEach { bankIdx ->
                                                 FilterChip(
@@ -420,8 +421,8 @@ fun DrillsScreen(
                                         },
                                         enabled = pickedIndices.size == currentPuzzle.orderedWords.size,
                                         modifier = Modifier.height(48.dp).testTag("drill_sentence_check"),
-                                    ) { Text("Check order") }
-                                    OutlinedButton(onClick = { puzzleIdx++; pickedIndices = emptyList(); puzzleChecked = null }, modifier = Modifier.height(48.dp)) { Text("Next") }
+                                    ) { Text(tr("Check order")) }
+                                    OutlinedButton(onClick = { puzzleIdx++; pickedIndices = emptyList(); puzzleChecked = null }, modifier = Modifier.height(48.dp)) { Text(tr("Next")) }
                                 }
                                 if (puzzleChecked != null) {
                                     Surface(

@@ -8,6 +8,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.FileProvider
 import com.example.BuildConfig
@@ -28,6 +29,7 @@ private val client = OkHttpClient()
 /** Release tags are "v<versionCode>"; the release carries one signed APK. */
 private fun findUpdate(): Update? =
     client.newCall(Request.Builder().url(LATEST_RELEASE).build()).execute().use { response ->
+        check(response.isSuccessful || response.code == 404) { "HTTP ${response.code}" }
         if (!response.isSuccessful) return null
         val release = JSONObject(response.body!!.string())
         val version = release.getString("tag_name").removePrefix("v").toIntOrNull() ?: return null
@@ -97,4 +99,28 @@ fun UpdatePrompt() {
         },
         dismissButton = { TextButton(enabled = !busy, onClick = { update = null }) { Text("Later") } },
     )
+}
+
+/** Profile button: checks on demand and reports the result. */
+@Composable
+fun CheckForUpdatesButton() {
+    val scope = rememberCoroutineScope()
+    var message by remember { mutableStateOf("") }
+    var check by remember { mutableStateOf(0) }
+    androidx.compose.material3.OutlinedButton(
+        modifier = androidx.compose.ui.Modifier.fillMaxWidth(),
+        onClick = {
+            message = "…"
+            scope.launch {
+                val result = withContext(Dispatchers.IO) { runCatching { findUpdate() } }
+                message = when {
+                    result.isFailure -> "Check failed: ${result.exceptionOrNull()?.message}"
+                    result.getOrNull() == null -> "No update found (version ${BuildConfig.VERSION_CODE})."
+                    else -> { check++; "" }
+                }
+            }
+        },
+    ) { Text(tr("Check for updates")) }
+    if (message.isNotEmpty()) Text(message)
+    if (check > 0) key(check) { UpdatePrompt() }
 }

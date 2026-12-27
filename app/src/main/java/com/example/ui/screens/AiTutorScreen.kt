@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.core.tr
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -432,7 +433,7 @@ fun AiTutorScreen(
                         handsFreeMode = false
                         speechRecognizer?.stopListening()
                         isVoiceListening = false
-                    }) { Text("Stop") }
+                    }) { Text(tr("Stop")) }
                 }
             }
         }
@@ -478,10 +479,10 @@ fun AiTutorScreen(
                         ) {
                             Icon(Icons.Filled.Key, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Add API Key")
+                            Text(tr("Add API Key"))
                         }
                         OutlinedButton(onClick = { onProviderChange(AiProviderType.OFFLINE_RULES) }) {
-                            Text("Use Offline Tutor")
+                            Text(tr("Use Offline Tutor"))
                         }
                     }
                 }
@@ -512,7 +513,7 @@ fun AiTutorScreen(
                         modifier = Modifier.weight(1f),
                     )
                     TextButton(onClick = { showApiSettings = true }) {
-                        Text("Configure")
+                        Text(tr("Configure"))
                     }
                 }
             }
@@ -554,7 +555,7 @@ fun AiTutorScreen(
                     TextButton(onClick = onOpenDownloads) {
                         Icon(Icons.Filled.Download, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("Models")
+                        Text(tr("Models"))
                     }
                 }
             }
@@ -665,7 +666,7 @@ fun AiTutorScreen(
                 AiChatUiState.Loading -> item(key = "loading_state") {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-                        Text("Tutor is thinking...", style = MaterialTheme.typography.bodySmall)
+                        Text(tr("Tutor is thinking..."), style = MaterialTheme.typography.bodySmall)
                     }
                 }
                 is AiChatUiState.Streaming -> item(key = "streaming_state") {
@@ -698,19 +699,19 @@ fun AiTutorScreen(
                             ) {
                                 if (settings.offlineModeOnly && settings.preferredAiProvider != AiProviderType.OFFLINE_RULES && settings.preferredAiProvider != AiProviderType.LOCAL_GGUF) {
                                     OutlinedButton(onClick = onDisableOfflineMode) {
-                                        Text("Turn Off Offline Mode")
+                                        Text(tr("Turn Off Offline Mode"))
                                     }
                                 }
                                 OutlinedButton(onClick = { showApiSettings = true }) {
-                                    Text("API Settings")
+                                    Text(tr("API Settings"))
                                 }
                                 if (settings.preferredAiProvider == AiProviderType.LOCAL_GGUF) {
                                     OutlinedButton(onClick = onOpenDownloads) {
-                                        Text("Open Downloads")
+                                        Text(tr("Open Downloads"))
                                     }
                                 }
                                 OutlinedButton(onClick = { onProviderChange(AiProviderType.OFFLINE_RULES) }) {
-                                    Text("Use Offline Tutor")
+                                    Text(tr("Use Offline Tutor"))
                                 }
                             }
                         }
