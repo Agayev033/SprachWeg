@@ -146,7 +146,7 @@ fun NativeReviewScreen(
                         modifier = Modifier.padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        Text("Target level", style = MaterialTheme.typography.labelLarge)
+                        Text(com.example.core.tr("Target level"), style = MaterialTheme.typography.labelLarge)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             CefrLevel.entries.filter { it != CefrLevel.A0 }.forEach { level ->
                                 FilterChip(
@@ -158,18 +158,18 @@ fun NativeReviewScreen(
                             }
                         }
 
-                        Text("Register (Tone)", style = MaterialTheme.typography.labelLarge)
+                        Text(com.example.core.tr("Register (Tone)"), style = MaterialTheme.typography.labelLarge)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             FilterChip(
                                 selected = formalRegister,
                                 onClick = { formalRegister = true },
-                                label = { Text("Sie (Formal)") },
+                                label = { Text(com.example.core.tr("Sie (Formal)")) },
                                 modifier = Modifier.heightIn(min = 48.dp).testTag("native_register_sie"),
                             )
                             FilterChip(
                                 selected = !formalRegister,
                                 onClick = { formalRegister = false },
-                                label = { Text("du (Informal)") },
+                                label = { Text(com.example.core.tr("du (Informal)")) },
                                 modifier = Modifier.heightIn(min = 48.dp).testTag("native_register_du"),
                             )
                         }
@@ -177,7 +177,7 @@ fun NativeReviewScreen(
                         OutlinedTextField(
                             value = inputText,
                             onValueChange = { inputText = it },
-                            label = { Text("Write or dictate German text") },
+                            label = { Text(com.example.core.tr("Write or dictate German text")) },
                             placeholder = { Text("z. B. hallo herr müller, ich möchte ein termin machen") },
                             minLines = 4,
                             modifier = Modifier
@@ -204,7 +204,7 @@ fun NativeReviewScreen(
                             ) {
                                 Icon(Icons.Filled.Mic, contentDescription = "Dictate German", modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.size(6.dp))
-                                Text("Speak")
+                                Text(com.example.core.tr("Speak"))
                             }
                             Button(
                                 onClick = {
@@ -234,7 +234,7 @@ fun NativeReviewScreen(
                             ) {
                                 Icon(Icons.Filled.RateReview, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.size(6.dp))
-                                Text("Run Checklist")
+                                Text(com.example.core.tr("Run Checklist"))
                             }
                         }
                     }
@@ -304,10 +304,10 @@ fun NativeReviewScreen(
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
                             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text("Original", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(com.example.core.tr("Original"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 Text(inputText.trim(), style = MaterialTheme.typography.bodySmall)
                                 Spacer(Modifier.height(4.dp))
-                                Text("Natural Polish", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                                Text(com.example.core.tr("Natural Polish"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                                 Text(r.naturalRewrite, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
                             }
                             IconButton(

@@ -105,7 +105,7 @@ fun DailyReminderCard() {
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(20.dp),
                     )
-                    Text("Daily Study Reminder", style = MaterialTheme.typography.titleMedium)
+                    Text(com.example.core.tr("Daily Study Reminder"), style = MaterialTheme.typography.titleMedium)
                 }
                 Switch(
                     checked = enabled,
@@ -131,7 +131,7 @@ fun DailyReminderCard() {
                 )
             }
             Text(
-                "Get a gentle daily nudge when flashcards are due.",
+                com.example.core.tr("Get a gentle daily nudge when flashcards are due."),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -193,12 +193,12 @@ fun CloudSyncCard(
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(20.dp),
                 )
-                Text("Cloud Sync & Backup (Optional)", style = MaterialTheme.typography.titleMedium)
+                Text(com.example.core.tr("Cloud Sync & Backup (Optional)"), style = MaterialTheme.typography.titleMedium)
             }
 
             if (currentUser == null) {
                 Text(
-                    "SprachWeg works 100% offline. Sign in with Google only if you want to back up progress and sync across devices.",
+                    com.example.core.tr("SprachWeg works 100% offline. Sign in with Google only if you want to back up progress and sync across devices."),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -222,7 +222,7 @@ fun CloudSyncCard(
                         .height(48.dp)
                         .testTag("cloud_google_signin_btn"),
                 ) {
-                    Text("Sign in with Google")
+                    Text(com.example.core.tr("Sign in with Google"))
                 }
             } else {
                 val user = currentUser!!
@@ -246,7 +246,7 @@ fun CloudSyncCard(
                 if (isBusy) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-                        Text("Communicating with cloud...", style = MaterialTheme.typography.bodySmall)
+                        Text(com.example.core.tr("Communicating with cloud..."), style = MaterialTheme.typography.bodySmall)
                     }
                 }
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -257,7 +257,7 @@ fun CloudSyncCard(
                     ) {
                         Icon(Icons.Filled.CloudSync, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Sync", maxLines = 1)
+                        Text(com.example.core.tr("Sync"), maxLines = 1)
                     }
                     OutlinedButton(
                         onClick = onUploadBackup,
@@ -266,7 +266,7 @@ fun CloudSyncCard(
                     ) {
                         Icon(Icons.Filled.CloudUpload, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Back up", maxLines = 1)
+                        Text(com.example.core.tr("Back up"), maxLines = 1)
                     }
                 }
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -277,7 +277,7 @@ fun CloudSyncCard(
                     ) {
                         Icon(Icons.Filled.CloudDownload, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Restore", maxLines = 1)
+                        Text(com.example.core.tr("Restore"), maxLines = 1)
                     }
                     OutlinedButton(
                         onClick = {
@@ -295,7 +295,7 @@ fun CloudSyncCard(
                     ) {
                         Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Sign out", maxLines = 1)
+                        Text(com.example.core.tr("Sign out"), maxLines = 1)
                     }
                 }
             }

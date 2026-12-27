@@ -63,7 +63,7 @@ fun VocabVaultScreen(
 ) {
     BackHandler { onBack() }
     val strings = LocalAppStrings.current
-    val support = settings.supportLanguage
+    val support = com.example.core.LocalSupportLanguage.current
     var query by remember { mutableStateOf("") }
     var filter by remember { mutableStateOf("ALL") }
     var noteTarget by remember { mutableStateOf<VocabEntry?>(null) }
@@ -97,7 +97,7 @@ fun VocabVaultScreen(
                 OutlinedTextField(
                     value = noteDraft,
                     onValueChange = { noteDraft = it },
-                    label = { Text("Personal memory cue or example") },
+                    label = { Text(com.example.core.tr("Personal memory cue or example")) },
                     minLines = 3,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -117,7 +117,7 @@ fun VocabVaultScreen(
     if (showImportDialog) {
         AlertDialog(
             onDismissRequest = { showImportDialog = false },
-            title = { Text("Import Vocabulary JSON") },
+            title = { Text(com.example.core.tr("Import Vocabulary JSON")) },
             text = {
                 OutlinedTextField(
                     value = importText,
@@ -132,7 +132,7 @@ fun VocabVaultScreen(
                     onImportJson(importText)
                     showImportDialog = false
                     importText = ""
-                }) { Text("Import") }
+                }) { Text(com.example.core.tr("Import")) }
             },
             dismissButton = {
                 TextButton(onClick = { showImportDialog = false }) { Text(strings.cancelLabel) }

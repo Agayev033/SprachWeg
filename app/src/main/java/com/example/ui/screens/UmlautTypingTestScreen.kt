@@ -131,7 +131,7 @@ fun UmlautTypingTestScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         Icon(Icons.Filled.Timer, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(40.dp))
-                        Text("Sprint Finished!", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                        Text(com.example.core.tr("Sprint Finished!"), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                         Text(
                             "$wpm WPM · $completedCount sentences · $accuracyPct% exact capitalization & umlauts",
                             style = MaterialTheme.typography.bodyMedium,
@@ -153,7 +153,7 @@ fun UmlautTypingTestScreen(
                         ) {
                             Icon(Icons.Filled.Replay, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.size(6.dp))
-                            Text("Try Again")
+                            Text(com.example.core.tr("Try Again"))
                         }
                     }
                 }
@@ -200,7 +200,7 @@ fun UmlautTypingTestScreen(
                         if (!running && it.isNotEmpty()) running = true
                         input = it
                     },
-                    label = { Text("Type exact German sentence above") },
+                    label = { Text(com.example.core.tr("Type exact German sentence above")) },
                     modifier = Modifier.fillMaxWidth().testTag("typing_sprint_input"),
                     minLines = 2,
                 )
@@ -217,7 +217,7 @@ fun UmlautTypingTestScreen(
                     enabled = input.isNotBlank(),
                     modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp).testTag("typing_next_btn"),
                 ) {
-                    Text("Submit Line & Next")
+                    Text(com.example.core.tr("Submit Line & Next"))
                 }
             }
             Spacer(Modifier.height(10.dp))

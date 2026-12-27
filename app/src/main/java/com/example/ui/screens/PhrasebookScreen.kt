@@ -104,7 +104,7 @@ fun PhrasebookScreen(
                     value = search,
                     onValueChange = { search = it },
                     singleLine = true,
-                    placeholder = { Text("Search phrases…") },
+                    placeholder = { Text(com.example.core.tr("Search phrases…")) },
                     modifier = Modifier.fillMaxWidth().testTag("phrasebook_search_input"),
                 )
             }

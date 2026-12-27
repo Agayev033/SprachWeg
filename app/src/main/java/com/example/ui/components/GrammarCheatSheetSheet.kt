@@ -41,15 +41,15 @@ fun GrammarCheatSheetModal(onDismiss: () -> Unit) {
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("German Grammar Cheat Sheet", style = MaterialTheme.typography.headlineSmall)
+            Text(com.example.core.tr("German Grammar Cheat Sheet"), style = MaterialTheme.typography.headlineSmall)
             Row(
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                FilterChip(selected = tab == "cases", onClick = { tab = "cases" }, label = { Text("Cases") })
-                FilterChip(selected = tab == "articles", onClick = { tab = "articles" }, label = { Text("Articles") })
-                FilterChip(selected = tab == "adjectives", onClick = { tab = "adjectives" }, label = { Text("Adjectives") })
-                FilterChip(selected = tab == "preps", onClick = { tab = "preps" }, label = { Text("Prepositions") })
+                FilterChip(selected = tab == "cases", onClick = { tab = "cases" }, label = { Text(com.example.core.tr("Cases")) })
+                FilterChip(selected = tab == "articles", onClick = { tab = "articles" }, label = { Text(com.example.core.tr("Articles")) })
+                FilterChip(selected = tab == "adjectives", onClick = { tab = "adjectives" }, label = { Text(com.example.core.tr("Adjectives")) })
+                FilterChip(selected = tab == "preps", onClick = { tab = "preps" }, label = { Text(com.example.core.tr("Prepositions")) })
             }
             when (tab) {
                 "cases" -> {

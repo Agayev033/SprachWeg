@@ -147,7 +147,7 @@ fun CommuteAudioDrillScreen(
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Speak pause:", style = MaterialTheme.typography.labelLarge)
+                Text(com.example.core.tr("Speak pause:"), style = MaterialTheme.typography.labelLarge)
                 commutePauses.forEach { sec ->
                     FilterChip(
                         selected = pauseSeconds == sec,

@@ -61,8 +61,8 @@ fun PassivVoiceScreen(
         ) {
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(selected = showActive, onClick = { showActive = true }, label = { Text("Compare Active → Passiv") }, modifier = Modifier.heightIn(min = 48.dp))
-                    FilterChip(selected = !showActive, onClick = { showActive = false }, label = { Text("Passiv Only") }, modifier = Modifier.heightIn(min = 48.dp))
+                    FilterChip(selected = showActive, onClick = { showActive = true }, label = { Text(com.example.core.tr("Compare Active → Passiv")) }, modifier = Modifier.heightIn(min = 48.dp))
+                    FilterChip(selected = !showActive, onClick = { showActive = false }, label = { Text(com.example.core.tr("Passiv Only")) }, modifier = Modifier.heightIn(min = 48.dp))
                 }
             }
             items(passivBank, key = { it.tense }) { p ->

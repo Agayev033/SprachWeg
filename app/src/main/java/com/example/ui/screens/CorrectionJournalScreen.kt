@@ -171,7 +171,7 @@ fun CorrectionJournalScreen(
                 OutlinedTextField(
                     value = draftReply,
                     onValueChange = { draftReply = it },
-                    label = { Text("Write your German reply") },
+                    label = { Text(com.example.core.tr("Write your German reply")) },
                     minLines = 3,
                     modifier = Modifier.fillMaxWidth().testTag("journal_reply_input"),
                 )
@@ -191,7 +191,7 @@ fun CorrectionJournalScreen(
                     ) {
                         Icon(Icons.Filled.Mic, contentDescription = "Speak reply", modifier = Modifier.size(18.dp))
                         Spacer(Modifier.size(6.dp))
-                        Text("Speak")
+                        Text(com.example.core.tr("Speak"))
                     }
                     Button(
                         onClick = {
@@ -219,7 +219,7 @@ fun CorrectionJournalScreen(
                     ) {
                         Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.size(6.dp))
-                        Text("Check & Save (+18 XP)")
+                        Text(com.example.core.tr("Check & Save (+18 XP)"))
                     }
                 }
             }

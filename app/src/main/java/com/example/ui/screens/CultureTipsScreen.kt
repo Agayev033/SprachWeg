@@ -300,7 +300,7 @@ fun CultureTipsScreen(
                                 onSavePhrase(tip.keyPhraseDe, tip.keyPhraseMeaning, tip.summary)
                                 savedToast = "Saved \"${tip.keyPhraseDe}\" to your flashcards"
                             },
-                            label = { Text("Save phrase to flashcards") },
+                            label = { Text(com.example.core.tr("Save phrase to flashcards")) },
                             leadingIcon = { Icon(Icons.Filled.BookmarkAdd, contentDescription = null, modifier = Modifier.size(18.dp)) },
                             modifier = Modifier.heightIn(min = 48.dp).testTag("culture_save_${tip.id}"),
                         )

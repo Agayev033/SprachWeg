@@ -123,7 +123,7 @@ fun StreetGermanScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text("TEXTBOOK / FULL", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(com.example.core.tr("TEXTBOOK / FULL"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     Text(item.textbookDe, style = MaterialTheme.typography.bodyMedium)
                                 }
                                 IconButton(onClick = { onSpeak(item.textbookDe) }) {
@@ -141,7 +141,7 @@ fun StreetGermanScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text("REAL STREET / SHORT", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                                    Text(com.example.core.tr("REAL STREET / SHORT"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                                     Text(item.streetDe, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
                                 }
                                 IconButton(onClick = { onSpeak(if (selectedTab == "Abbreviations") item.textbookDe else item.streetDe) }) {

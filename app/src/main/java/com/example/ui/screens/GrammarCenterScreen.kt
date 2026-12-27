@@ -54,7 +54,7 @@ fun GrammarCenterScreen(
 ) {
     BackHandler { onBack() }
     val strings = LocalAppStrings.current
-    val support = settings.supportLanguage
+    val support = com.example.core.LocalSupportLanguage.current
     var query by remember { mutableStateOf("") }
     var levelFilter by remember { mutableStateOf("ALL") }
     var expandedId by remember { mutableStateOf<String?>(topics.firstOrNull()?.id) }

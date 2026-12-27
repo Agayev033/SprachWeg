@@ -104,7 +104,7 @@ fun HomeScreen(
 ) {
     val strings = LocalAppStrings.current
     val context = LocalContext.current
-    val support = settings.supportLanguage
+    val support = com.example.core.LocalSupportLanguage.current
     val genderPalette = LocalGenderPalette.current
     val gPrefs = remember(context) { LearnerGamificationStore.prefs(context) }
     val totalXp = remember(gPrefs) { LearnerGamificationStore.loadXp(gPrefs) }

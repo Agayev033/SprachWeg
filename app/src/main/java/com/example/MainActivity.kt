@@ -18,6 +18,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        com.example.core.Translations.init(this)
 
         // Configure Firebase App Check with launch intent before any UI, ViewModels, or Firebase calls.
         configureAppCheck(this, intent)

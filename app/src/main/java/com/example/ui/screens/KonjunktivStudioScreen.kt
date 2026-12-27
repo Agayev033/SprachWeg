@@ -63,8 +63,8 @@ fun KonjunktivStudioScreen(
         ) {
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(selected = tab == "Konjunktiv II", onClick = { tab = "Konjunktiv II" }, label = { Text("Konjunktiv II (Polite/Wish)") }, modifier = Modifier.heightIn(min = 48.dp))
-                    FilterChip(selected = tab == "Konjunktiv I", onClick = { tab = "Konjunktiv I" }, label = { Text("Konjunktiv I (News)") }, modifier = Modifier.heightIn(min = 48.dp))
+                    FilterChip(selected = tab == "Konjunktiv II", onClick = { tab = "Konjunktiv II" }, label = { Text(com.example.core.tr("Konjunktiv II (Polite/Wish)")) }, modifier = Modifier.heightIn(min = 48.dp))
+                    FilterChip(selected = tab == "Konjunktiv I", onClick = { tab = "Konjunktiv I" }, label = { Text(com.example.core.tr("Konjunktiv I (News)")) }, modifier = Modifier.heightIn(min = 48.dp))
                 }
             }
             items(filtered, key = { it.german }) { ex ->

@@ -123,7 +123,7 @@ fun AudioPodcastModeScreen(
                     OutlinedTextField(
                         value = customText,
                         onValueChange = { customText = it; currentIdx = 0 },
-                        label = { Text("Paste article or book chapter") },
+                        label = { Text(com.example.core.tr("Paste article or book chapter")) },
                         minLines = 3,
                         modifier = Modifier.fillMaxWidth().testTag("podcast_custom_input"),
                     )

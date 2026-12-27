@@ -168,7 +168,7 @@ fun ProfileSettingsScreen(
     onRestoreCloudBackup: () -> Unit = {},
 ) {
     val strings = LocalAppStrings.current
-    val support = settings.supportLanguage
+    val support = com.example.core.LocalSupportLanguage.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
@@ -312,10 +312,10 @@ fun ProfileSettingsScreen(
                 )
             },
             confirmButton = {
-                TextButton(onClick = { onRestoreJson(backupText); showBackupDialog = false }) { Text("Restore") }
+                TextButton(onClick = { onRestoreJson(backupText); showBackupDialog = false }) { Text(com.example.core.tr("Restore")) }
             },
             dismissButton = {
-                TextButton(onClick = { showBackupDialog = false }) { Text("Close") }
+                TextButton(onClick = { showBackupDialog = false }) { Text(com.example.core.tr("Close")) }
             },
         )
     }
@@ -327,7 +327,7 @@ fun ProfileSettingsScreen(
             text = { Text("This deletes your lesson progress, AI chat history, exam history, and saved keys on this device.") },
             confirmButton = {
                 TextButton(onClick = { onClearAllData(); showClearConfirm = false }) {
-                    Text("Clear", color = MaterialTheme.colorScheme.error)
+                    Text(com.example.core.tr("Clear"), color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
@@ -1208,7 +1208,7 @@ private fun SimpleOptionDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Done") }
+            TextButton(onClick = onDismiss) { Text(com.example.core.tr("Done")) }
         },
     )
 }

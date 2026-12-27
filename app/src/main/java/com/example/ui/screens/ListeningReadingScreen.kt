@@ -59,7 +59,7 @@ fun ListeningReadingScreen(
 ) {
     BackHandler { onBack() }
     val strings = LocalAppStrings.current
-    val support = settings.supportLanguage
+    val support = com.example.core.LocalSupportLanguage.current
     var kindFilter by remember { mutableStateOf("all") }
     var activeItem by remember { mutableStateOf<ListeningReadingEntity?>(items.firstOrNull()) }
     var showTranscript by remember { mutableStateOf(true) }

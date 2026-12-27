@@ -83,7 +83,7 @@ fun MinimalPairsScreen(
                         Button(onClick = { onSpeak(mysteryWord, 0.85f) }, modifier = Modifier.fillMaxWidth().height(52.dp).testTag("pair_play_mystery")) {
                             Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = null, modifier = Modifier.size(20.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("Play Mystery Word")
+                            Text(com.example.core.tr("Play Mystery Word"))
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             listOf(0 to pair.wordA to pair.meanA, 1 to pair.wordB to pair.meanB).forEach { (idAndWord, meaning) ->
@@ -125,7 +125,7 @@ fun MinimalPairsScreen(
                             Surface(color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
                                 Text("Tip: ${pair.tip}", modifier = Modifier.padding(12.dp), style = MaterialTheme.typography.bodySmall)
                             }
-                            Button(onClick = { idx++ }, modifier = Modifier.fillMaxWidth().height(48.dp)) { Text("Next Minimal Pair →") }
+                            Button(onClick = { idx++ }, modifier = Modifier.fillMaxWidth().height(48.dp)) { Text(com.example.core.tr("Next Minimal Pair →")) }
                         }
                     }
                 }

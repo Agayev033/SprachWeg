@@ -61,7 +61,7 @@ fun MnemonicsScreen(onBack: () -> Unit) {
             item {
                 EditorialCard(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        OutlinedTextField(value = word, onValueChange = { word = it }, label = { Text("German word") }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("mnemonic_word_input"))
+                        OutlinedTextField(value = word, onValueChange = { word = it }, label = { Text(com.example.core.tr("German word")) }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("mnemonic_word_input"))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             listOf("der", "die", "das", "").forEach { art ->
                                 FilterChip(
@@ -72,7 +72,7 @@ fun MnemonicsScreen(onBack: () -> Unit) {
                                 )
                             }
                         }
-                        OutlinedTextField(value = trick, onValueChange = { trick = it }, label = { Text("Your memory story / visual trick") }, minLines = 2, modifier = Modifier.fillMaxWidth().testTag("mnemonic_trick_input"))
+                        OutlinedTextField(value = trick, onValueChange = { trick = it }, label = { Text(com.example.core.tr("Your memory story / visual trick")) }, minLines = 2, modifier = Modifier.fillMaxWidth().testTag("mnemonic_trick_input"))
                         Button(
                             onClick = {
                                 val next = listOf(MnemonicNoteItem("mn_${System.currentTimeMillis()}", word.trim(), article, trick.trim())) + notes
@@ -86,7 +86,7 @@ fun MnemonicsScreen(onBack: () -> Unit) {
                         ) {
                             Icon(Icons.Filled.Add, contentDescription = null)
                             Spacer(Modifier.height(0.dp))
-                            Text("Save Memory Note")
+                            Text(com.example.core.tr("Save Memory Note"))
                         }
                     }
                 }

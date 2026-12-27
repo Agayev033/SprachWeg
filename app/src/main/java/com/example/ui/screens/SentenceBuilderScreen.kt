@@ -129,7 +129,7 @@ fun SentenceBuilderScreen(
                                 verticalArrangement = Arrangement.spacedBy(6.dp),
                             ) {
                                 if (chosen.isEmpty()) {
-                                    Text("Tap word tiles below in German order…", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(com.example.core.tr("Tap word tiles below in German order…"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 } else {
                                     chosen.forEachIndexed { pos, pair ->
                                         AssistChip(
@@ -194,7 +194,7 @@ fun SentenceBuilderScreen(
                             ) {
                                 Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(4.dp))
-                                Text("Check")
+                                Text(com.example.core.tr("Check"))
                             }
                         }
 
@@ -207,7 +207,7 @@ fun SentenceBuilderScreen(
                                 Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                     Text(if (ok) "✓ Perfekt! $expectedSentence" else "✗ Expected: $expectedSentence", style = MaterialTheme.typography.titleSmall)
                                     Text(puzzle.explanation, style = MaterialTheme.typography.bodySmall)
-                                    Button(onClick = { idx++ }, modifier = Modifier.fillMaxWidth().height(48.dp)) { Text("Next Sentence →") }
+                                    Button(onClick = { idx++ }, modifier = Modifier.fillMaxWidth().height(48.dp)) { Text(com.example.core.tr("Next Sentence →")) }
                                 }
                             }
                         }

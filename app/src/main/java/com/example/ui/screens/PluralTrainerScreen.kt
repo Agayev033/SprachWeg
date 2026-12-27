@@ -76,7 +76,7 @@ fun PluralTrainerScreen(
             item {
                 EditorialCard(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("QUIZ", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                        Text(com.example.core.tr("QUIZ"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                         Text("Plural of \"${q.singular}\"?", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                         q.options.chunked(2).forEach { pair ->
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

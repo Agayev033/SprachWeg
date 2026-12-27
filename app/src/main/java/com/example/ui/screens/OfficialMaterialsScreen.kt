@@ -225,19 +225,19 @@ fun OfficialMaterialsScreen(initialUrl: String?, onBack: () -> Unit, onPlayMedia
             PdfViewer(openPdf)
             return@Column
         }
-        TextButton(onClick = onBack) { Text("← Back") }
+        TextButton(onClick = onBack) { Text(com.example.core.tr("← Back")) }
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
             SOURCES.forEach {
                 FilterChip(selected = it == source, onClick = { source = it }, label = { Text(it.title) })
                 Spacer(Modifier.width(8.dp))
             }
         }
-        Text("© Goethe-Institut / DW. SprachWeg is not affiliated with them.", Modifier.padding(16.dp))
+        Text(com.example.core.tr("© Goethe-Institut / DW. SprachWeg is not affiliated with them."), Modifier.padding(16.dp))
         Row(Modifier.padding(horizontal = 16.dp)) {
             TextButton(onClick = { savedOnly = !savedOnly }) { Text(if (savedOnly) "Show list" else "Downloaded") }
             if (!savedOnly) TextButton(onClick = {
                 materials.forEach { startDownload(context.applicationContext, it.url, fileFor(dir, it.url)) }
-            }) { Text("Download all") }
+            }) { Text(com.example.core.tr("Download all")) }
         }
         if (savedOnly) {
             val files = remember(version, Downloads.progress.size) {
@@ -251,7 +251,7 @@ fun OfficialMaterialsScreen(initialUrl: String?, onBack: () -> Unit, onPlayMedia
                             onClick = { if (file.extension == "pdf") pdf = file else onPlayMedia(name, file.absolutePath) },
                             modifier = Modifier.weight(1f),
                         ) { Text("$name (${file.length() / 1024} KB)") }
-                        TextButton(onClick = { file.delete(); version++ }) { Text("Delete") }
+                        TextButton(onClick = { file.delete(); version++ }) { Text(com.example.core.tr("Delete")) }
                     }
                 }
             }
@@ -260,9 +260,9 @@ fun OfficialMaterialsScreen(initialUrl: String?, onBack: () -> Unit, onPlayMedia
         if (status.isNotEmpty()) {
             Text(if ("403" in status) "The site refused the app (HTTP 403)." else status, Modifier.padding(16.dp))
             if (status != "Loading…") Row {
-                TextButton(onClick = { attempt++ }) { Text("Retry") }
+                TextButton(onClick = { attempt++ }) { Text(com.example.core.tr("Retry")) }
                 val uri = androidx.compose.ui.platform.LocalUriHandler.current
-                TextButton(onClick = { uri.openUri(source.url) }) { Text("Open in browser") }
+                TextButton(onClick = { uri.openUri(source.url) }) { Text(com.example.core.tr("Open in browser")) }
             }
         }
         LazyColumn(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -286,7 +286,7 @@ fun OfficialMaterialsScreen(initialUrl: String?, onBack: () -> Unit, onPlayMedia
                                     }
                                 },
                             ) { Text(if (percent != null) "Downloading $percent%" else if (saved) "Open" else "Download") }
-                            if (saved) TextButton(onClick = { file.delete(); version++ }) { Text("Delete") }
+                            if (saved) TextButton(onClick = { file.delete(); version++ }) { Text(com.example.core.tr("Delete")) }
                         }
                     }
                 }
@@ -301,7 +301,7 @@ internal fun PdfViewer(file: File) {
         runCatching { PdfRenderer(ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)) }.getOrNull()
     }
     if (renderer == null) {
-        Text("Could not open this PDF", Modifier.padding(16.dp))
+        Text(com.example.core.tr("Could not open this PDF"), Modifier.padding(16.dp))
         return
     }
     DisposableEffect(renderer) { onDispose { synchronized(renderer) { renderer.close() } } }

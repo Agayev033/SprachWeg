@@ -73,7 +73,7 @@ fun NDeklinationScreen(
             item {
                 EditorialCard(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("PICK THE CORRECT FORM", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                        Text(com.example.core.tr("PICK THE CORRECT FORM"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                         Text(q.sentence, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             listOf(q.correct, q.wrong).shuffled().forEach { opt ->

@@ -413,7 +413,7 @@ fun PronunciationScreen(
                             Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                     Icon(Icons.Filled.GraphicEq, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
-                                    Text("Record & Compare (Shadowing)", style = MaterialTheme.typography.titleSmall)
+                                    Text(com.example.core.tr("Record & Compare (Shadowing)"), style = MaterialTheme.typography.titleSmall)
                                 }
                                 val barColor = if (isShadowRecording) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
                                 val trackColor = MaterialTheme.colorScheme.outlineVariant
@@ -519,11 +519,11 @@ fun PronunciationScreen(
                         OutlinedTextField(
                             value = manualTranscript,
                             onValueChange = { manualTranscript = it },
-                            label = { Text("Recognized / self-check text") },
+                            label = { Text(com.example.core.tr("Recognized / self-check text")) },
                             modifier = Modifier.fillMaxWidth(),
                         )
                         TextButton(onClick = { onEvaluate(selectedDrill.phrase, manualTranscript) }) {
-                            Text("Analyze text alignment & phonetic tips")
+                            Text(com.example.core.tr("Analyze text alignment & phonetic tips"))
                         }
                     }
                 }
@@ -533,7 +533,7 @@ fun PronunciationScreen(
                 item {
                     EditorialCard(modifier = Modifier.fillMaxWidth()) {
                         Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Text("Evaluation breakdown", style = MaterialTheme.typography.titleLarge)
+                            Text(com.example.core.tr("Evaluation breakdown"), style = MaterialTheme.typography.titleLarge)
                             ScoreBar("Word recognition (STT)", report.wordRecognitionPercent)
                             ScoreBar("Character alignment", report.charAlignmentPercent)
                             Text("Captured: \"${report.recognizedText}\"", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

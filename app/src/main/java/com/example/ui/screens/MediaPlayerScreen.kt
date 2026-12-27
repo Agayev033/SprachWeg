@@ -619,7 +619,7 @@ fun MediaPlayerScreen(
                                 IconButton(onClick = { onSpeak(word) }) {
                                     Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = "Listen")
                                 }
-                                TextButton(onClick = { selectedWord = null }) { Text("Close") }
+                                TextButton(onClick = { selectedWord = null }) { Text(com.example.core.tr("Close")) }
                             }
                             if (matchedVocab != null) {
                                 Text(
@@ -709,7 +709,7 @@ fun MediaPlayerScreen(
                                 Text(loopEndMs?.let { "B: ${SubtitleParser.formatTimestamp(it)}" } ?: "Set B")
                             }
                             if (loopStartMs != null || loopEndMs != null) {
-                                TextButton(onClick = { loopStartMs = null; loopEndMs = null }, modifier = Modifier.height(48.dp)) { Text("Clear loop") }
+                                TextButton(onClick = { loopStartMs = null; loopEndMs = null }, modifier = Modifier.height(48.dp)) { Text(com.example.core.tr("Clear loop")) }
                             }
                         }
                         // Background Audio toggle

@@ -620,7 +620,7 @@ fun ListeningSpeakingTestScreen(
                                 LinearProgressIndicator(progress = { speakPct / 100f }, modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)))
                             }
                             Text(
-                                "Saved to your Exam & Progress history.",
+                                com.example.core.tr("Saved to your Exam & Progress history."),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -654,7 +654,7 @@ fun ListeningSpeakingTestScreen(
                         EditorialCard(modifier = Modifier.fillMaxWidth()) {
                             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                    Text("Speaking", style = MaterialTheme.typography.labelLarge)
+                                    Text(com.example.core.tr("Speaking"), style = MaterialTheme.typography.labelLarge)
                                     Text("$sc%", color = MaterialTheme.colorScheme.secondary, style = MaterialTheme.typography.labelLarge)
                                 }
                                 Text(si.targetDe, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium)

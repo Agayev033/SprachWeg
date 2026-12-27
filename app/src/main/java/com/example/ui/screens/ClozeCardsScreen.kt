@@ -226,7 +226,7 @@ fun ClozeCardsScreen(
                     ) {
                         Icon(Icons.Filled.Lightbulb, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.size(6.dp))
-                        Text("Hint")
+                        Text(com.example.core.tr("Hint"))
                     }
                     Button(
                         onClick = {
@@ -237,12 +237,12 @@ fun ClozeCardsScreen(
                     ) {
                         Icon(Icons.Filled.Visibility, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.size(6.dp))
-                        Text("Reveal Answer")
+                        Text(com.example.core.tr("Reveal Answer"))
                     }
                 }
             } else {
                 Text(
-                    "How well did you recall the missing word?",
+                    com.example.core.tr("How well did you recall the missing word?"),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -250,15 +250,15 @@ fun ClozeCardsScreen(
                     OutlinedButton(
                         onClick = { gradeCard("Again", 2) },
                         modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("cloze_again_btn"),
-                    ) { Text("Again") }
+                    ) { Text(com.example.core.tr("Again")) }
                     Button(
                         onClick = { gradeCard("Good", 8) },
                         modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("cloze_good_btn"),
-                    ) { Text("Good") }
+                    ) { Text(com.example.core.tr("Good")) }
                     Button(
                         onClick = { gradeCard("Easy", 12) },
                         modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("cloze_easy_btn"),
-                    ) { Text("Easy") }
+                    ) { Text(com.example.core.tr("Easy")) }
                 }
             }
         }

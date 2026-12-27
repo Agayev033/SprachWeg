@@ -259,7 +259,7 @@ fun GermanNewsScreen(
                                     ) {
                                         Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
                                         Spacer(Modifier.width(4.dp))
-                                        Text("Open")
+                                        Text(com.example.core.tr("Open"))
                                     }
                                 }
                             }

@@ -175,13 +175,13 @@ fun LiteralBreakdownScreen(
                     FilterChip(
                         selected = showLiteral,
                         onClick = { showLiteral = true },
-                        label = { Text("Literal Breakdown ON") },
+                        label = { Text(com.example.core.tr("Literal Breakdown ON")) },
                         modifier = Modifier.heightIn(min = 48.dp).testTag("literal_toggle_on"),
                     )
                     FilterChip(
                         selected = !showLiteral,
                         onClick = { showLiteral = false },
-                        label = { Text("Natural Only") },
+                        label = { Text(com.example.core.tr("Natural Only")) },
                         modifier = Modifier.heightIn(min = 48.dp).testTag("literal_toggle_off"),
                     )
                 }

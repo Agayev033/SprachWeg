@@ -147,13 +147,13 @@ fun FrequencyClozeScreen(
                 FilterChip(
                     selected = !typeMode,
                     onClick = { typeMode = false },
-                    label = { Text("Multiple Choice") },
+                    label = { Text(com.example.core.tr("Multiple Choice")) },
                     modifier = Modifier.heightIn(min = 48.dp).testTag("freq_mode_mc"),
                 )
                 FilterChip(
                     selected = typeMode,
                     onClick = { typeMode = true },
-                    label = { Text("Type Answer") },
+                    label = { Text(com.example.core.tr("Type Answer")) },
                     modifier = Modifier.heightIn(min = 48.dp).testTag("freq_mode_type"),
                 )
             }
@@ -203,7 +203,7 @@ fun FrequencyClozeScreen(
                 OutlinedTextField(
                     value = typed,
                     onValueChange = { typed = it },
-                    label = { Text("Type missing German word") },
+                    label = { Text(com.example.core.tr("Type missing German word")) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().testTag("freq_type_input"),
                 )
@@ -211,7 +211,7 @@ fun FrequencyClozeScreen(
                     onClick = { checkAnswer(typed) },
                     enabled = typed.isNotBlank(),
                     modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp).testTag("freq_submit_btn"),
-                ) { Text("Check Answer") }
+                ) { Text(com.example.core.tr("Check Answer")) }
             } else {
                 val options = remember(item.maskedDe) { item.choices.shuffled() }
                 options.chunked(2).forEach { pair ->

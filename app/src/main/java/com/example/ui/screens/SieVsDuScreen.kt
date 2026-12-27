@@ -71,14 +71,14 @@ fun SieVsDuScreen(
                     FilterChip(
                         selected = preferFormal,
                         onClick = { preferFormal = true },
-                        label = { Text("Polite (Sie)") },
+                        label = { Text(com.example.core.tr("Polite (Sie)")) },
                         shape = RoundedCornerShape(50),
                         modifier = Modifier.testTag("sie_du_formal"),
                     )
                     FilterChip(
                         selected = !preferFormal,
                         onClick = { preferFormal = false },
-                        label = { Text("Warm Casual (Du)") },
+                        label = { Text(com.example.core.tr("Warm Casual (Du)")) },
                         shape = RoundedCornerShape(50),
                         modifier = Modifier.testTag("sie_du_casual"),
                     )

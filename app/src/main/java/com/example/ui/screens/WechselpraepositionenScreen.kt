@@ -112,13 +112,13 @@ fun WechselpraepositionenScreen(
                     FilterChip(
                         selected = !showFixed,
                         onClick = { showFixed = false },
-                        label = { Text("Wo vs. Wohin (9 Preps)") },
+                        label = { Text(com.example.core.tr("Wo vs. Wohin (9 Preps)")) },
                         modifier = Modifier.heightIn(min = 48.dp).testTag("prep_tab_wechsel"),
                     )
                     FilterChip(
                         selected = showFixed,
                         onClick = { showFixed = true },
-                        label = { Text("Verb + Prep Pairs") },
+                        label = { Text(com.example.core.tr("Verb + Prep Pairs")) },
                         modifier = Modifier.heightIn(min = 48.dp).testTag("prep_tab_fixed"),
                     )
                 }
@@ -133,8 +133,8 @@ fun WechselpraepositionenScreen(
                             modifier = Modifier.weight(1f),
                         ) {
                             Column(modifier = Modifier.padding(12.dp)) {
-                                Text("📍 WO? → DATIV", style = MaterialTheme.typography.labelLarge, color = Color(0xFF10B981), fontWeight = FontWeight.Bold)
-                                Text("Location / no movement (dem, der, dem, den+n)", style = MaterialTheme.typography.bodySmall)
+                                Text(com.example.core.tr("📍 WO? → DATIV"), style = MaterialTheme.typography.labelLarge, color = Color(0xFF10B981), fontWeight = FontWeight.Bold)
+                                Text(com.example.core.tr("Location / no movement (dem, der, dem, den+n)"), style = MaterialTheme.typography.bodySmall)
                             }
                         }
                         Surface(
@@ -143,8 +143,8 @@ fun WechselpraepositionenScreen(
                             modifier = Modifier.weight(1f),
                         ) {
                             Column(modifier = Modifier.padding(12.dp)) {
-                                Text("➡️ WOHIN? → AKKUSATIV", style = MaterialTheme.typography.labelLarge, color = Color(0xFF3B82F6), fontWeight = FontWeight.Bold)
-                                Text("Motion toward target (den, die, das, die)", style = MaterialTheme.typography.bodySmall)
+                                Text(com.example.core.tr("➡️ WOHIN? → AKKUSATIV"), style = MaterialTheme.typography.labelLarge, color = Color(0xFF3B82F6), fontWeight = FontWeight.Bold)
+                                Text(com.example.core.tr("Motion toward target (den, die, das, die)"), style = MaterialTheme.typography.bodySmall)
                             }
                         }
                     }
@@ -180,7 +180,7 @@ fun WechselpraepositionenScreen(
                 }
                 item {
                     Text(
-                        "The 9 two-way prepositions: an, auf, hinter, in, neben, über, unter, vor, zwischen.",
+                        com.example.core.tr("The 9 two-way prepositions: an, auf, hinter, in, neben, über, unter, vor, zwischen."),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

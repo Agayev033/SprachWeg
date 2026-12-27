@@ -55,10 +55,10 @@ fun ReaderAppearanceDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Reader Appearance & Audio") },
+        title = { Text(com.example.core.tr("Reader Appearance & Audio")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Reading Theme", style = MaterialTheme.typography.labelLarge)
+                Text(com.example.core.tr("Reading Theme"), style = MaterialTheme.typography.labelLarge)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     ReaderThemePreset.entries.forEach { preset ->
                         FilterChip(
@@ -69,7 +69,7 @@ fun ReaderAppearanceDialog(
                     }
                 }
 
-                Text("Font Family & Size", style = MaterialTheme.typography.labelLarge)
+                Text(com.example.core.tr("Font Family & Size"), style = MaterialTheme.typography.labelLarge)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     FilterChip(selected = !useSerif, onClick = { onSerifChange(false) }, label = { Text("Sans") })
                     FilterChip(selected = useSerif, onClick = { onSerifChange(true) }, label = { Text("Serif") })
@@ -78,14 +78,14 @@ fun ReaderAppearanceDialog(
                     }
                 }
 
-                Text("Line Spacing", style = MaterialTheme.typography.labelLarge)
+                Text(com.example.core.tr("Line Spacing"), style = MaterialTheme.typography.labelLarge)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf(1.25f to "Compact", 1.5f to "Normal", 1.85f to "Relaxed").forEach { (sp, lbl) ->
                         FilterChip(selected = lineSpacing == sp, onClick = { onLineSpacingChange(sp) }, label = { Text(lbl) })
                     }
                 }
 
-                Text("Read-Aloud Speed & Sleep Timer", style = MaterialTheme.typography.labelLarge)
+                Text(com.example.core.tr("Read-Aloud Speed & Sleep Timer"), style = MaterialTheme.typography.labelLarge)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf(0.7f to "0.7x", 0.85f to "0.85x", 1.0f to "1.0x", 1.25f to "1.25x").forEach { (spd, lbl) ->
                         FilterChip(selected = readSpeed == spd, onClick = { onReadSpeedChange(spd) }, label = { Text(lbl) })
@@ -98,7 +98,7 @@ fun ReaderAppearanceDialog(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Done") } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(com.example.core.tr("Done")) } },
     )
 }
 
@@ -112,18 +112,18 @@ fun ReaderTocDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Table of Contents") },
+        title = { Text(com.example.core.tr("Table of Contents")) },
         text = {
             if (entries.isEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        "No explicit chapter headings detected in this book. Jump directly to start, middle, or end:",
+                        com.example.core.tr("No explicit chapter headings detected in this book. Jump directly to start, middle, or end:"),
                         style = MaterialTheme.typography.bodySmall,
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilterChip(selected = currentPage == 0, onClick = { onJumpToPage(0); onDismiss() }, label = { Text("Start") })
-                        FilterChip(selected = false, onClick = { onJumpToPage(totalPages / 2); onDismiss() }, label = { Text("Middle") })
-                        FilterChip(selected = currentPage == totalPages - 1, onClick = { onJumpToPage((totalPages - 1).coerceAtLeast(0)); onDismiss() }, label = { Text("End") })
+                        FilterChip(selected = currentPage == 0, onClick = { onJumpToPage(0); onDismiss() }, label = { Text(com.example.core.tr("Start")) })
+                        FilterChip(selected = false, onClick = { onJumpToPage(totalPages / 2); onDismiss() }, label = { Text(com.example.core.tr("Middle")) })
+                        FilterChip(selected = currentPage == totalPages - 1, onClick = { onJumpToPage((totalPages - 1).coerceAtLeast(0)); onDismiss() }, label = { Text(com.example.core.tr("End")) })
                     }
                 }
             } else {
@@ -153,7 +153,7 @@ fun ReaderTocDialog(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(com.example.core.tr("Close")) } },
     )
 }
 
@@ -168,14 +168,14 @@ fun ReaderInBookSearchDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Search Inside Book") },
+        title = { Text(com.example.core.tr("Search Inside Book")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
                     singleLine = true,
-                    placeholder = { Text("Find word or phrase…") },
+                    placeholder = { Text(com.example.core.tr("Find word or phrase…")) },
                     modifier = Modifier.fillMaxWidth(),
                 )
                 if (query.length >= 2) {
@@ -198,7 +198,7 @@ fun ReaderInBookSearchDialog(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(com.example.core.tr("Close")) } },
     )
 }
 
@@ -214,7 +214,7 @@ fun ReaderHighlightsDialog(
         title = { Text("Highlights & Notes (${highlights.size})") },
         text = {
             if (highlights.isEmpty()) {
-                Text("Tap the Highlight icon next to any paragraph while reading to save favorite quotes and notes.", style = MaterialTheme.typography.bodySmall)
+                Text(com.example.core.tr("Tap the Highlight icon next to any paragraph while reading to save favorite quotes and notes."), style = MaterialTheme.typography.bodySmall)
             } else {
                 LazyColumn(modifier = Modifier.heightIn(max = 320.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(highlights, key = { it.id }) { h ->
@@ -241,6 +241,6 @@ fun ReaderHighlightsDialog(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(com.example.core.tr("Close")) } },
     )
 }

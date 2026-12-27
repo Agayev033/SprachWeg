@@ -79,7 +79,7 @@ fun LearnScreen(
     onClearUnitFocus: () -> Unit = {},
 ) {
     val strings = LocalAppStrings.current
-    val support = settings.supportLanguage
+    val support = com.example.core.LocalSupportLanguage.current
     var selectedLevel by remember { mutableStateOf("ALL") }
     var selectedTrackCategory by remember { mutableStateOf("ALL") }
     var showAlphabet by remember { mutableStateOf(false) }

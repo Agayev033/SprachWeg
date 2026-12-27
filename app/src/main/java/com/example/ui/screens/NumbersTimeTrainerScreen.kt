@@ -109,10 +109,10 @@ fun NumbersTimeTrainerScreen(
                             Button(onClick = { onSpeak(drill.spokenDe, 0.95f) }, modifier = Modifier.weight(1f).height(48.dp).testTag("num_play_btn")) {
                                 Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text("Play Normal")
+                                Text(com.example.core.tr("Play Normal"))
                             }
                             OutlinedButton(onClick = { onSpeak(drill.spokenDe, 0.65f) }, modifier = Modifier.height(48.dp)) {
-                                Text("Slow")
+                                Text(com.example.core.tr("Slow"))
                             }
                         }
                         drill.options.forEachIndexed { oIdx, opt ->
@@ -153,7 +153,7 @@ fun NumbersTimeTrainerScreen(
                                 Text("Spoken: \"${drill.spokenDe}\" — ${drill.tip}", modifier = Modifier.padding(12.dp), style = MaterialTheme.typography.bodySmall)
                             }
                             Button(onClick = { idx++; picked = -1 }, modifier = Modifier.fillMaxWidth().height(48.dp)) {
-                                Text("Next Drill →")
+                                Text(com.example.core.tr("Next Drill →"))
                             }
                         }
                     }

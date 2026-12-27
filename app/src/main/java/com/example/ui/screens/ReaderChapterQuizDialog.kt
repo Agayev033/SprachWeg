@@ -96,10 +96,10 @@ fun ReaderChapterQuizDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Chapter Check Quiz") },
+        title = { Text(com.example.core.tr("Chapter Check Quiz")) },
         text = {
             if (questions.isEmpty()) {
-                Text("Read a bit further to unlock comprehension questions from this page.", style = MaterialTheme.typography.bodySmall)
+                Text(com.example.core.tr("Read a bit further to unlock comprehension questions from this page."), style = MaterialTheme.typography.bodySmall)
             } else if (qIdx >= questions.size) {
                 Text("You scored $score / ${questions.size} on this page!", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             } else {
@@ -135,7 +135,7 @@ fun ReaderChapterQuizDialog(
             if (questions.isNotEmpty() && qIdx < questions.size && picked >= 0) {
                 TextButton(onClick = { qIdx++ }) { Text(if (qIdx == questions.lastIndex) "See Score" else "Next →") }
             } else {
-                TextButton(onClick = onDismiss) { Text("Close") }
+                TextButton(onClick = onDismiss) { Text(com.example.core.tr("Close")) }
             }
         },
     )

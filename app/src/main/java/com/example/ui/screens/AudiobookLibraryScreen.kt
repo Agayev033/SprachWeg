@@ -217,11 +217,11 @@ fun AudiobookLibraryScreen(
                         Row(modifier = Modifier.fillMaxWidth().padding(20.dp), horizontalArrangement = Arrangement.Center) {
                             CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
                             Spacer(Modifier.width(8.dp))
-                            Text("Loading chapters…")
+                            Text(com.example.core.tr("Loading chapters…"))
                         }
                     }
                 } else if (tracks.isEmpty()) {
-                    item { Text("No MP3 tracks found for this audiobook.", style = MaterialTheme.typography.bodySmall) }
+                    item { Text(com.example.core.tr("No MP3 tracks found for this audiobook."), style = MaterialTheme.typography.bodySmall) }
                 } else {
                     items(tracks, key = { it.mp3Url }) { tr ->
                         EditorialCard(modifier = Modifier.fillMaxWidth(), onClick = { playTrack(tr) }) {
@@ -247,7 +247,7 @@ fun AudiobookLibraryScreen(
                         value = query,
                         onValueChange = { query = it },
                         singleLine = true,
-                        placeholder = { Text("Search German audiobooks (Grimm, Kafka…)") },
+                        placeholder = { Text(com.example.core.tr("Search German audiobooks (Grimm, Kafka…)")) },
                         modifier = Modifier.weight(1f).testTag("audiobook_search_input"),
                     )
                     Button(onClick = { doSearch(query) }, modifier = Modifier.height(54.dp)) {
@@ -269,14 +269,14 @@ fun AudiobookLibraryScreen(
                     Row(modifier = Modifier.fillMaxWidth().padding(20.dp), horizontalArrangement = Arrangement.Center) {
                         CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
                         Spacer(Modifier.width(8.dp))
-                        Text("Searching LibriVox German…")
+                        Text(com.example.core.tr("Searching LibriVox German…"))
                     }
                 }
             } else if (errorMsg != null) {
                 item {
                     Column {
                         Text(errorMsg!!, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                        TextButton(onClick = { doSearch(query) }) { Text("Retry") }
+                        TextButton(onClick = { doSearch(query) }) { Text(com.example.core.tr("Retry")) }
                     }
                 }
             } else {

@@ -103,7 +103,7 @@ fun FullCertificateExamScreen(
 ) {
     BackHandler { onBack() }
     val context = LocalContext.current
-    val support = settings.supportLanguage
+    val support = com.example.core.LocalSupportLanguage.current
 
     var selectedLevel by remember { mutableStateOf(settings.currentLevel.code) }
     var phase by remember { mutableIntStateOf(0) } // 0=intro, 1=Hören, 2=Lesen, 3=Schreiben, 4=Sprechen, 5=Result
@@ -234,10 +234,10 @@ fun FullCertificateExamScreen(
                             Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Icon(Icons.Filled.WorkspacePremium, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                                    Text("Timed Full Simulation (8 min)", style = MaterialTheme.typography.titleMedium)
+                                    Text(com.example.core.tr("Timed Full Simulation (8 min)"), style = MaterialTheme.typography.titleMedium)
                                 }
                                 Text(
-                                    "Complete all four CEFR exam sections (25% weight each): Hören, Lesen, Schreiben, and Sprechen. Passing threshold: 60%.",
+                                    com.example.core.tr("Complete all four CEFR exam sections (25% weight each): Hören, Lesen, Schreiben, and Sprechen. Passing threshold: 60%."),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -263,16 +263,16 @@ fun FullCertificateExamScreen(
                         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 CefrBadge(selectedLevel)
-                                Text("1 · Hören (Listening — 25%)", style = MaterialTheme.typography.titleMedium)
+                                Text(com.example.core.tr("1 · Hören (Listening — 25%)"), style = MaterialTheme.typography.titleMedium)
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Button(onClick = { onSpeak(listenItem.audioDe, 0.95f) }, modifier = Modifier.height(48.dp)) {
                                     Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Spacer(Modifier.width(6.dp))
-                                    Text("Play Audio")
+                                    Text(com.example.core.tr("Play Audio"))
                                 }
                                 OutlinedButton(onClick = { onSpeak(listenItem.audioDe, 0.72f) }, modifier = Modifier.height(48.dp)) {
-                                    Text("Slow 0.7x")
+                                    Text(com.example.core.tr("Slow 0.7x"))
                                 }
                             }
                             Text(listenItem.questionEn, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
@@ -287,7 +287,7 @@ fun FullCertificateExamScreen(
                                 }
                             }
                             Button(onClick = { phase = 2 }, enabled = listenPick >= 0, modifier = Modifier.fillMaxWidth().height(48.dp)) {
-                                Text("Next: Lesen →")
+                                Text(com.example.core.tr("Next: Lesen →"))
                             }
                         }
                     }
@@ -297,7 +297,7 @@ fun FullCertificateExamScreen(
                         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 CefrBadge(selectedLevel)
-                                Text("2 · Lesen (Reading — 25%)", style = MaterialTheme.typography.titleMedium)
+                                Text(com.example.core.tr("2 · Lesen (Reading — 25%)"), style = MaterialTheme.typography.titleMedium)
                             }
                             Surface(color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
                                 Text(readItem.passageDe, modifier = Modifier.padding(14.dp), style = MaterialTheme.typography.bodyLarge)
@@ -314,7 +314,7 @@ fun FullCertificateExamScreen(
                                 }
                             }
                             Button(onClick = { phase = 3 }, enabled = readPick >= 0, modifier = Modifier.fillMaxWidth().height(48.dp)) {
-                                Text("Next: Schreiben →")
+                                Text(com.example.core.tr("Next: Schreiben →"))
                             }
                         }
                     }
@@ -324,7 +324,7 @@ fun FullCertificateExamScreen(
                         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 CefrBadge(selectedLevel)
-                                Text("3 · Schreiben (Writing — 25%)", style = MaterialTheme.typography.titleMedium)
+                                Text(com.example.core.tr("3 · Schreiben (Writing — 25%)"), style = MaterialTheme.typography.titleMedium)
                             }
                             Text(writeItem.promptEn, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
                             Text("Starter: ${writeItem.hintDe}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -332,11 +332,11 @@ fun FullCertificateExamScreen(
                                 value = writtenText,
                                 onValueChange = { writtenText = it },
                                 minLines = 4,
-                                label = { Text("Your German response") },
+                                label = { Text(com.example.core.tr("Your German response")) },
                                 modifier = Modifier.fillMaxWidth().testTag("cert_writing_input"),
                             )
                             Button(onClick = { phase = 4 }, enabled = writtenText.isNotBlank(), modifier = Modifier.fillMaxWidth().height(48.dp)) {
-                                Text("Next: Sprechen →")
+                                Text(com.example.core.tr("Next: Sprechen →"))
                             }
                         }
                     }
@@ -346,7 +346,7 @@ fun FullCertificateExamScreen(
                         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 CefrBadge(selectedLevel)
-                                Text("4 · Sprechen (Speaking — 25%)", style = MaterialTheme.typography.titleMedium)
+                                Text(com.example.core.tr("4 · Sprechen (Speaking — 25%)"), style = MaterialTheme.typography.titleMedium)
                             }
                             Text(speakItem.promptEn, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Surface(color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
@@ -357,7 +357,7 @@ fun FullCertificateExamScreen(
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 OutlinedButton(onClick = { onSpeak(speakItem.targetDe, 0.9f) }, modifier = Modifier.height(48.dp)) {
-                                    Text("Hear Model")
+                                    Text(com.example.core.tr("Hear Model"))
                                 }
                                 Button(
                                     onClick = {
@@ -378,12 +378,12 @@ fun FullCertificateExamScreen(
                             OutlinedTextField(
                                 value = spokenText,
                                 onValueChange = { spokenText = it },
-                                label = { Text("Recognized / spoken German") },
+                                label = { Text(com.example.core.tr("Recognized / spoken German")) },
                                 modifier = Modifier.fillMaxWidth(),
                                 minLines = 2,
                             )
                             Button(onClick = { finishExam() }, modifier = Modifier.fillMaxWidth().height(48.dp).testTag("cert_finish_btn")) {
-                                Text("Finish & Score Certificate")
+                                Text(com.example.core.tr("Finish & Score Certificate"))
                             }
                         }
                     }
@@ -434,10 +434,10 @@ fun FullCertificateExamScreen(
                     item {
                         EditorialCard(modifier = Modifier.fillMaxWidth()) {
                             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Text("Recommended Next Steps", style = MaterialTheme.typography.titleMedium)
+                                Text(com.example.core.tr("Recommended Next Steps"), style = MaterialTheme.typography.titleMedium)
                                 if (listenPct < 60 || speakPct < 60) {
                                     OutlinedButton(onClick = onOpenListeningTest, modifier = Modifier.fillMaxWidth().height(48.dp)) {
-                                        Text("Practice Listening & Speaking Test")
+                                        Text(com.example.core.tr("Practice Listening & Speaking Test"))
                                     }
                                 }
                                 if (readPct < 60) {
@@ -447,11 +447,11 @@ fun FullCertificateExamScreen(
                                 }
                                 if (writePct < 60) {
                                     OutlinedButton(onClick = onOpenWriting, modifier = Modifier.fillMaxWidth().height(48.dp)) {
-                                        Text("Open Writing Center")
+                                        Text(com.example.core.tr("Open Writing Center"))
                                     }
                                 }
                                 Button(onClick = { phase = 0 }, modifier = Modifier.fillMaxWidth().height(48.dp)) {
-                                    Text("Take Another Level Exam")
+                                    Text(com.example.core.tr("Take Another Level Exam"))
                                 }
                             }
                         }

@@ -79,7 +79,7 @@ fun FlashcardsScreen(
     val strings = LocalAppStrings.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val support = settings.supportLanguage
+    val support = com.example.core.LocalSupportLanguage.current
     var mode by remember { mutableStateOf("all") }
     var revealed by remember { mutableStateOf(false) }
     var reviewedInSession by remember { mutableIntStateOf(0) }

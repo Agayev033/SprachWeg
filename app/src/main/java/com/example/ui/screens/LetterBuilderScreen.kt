@@ -150,21 +150,21 @@ fun LetterBuilderScreen(
                         OutlinedTextField(
                             value = senderName,
                             onValueChange = { senderName = it; copiedMsg = false },
-                            label = { Text("Your name") },
+                            label = { Text(com.example.core.tr("Your name")) },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth(),
                         )
                         OutlinedTextField(
                             value = reference,
                             onValueChange = { reference = it; copiedMsg = false },
-                            label = { Text("Customer ID / Address / Insurance #") },
+                            label = { Text(com.example.core.tr("Customer ID / Address / Insurance #")) },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth(),
                         )
                         OutlinedTextField(
                             value = extraDetail,
                             onValueChange = { extraDetail = it; copiedMsg = false },
-                            label = { Text("Specific note / reason") },
+                            label = { Text(com.example.core.tr("Specific note / reason")) },
                             minLines = 2,
                             modifier = Modifier.fillMaxWidth(),
                         )
@@ -193,7 +193,7 @@ fun LetterBuilderScreen(
                             ) {
                                 Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.size(6.dp))
-                                Text("Listen")
+                                Text(com.example.core.tr("Listen"))
                             }
                             Button(
                                 onClick = {

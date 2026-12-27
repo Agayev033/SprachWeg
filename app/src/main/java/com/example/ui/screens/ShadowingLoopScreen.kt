@@ -92,7 +92,7 @@ fun ShadowingLoopScreen(
                 Slider(value = rate, onValueChange = { rate = it }, valueRange = 0.6f..1.15f, modifier = Modifier.weight(1f))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Echo pause:", style = MaterialTheme.typography.labelLarge)
+                Text(com.example.core.tr("Echo pause:"), style = MaterialTheme.typography.labelLarge)
                 listOf(2, 3, 5).forEach { s ->
                     FilterChip(selected = gapSec == s, onClick = { gapSec = s }, label = { Text("${s}s") }, modifier = Modifier.heightIn(min = 48.dp))
                 }

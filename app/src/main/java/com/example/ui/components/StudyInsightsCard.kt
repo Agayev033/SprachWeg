@@ -62,7 +62,7 @@ fun StudyInsightsCard(
     EditorialCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("28-Day Study Heatmap", style = MaterialTheme.typography.titleMedium)
+                Text(com.example.core.tr("28-Day Study Heatmap"), style = MaterialTheme.typography.titleMedium)
                 Text("$totalMinutes28 min total", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
             }
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -94,7 +94,7 @@ fun StudyInsightsCard(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("Weak-Topic Insights", style = MaterialTheme.typography.labelLarge)
+                    Text(com.example.core.tr("Weak-Topic Insights"), style = MaterialTheme.typography.labelLarge)
                     weakestLevel?.let { (lvl, ratio) ->
                         Text("• Lowest lesson progress: $lvl (${(ratio * 100).toInt()}% completed)", style = MaterialTheme.typography.bodySmall)
                     }

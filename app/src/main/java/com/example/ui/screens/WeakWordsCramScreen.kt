@@ -137,9 +137,9 @@ fun WeakWordsCramScreen(
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(48.dp),
                         )
-                        Text("You're all caught up!", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                        Text(com.example.core.tr("You're all caught up!"), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                         Text(
-                            "No lapsed flashcards or unmastered mistakes right now. Try Match Madness, Audio-Only Listen, or Cloze Cards — any tricky words automatically appear here.",
+                            com.example.core.tr("No lapsed flashcards or unmastered mistakes right now. Try Match Madness, Audio-Only Listen, or Cloze Cards — any tricky words automatically appear here."),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center,
@@ -148,7 +148,7 @@ fun WeakWordsCramScreen(
                         Button(
                             onClick = onBack,
                             modifier = Modifier.heightIn(min = 48.dp).testTag("weak_cram_done_back_btn"),
-                        ) { Text("Back to Practice") }
+                        ) { Text(com.example.core.tr("Back to Practice")) }
                     }
                 }
             } else {
@@ -246,7 +246,7 @@ fun WeakWordsCramScreen(
                     ) {
                         Icon(Icons.Filled.Visibility, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.size(8.dp))
-                        Text("Show Answer")
+                        Text(com.example.core.tr("Show Answer"))
                     }
                 } else {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -256,7 +256,7 @@ fun WeakWordsCramScreen(
                                 currentIndex = (currentIndex + 1) % queue.size
                             },
                             modifier = Modifier.weight(1f).heightIn(min = 50.dp).testTag("weak_cram_again_btn"),
-                        ) { Text("Keep Drilling") }
+                        ) { Text(com.example.core.tr("Keep Drilling")) }
                         Button(
                             onClick = {
                                 if (item.mistakeId != null) {
@@ -273,7 +273,7 @@ fun WeakWordsCramScreen(
                                 currentIndex = 0
                             },
                             modifier = Modifier.weight(1f).heightIn(min = 50.dp).testTag("weak_cram_got_it_btn"),
-                        ) { Text("Got it! (+10 XP)") }
+                        ) { Text(com.example.core.tr("Got it! (+10 XP)")) }
                     }
                 }
             }

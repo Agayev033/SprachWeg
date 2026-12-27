@@ -350,7 +350,7 @@ fun DownloadsStorageScreen(
                                 Text(tr("Add local files from device"), style = MaterialTheme.typography.titleMedium)
                             }
                             Text(
-                                "Everything here can be added straight from your phone — videos/audio, custom courses, Anki decks, exam packs, and GGUF models.",
+                                com.example.core.tr("Everything here can be added straight from your phone — videos/audio, custom courses, Anki decks, exam packs, and GGUF models."),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -405,7 +405,7 @@ fun DownloadsStorageScreen(
                         ) {
                             Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text("Player")
+                            Text(com.example.core.tr("Player"))
                         }
                     }
                 }
@@ -423,7 +423,7 @@ fun DownloadsStorageScreen(
                     ) {
                         Icon(Icons.Filled.MenuBook, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("Import local course pack (.json)")
+                        Text(com.example.core.tr("Import local course pack (.json)"))
                     }
                 }
                 item {
@@ -456,7 +456,7 @@ fun DownloadsStorageScreen(
                     ) {
                         Icon(Icons.Filled.Style, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("Import local Anki deck (.apkg / .tsv / .csv / .txt)")
+                        Text(com.example.core.tr("Import local Anki deck (.apkg / .tsv / .csv / .txt)"))
                     }
                 }
                 item {
@@ -468,7 +468,7 @@ fun DownloadsStorageScreen(
                         Row(modifier = Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Icon(Icons.Filled.Info, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                             Text(
-                                "Goethe-Institut publishes free official A1–B1 wordlists (not official .apkg files). These decks cover Goethe, telc/DTZ, ÖSD (D-A-CH) & TestDaF offline, and you can also import local Anki files.",
+                                com.example.core.tr("Goethe-Institut publishes free official A1–B1 wordlists (not official .apkg files). These decks cover Goethe, telc/DTZ, ÖSD (D-A-CH) & TestDaF offline, and you can also import local Anki files."),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                             )
@@ -489,7 +489,7 @@ fun DownloadsStorageScreen(
                     ) {
                         Icon(Icons.Filled.Quiz, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("Import local exam database (.json)")
+                        Text(com.example.core.tr("Import local exam database (.json)"))
                     }
                 }
             }
@@ -528,7 +528,7 @@ fun DownloadsStorageScreen(
                         ) {
                             Icon(Icons.Filled.FileOpen, contentDescription = null)
                             Spacer(Modifier.width(8.dp))
-                            Text("Import local .gguf file from device")
+                            Text(com.example.core.tr("Import local .gguf file from device"))
                         }
                     }
                 }
@@ -584,7 +584,7 @@ fun DownloadsStorageScreen(
                         }
                         when (ggufStatus) {
                             is GgufRuntimeStatus.Ready -> Text(
-                                "llama.cpp runtime ready — select below to chat fully offline.",
+                                com.example.core.tr("llama.cpp runtime ready — select below to chat fully offline."),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.tertiary,
                             )

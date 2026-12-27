@@ -114,7 +114,7 @@ fun BackupRestoreScreen(
             item {
                 EditorialCard(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text("Zero-permission local backup", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text(com.example.core.tr("Zero-permission local backup"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         Text(statusText, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             Button(
@@ -123,7 +123,7 @@ fun BackupRestoreScreen(
                             ) {
                                 Icon(Icons.Filled.Upload, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.size(6.dp))
-                                Text("Export")
+                                Text(com.example.core.tr("Export"))
                             }
                             OutlinedButton(
                                 onClick = { importLauncher.launch(arrayOf("application/json", "*/*")) },
@@ -131,7 +131,7 @@ fun BackupRestoreScreen(
                             ) {
                                 Icon(Icons.Filled.Download, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.size(6.dp))
-                                Text("Restore")
+                                Text(com.example.core.tr("Restore"))
                             }
                         }
                     }
@@ -145,9 +145,9 @@ fun BackupRestoreScreen(
                     containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.24f),
                 ) {
                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("Quick-Tap der / die / das in your shade", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text(com.example.core.tr("Quick-Tap der / die / das in your shade"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         Text(
-                            "Posts a German noun quiz directly in your notification drawer with der / die / das action buttons that grade your answer immediately.",
+                            com.example.core.tr("Posts a German noun quiz directly in your notification drawer with der / die / das action buttons that grade your answer immediately."),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -166,7 +166,7 @@ fun BackupRestoreScreen(
                         ) {
                             Icon(Icons.Filled.NotificationsActive, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.size(8.dp))
-                            Text("Send Quiz Notification Now")
+                            Text(com.example.core.tr("Send Quiz Notification Now"))
                         }
                     }
                 }

@@ -89,7 +89,7 @@ fun CheatSheetPdfScreen(onBack: () -> Unit) {
         Column(modifier = Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             EditorialCard(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("One-Page A4 Reference", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    Text(com.example.core.tr("One-Page A4 Reference"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                     Text(status, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Button(
                         onClick = { saveLauncher.launch("SprachWeg_German_CheatSheet.pdf") },
@@ -97,7 +97,7 @@ fun CheatSheetPdfScreen(onBack: () -> Unit) {
                     ) {
                         Icon(Icons.Filled.PictureAsPdf, contentDescription = null, modifier = Modifier.size(20.dp))
                         Spacer(Modifier.size(8.dp))
-                        Text("Save Printable PDF")
+                        Text(com.example.core.tr("Save Printable PDF"))
                     }
                 }
             }

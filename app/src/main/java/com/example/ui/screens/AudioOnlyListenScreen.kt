@@ -66,7 +66,7 @@ fun AudioOnlyListenScreen(
     if (deck.size < 4) {
         Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
             SubScreenHeader(title = "Audio-Only Listen & Tap", subtitle = "Need more vocabulary", onBack = onBack)
-            Text("Add at least 4 vocabulary words first.", modifier = Modifier.padding(16.dp))
+            Text(com.example.core.tr("Add at least 4 vocabulary words first."), modifier = Modifier.padding(16.dp))
         }
         return
     }
@@ -110,10 +110,10 @@ fun AudioOnlyListenScreen(
                             Button(onClick = { onSpeak(spokenDe, 0.95f) }, modifier = Modifier.height(48.dp).testTag("listen_only_play")) {
                                 Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(4.dp))
-                                Text("Replay")
+                                Text(com.example.core.tr("Replay"))
                             }
                             OutlinedButton(onClick = { onSpeak(spokenDe, 0.65f) }, modifier = Modifier.height(48.dp)) {
-                                Text("0.65x Slow")
+                                Text(com.example.core.tr("0.65x Slow"))
                             }
                         }
                     }
@@ -159,7 +159,7 @@ fun AudioOnlyListenScreen(
             if (picked >= 0) {
                 item {
                     Button(onClick = { idx++ }, modifier = Modifier.fillMaxWidth().height(48.dp)) {
-                        Text("Next Audio →")
+                        Text(com.example.core.tr("Next Audio →"))
                     }
                 }
             }

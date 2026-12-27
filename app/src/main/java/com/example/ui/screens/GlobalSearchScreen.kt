@@ -107,7 +107,7 @@ fun GlobalSearchScreen(
                 value = query,
                 onValueChange = { query = it },
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-                placeholder = { Text("Search 'Perfekt', 'Bahnhof', 'LingQ', 'B1'…") },
+                placeholder = { Text(com.example.core.tr("Search 'Perfekt', 'Bahnhof', 'LingQ', 'B1'…")) },
                 singleLine = true,
                 modifier = Modifier
                     .fillMaxWidth()

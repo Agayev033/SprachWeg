@@ -115,12 +115,12 @@ fun VoiceFlashcardsScreen(
             ) {
                 Icon(Icons.Filled.Mic, contentDescription = null)
                 Spacer(Modifier.size(8.dp))
-                Text("Listen for Command")
+                Text(com.example.core.tr("Listen for Command"))
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { revealed = true }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text("Show") }
-                OutlinedButton(onClick = { advance(2) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text("Again") }
-                Button(onClick = { advance(8) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text("Good") }
+                OutlinedButton(onClick = { revealed = true }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text(com.example.core.tr("Show")) }
+                OutlinedButton(onClick = { advance(2) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text(com.example.core.tr("Again")) }
+                Button(onClick = { advance(8) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text(com.example.core.tr("Good")) }
             }
         }
     }

@@ -161,7 +161,7 @@ fun LingQReaderScreen(
                         FilterChip(
                             selected = customMode,
                             onClick = { customMode = true },
-                            label = { Text("Paste text") },
+                            label = { Text(com.example.core.tr("Paste text")) },
                             leadingIcon = { Icon(Icons.Filled.Edit, contentDescription = null, modifier = Modifier.size(16.dp)) },
                             modifier = Modifier.heightIn(min = 48.dp).testTag("lingq_custom_tab"),
                         )
@@ -174,7 +174,7 @@ fun LingQReaderScreen(
                     OutlinedTextField(
                         value = customText,
                         onValueChange = { customText = it },
-                        label = { Text("Paste any German article or story") },
+                        label = { Text(com.example.core.tr("Paste any German article or story")) },
                         minLines = 3,
                         modifier = Modifier.fillMaxWidth().testTag("lingq_custom_input"),
                     )
@@ -220,7 +220,7 @@ fun LingQReaderScreen(
                         }
 
                         Text(
-                            "Tap any word to cycle: Blue (New) → Amber (Learning) → Plain (Known)",
+                            com.example.core.tr("Tap any word to cycle: Blue (New) → Amber (Learning) → Plain (Known)"),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -310,7 +310,7 @@ fun LingQReaderScreen(
                                 )
                             } else {
                                 Text(
-                                    "Tap again to cycle knowledge state or save directly to your flashcards.",
+                                    com.example.core.tr("Tap again to cycle knowledge state or save directly to your flashcards."),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -318,7 +318,7 @@ fun LingQReaderScreen(
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 AssistChip(
                                     onClick = { onSpeak(activeWord.orEmpty()) },
-                                    label = { Text("Hear") },
+                                    label = { Text(com.example.core.tr("Hear")) },
                                     leadingIcon = { Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = null, modifier = Modifier.size(16.dp)) },
                                     modifier = Modifier.heightIn(min = 48.dp),
                                 )
@@ -328,7 +328,7 @@ fun LingQReaderScreen(
                                 ) {
                                     Icon(Icons.Filled.BookmarkAdd, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.size(6.dp))
-                                    Text("Save Card")
+                                    Text(com.example.core.tr("Save Card"))
                                 }
                             }
                         }

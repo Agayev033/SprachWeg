@@ -149,7 +149,7 @@ fun ConjugationTrainerScreen(
                     FilterChip(
                         selected = !showVerbLookup,
                         onClick = { showVerbLookup = false },
-                        label = { Text("Practice Quiz") },
+                        label = { Text(com.example.core.tr("Practice Quiz")) },
                         shape = RoundedCornerShape(50),
                         modifier = Modifier.testTag("conj_mode_quiz"),
                     )
@@ -169,7 +169,7 @@ fun ConjugationTrainerScreen(
                         value = verbQuery,
                         onValueChange = { verbQuery = it },
                         leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-                        placeholder = { Text("Search verb (e.g. gehen, sein, können)…") },
+                        placeholder = { Text(com.example.core.tr("Search verb (e.g. gehen, sein, können)…")) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth().testTag("conj_verb_search"),
                     )
@@ -243,7 +243,7 @@ fun ConjugationTrainerScreen(
                                 Button(
                                     onClick = { idx++; picked = -1 },
                                     modifier = Modifier.fillMaxWidth().height(48.dp).testTag("conj_next_btn"),
-                                ) { Text("Next Question →") }
+                                ) { Text(com.example.core.tr("Next Question →")) }
                             }
                         }
                     }

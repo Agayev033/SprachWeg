@@ -106,7 +106,7 @@ fun DwCoursesScreen(
     onInstallAndOpenPack: (String) -> Unit = onInstallCoursePack,
 ) {
     val strings = LocalAppStrings.current
-    val support = settings.supportLanguage
+    val support = com.example.core.LocalSupportLanguage.current
     val context = LocalContext.current
 
     var activeSection by remember { mutableStateOf(CoursesSectionTab.INTEGRATED) }

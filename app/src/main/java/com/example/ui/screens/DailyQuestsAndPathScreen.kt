@@ -158,7 +158,7 @@ fun DailyQuestsAndPathScreen(
                         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                             Text("${q.progress}/${q.target}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             if (q.claimed) {
-                                Text("Claimed ✓", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                                Text(com.example.core.tr("Claimed ✓"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                             } else if (q.progress >= q.target) {
                                 Button(
                                     onClick = {
@@ -167,7 +167,7 @@ fun DailyQuestsAndPathScreen(
                                         quests = nq
                                     },
                                     modifier = Modifier.height(48.dp).testTag("claim_quest_${q.id}"),
-                                ) { Text("Claim XP") }
+                                ) { Text(com.example.core.tr("Claim XP")) }
                             }
                         }
                     }

@@ -170,7 +170,7 @@ fun RootFamilyScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("CORE ROOT", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                            Text(com.example.core.tr("CORE ROOT"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                             Text(selected.rootDe, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                             Text(selected.baseMeaning, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }

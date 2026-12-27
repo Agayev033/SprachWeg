@@ -165,13 +165,13 @@ fun ArticleGenderGameScreen(
                 item {
                     EditorialCard(modifier = Modifier.fillMaxWidth(), containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)) {
                         Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Text("Round Complete!", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                            Text(com.example.core.tr("Round Complete!"), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                             Text("Score: $score · Answered: $answered · Best streak: $bestStreak", style = MaterialTheme.typography.bodyMedium)
-                            Text("Any missed nouns were saved to your Mistake Notebook.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(com.example.core.tr("Any missed nouns were saved to your Mistake Notebook."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Button(
                                 onClick = { score = 0; answered = 0; streak = 0; timeLeft = 60; lastResult = null; running = true },
                                 modifier = Modifier.fillMaxWidth().height(48.dp),
-                            ) { Text("Play Again (60s)") }
+                            ) { Text(com.example.core.tr("Play Again (60s)")) }
                         }
                     }
                 }
@@ -228,10 +228,10 @@ fun ArticleGenderGameScreen(
             item {
                 EditorialCard(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("Quick Ending Cheat Sheet", style = MaterialTheme.typography.titleSmall)
-                        Text("der (blue): -er, -ling, -ismus, -or, days & seasons", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text("die (rose): -ung, -heit, -keit, -schaft, -tät, -ei", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text("das (green): -chen, -lein, -ment, -um, -tum", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(com.example.core.tr("Quick Ending Cheat Sheet"), style = MaterialTheme.typography.titleSmall)
+                        Text(com.example.core.tr("der (blue): -er, -ling, -ismus, -or, days & seasons"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(com.example.core.tr("die (rose): -ung, -heit, -keit, -schaft, -tät, -ei"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(com.example.core.tr("das (green): -chen, -lein, -ment, -um, -tum"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }

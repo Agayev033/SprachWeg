@@ -120,7 +120,7 @@ fun ReflexiveVerbsScreen(
                                 onClick = { feedback = null; idx += 1 },
                                 shape = RoundedCornerShape(50),
                                 modifier = Modifier.fillMaxWidth().height(48.dp),
-                            ) { Text("Next") }
+                            ) { Text(com.example.core.tr("Next")) }
                         }
                     }
                 }

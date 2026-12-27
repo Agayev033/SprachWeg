@@ -149,7 +149,7 @@ fun DictationTrainerScreen(
                             CefrBadge(level)
                             Text("Sentence ${(index % sentences.size) + 1} / ${sentences.size}", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                         }
-                        Text("Playback speed", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(com.example.core.tr("Playback speed"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             speedOptions.forEach { spd ->
                                 FilterChip(
@@ -171,7 +171,7 @@ fun DictationTrainerScreen(
                         OutlinedTextField(
                             value = input,
                             onValueChange = { input = it; if (checked) checked = false },
-                            label = { Text("Type what you heard") },
+                            label = { Text(com.example.core.tr("Type what you heard")) },
                             minLines = 3,
                             modifier = Modifier.fillMaxWidth().testTag("dictation_input"),
                         )
@@ -202,7 +202,7 @@ fun DictationTrainerScreen(
                             ) {
                                 Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text("Check")
+                                Text(com.example.core.tr("Check"))
                             }
                             OutlinedButton(
                                 onClick = { index++; checked = false; input = "" },
@@ -210,7 +210,7 @@ fun DictationTrainerScreen(
                             ) {
                                 Icon(Icons.Filled.SkipNext, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(4.dp))
-                                Text("Next")
+                                Text(com.example.core.tr("Next"))
                             }
                         }
                     }

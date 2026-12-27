@@ -271,14 +271,14 @@ fun BookReaderView(
     if (pendingHighlightQuote != null) {
         AlertDialog(
             onDismissRequest = { pendingHighlightQuote = null },
-            title = { Text("Save Highlight & Note") },
+            title = { Text(com.example.core.tr("Save Highlight & Note")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("“${pendingHighlightQuote!!.take(120)}”", style = MaterialTheme.typography.bodySmall)
                     OutlinedTextField(
                         value = highlightNoteInput,
                         onValueChange = { highlightNoteInput = it },
-                        label = { Text("Personal note (optional)") },
+                        label = { Text(com.example.core.tr("Personal note (optional)")) },
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
@@ -297,9 +297,9 @@ fun BookReaderView(
                     ReaderStateStore.saveHighlights(prefs, book.id, highlights)
                     highlightNoteInput = ""
                     pendingHighlightQuote = null
-                }) { Text("Save") }
+                }) { Text(com.example.core.tr("Save")) }
             },
-            dismissButton = { TextButton(onClick = { pendingHighlightQuote = null }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { pendingHighlightQuote = null }) { Text(com.example.core.tr("Cancel")) } },
         )
     }
 
@@ -400,7 +400,7 @@ fun BookReaderView(
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         Text(
-                            "Reading preview excerpt. Download full public-domain edition for offline reading.",
+                            com.example.core.tr("Reading preview excerpt. Download full public-domain edition for offline reading."),
                             style = MaterialTheme.typography.bodySmall,
                             modifier = Modifier.weight(1f),
                         )
@@ -433,7 +433,7 @@ fun BookReaderView(
                             IconButton(onClick = { onSpeak(word, null) }) {
                                 Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = "Listen")
                             }
-                            TextButton(onClick = { selectedWord = null; wikiEntry = null; wikiError = null }) { Text("Close") }
+                            TextButton(onClick = { selectedWord = null; wikiEntry = null; wikiError = null }) { Text(com.example.core.tr("Close")) }
                         }
                         if (matchedVocab != null) {
                             Text(
@@ -450,7 +450,7 @@ fun BookReaderView(
                         } else if (wikiLoading) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
-                                Text("Looking up on Wiktionary…", style = MaterialTheme.typography.bodySmall)
+                                Text(com.example.core.tr("Looking up on Wiktionary…"), style = MaterialTheme.typography.bodySmall)
                             }
                         } else {
                             if (wikiError != null) {
@@ -469,7 +469,7 @@ fun BookReaderView(
                                 },
                                 modifier = Modifier.height(48.dp).testTag("reader_wiktionary_btn"),
                             ) {
-                                Text("Lookup on Wiktionary")
+                                Text(com.example.core.tr("Lookup on Wiktionary"))
                             }
                         }
                         Button(
@@ -567,7 +567,7 @@ fun BookReaderView(
                         }) {
                             Icon(Icons.Filled.BorderColor, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text("Highlight", style = MaterialTheme.typography.labelSmall)
+                            Text(com.example.core.tr("Highlight"), style = MaterialTheme.typography.labelSmall)
                         }
                     }
                 }
@@ -588,7 +588,7 @@ fun BookReaderView(
                 ) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Prev")
+                    Text(com.example.core.tr("Prev"))
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("Page ${pageIndex + 1} / ${pages.size}", style = MaterialTheme.typography.labelLarge, color = readerTextColor)
@@ -603,7 +603,7 @@ fun BookReaderView(
                     enabled = pageIndex < pages.lastIndex,
                     modifier = Modifier.height(48.dp).testTag("reader_next_page_btn"),
                 ) {
-                    Text("Next")
+                    Text(com.example.core.tr("Next"))
                     Spacer(Modifier.width(4.dp))
                     Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, modifier = Modifier.size(18.dp))
                 }

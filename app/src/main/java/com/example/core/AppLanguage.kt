@@ -74,7 +74,7 @@ fun pickLocalized(
     en: String,
     az: String,
     tr: String,
-): String = when (lang) {
+): String = Translations.find(lang.code, en) ?: when (lang) {
     SupportLanguage.EN -> en
     SupportLanguage.AZ -> az
     SupportLanguage.TR -> tr

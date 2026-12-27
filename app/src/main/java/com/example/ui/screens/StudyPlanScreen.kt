@@ -125,7 +125,7 @@ fun StudyPlanScreen(
                         modifier = Modifier.padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        Text("Target CEFR Level", style = MaterialTheme.typography.labelLarge)
+                        Text(com.example.core.tr("Target CEFR Level"), style = MaterialTheme.typography.labelLarge)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             studyPlanLevels.forEach { lvl ->
                                 FilterChip(
@@ -141,7 +141,7 @@ fun StudyPlanScreen(
                             }
                         }
 
-                        Text("Exam Board", style = MaterialTheme.typography.labelLarge)
+                        Text(com.example.core.tr("Exam Board"), style = MaterialTheme.typography.labelLarge)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             studyPlanBoards.forEach { board ->
                                 FilterChip(
@@ -157,7 +157,7 @@ fun StudyPlanScreen(
                             }
                         }
 
-                        Text("Timeframe", style = MaterialTheme.typography.labelLarge)
+                        Text(com.example.core.tr("Timeframe"), style = MaterialTheme.typography.labelLarge)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             studyPlanDays.forEach { days ->
                                 FilterChip(

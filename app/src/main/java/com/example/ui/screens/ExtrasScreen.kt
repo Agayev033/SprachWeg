@@ -111,13 +111,14 @@ internal fun ExtrasSection(extras: Extras, tab: String, onPlayMedia: (String, St
         }
     }
 
+    val language = com.example.core.LocalSupportLanguage.current.code
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
             Text(tr("Online from SprachWeg"), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
             TextButton(onClick = { extras.attempt++ }) { Text(tr("Refresh")) }
         }
         if (extras.status.isNotEmpty()) Text(extras.status)
-        extras.all.filter { tab == "all" || tabOf(it.category) == tab }.sortedBy { it.path }.forEach { item ->
+        extras.all.filter { (tab == "all" || tabOf(it.category) == tab) && matchesLanguage(it.path, language) }.sortedBy { it.path }.forEach { item ->
             key(item.path) {
                 // The content hash is in the file name, so an edited file is offered again.
                 val target = File(dir, "${item.sha.take(8)}_${item.name}")
@@ -159,7 +160,7 @@ private fun Cards(file: File) {
         file.readLines().filter { ';' in it }.map { it.substringBefore(';') to it.substringAfter(';') }
     }
     if (cards.isEmpty()) {
-        Text("No cards in this file.")
+        Text(com.example.core.tr("No cards in this file."))
         return
     }
     var index by remember(file) { mutableStateOf(0) }
@@ -170,4 +171,10 @@ private fun Cards(file: File) {
         }
     }
     Button(onClick = { index = (index + 1) % cards.size; flipped = false }) { Text("Next (${index + 1}/${cards.size})") }
+}
+
+/** A file inside an en, az or tr folder is only for that language; others are for everyone. */
+private fun matchesLanguage(path: String, language: String): Boolean {
+    val folder = path.split('/').dropLast(1).firstOrNull { it in setOf("en", "az", "tr") }
+    return folder == null || folder == language
 }

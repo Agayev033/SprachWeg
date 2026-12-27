@@ -9,36 +9,100 @@
    "sha": "189d14287c390ea15d8dddcfc8f93ee9d45b761e"
   },
   {
-   "path": "downloadables/cards/A1 - Essen.csv",
+   "path": "downloadables/cards/az/A1 - Essen.csv",
+   "sha": "fd0f49ae694e98f54f252b6630a1022d8dab56c8"
+  },
+  {
+   "path": "downloadables/cards/az/A2 - Reisen.csv",
+   "sha": "84ec0a6c6fe7de1cfa3267fc513c97a9330fd879"
+  },
+  {
+   "path": "downloadables/cards/en/A1 - Essen.csv",
    "sha": "0f12d950ce115ce1a0b1a5e6f52571e79bd83ef2"
   },
   {
-   "path": "downloadables/cards/A2 - Reisen.csv",
+   "path": "downloadables/cards/en/A2 - Reisen.csv",
    "sha": "1d4ade93f87de0c93191a915b6dd55f3acf57a42"
   },
   {
-   "path": "downloadables/courses/A1 - In der Bäckerei.md",
+   "path": "downloadables/cards/tr/A1 - Essen.csv",
+   "sha": "08d5a29ab8ba5513a76713c0e31487d088862f1b"
+  },
+  {
+   "path": "downloadables/cards/tr/A2 - Reisen.csv",
+   "sha": "8b2c020e9f58d35898076282366cef4840cea4fe"
+  },
+  {
+   "path": "downloadables/courses/az/A1 - In der Bäckerei.md",
+   "sha": "0bb0024e32514c5802ecea74d3eecc163ae3802f"
+  },
+  {
+   "path": "downloadables/courses/az/A1 - Termine und Uhrzeit.md",
+   "sha": "056ed4dfbe728e530206a1b068908a46d767550d"
+  },
+  {
+   "path": "downloadables/courses/az/A2 - Beim Arzt.md",
+   "sha": "043eb91e95baf90407b0f6ec701e05dc831f8a4c"
+  },
+  {
+   "path": "downloadables/courses/az/A2 - Einkaufen und Umtauschen.md",
+   "sha": "8e81636bfd00313fb2fe5107a8139984c7ba3f76"
+  },
+  {
+   "path": "downloadables/courses/az/B1 - Vorstellungsgespraech.md",
+   "sha": "b437ef467a008efa3a4c0b668b87e638835929ac"
+  },
+  {
+   "path": "downloadables/courses/az/B1 - Wohnungssuche.md",
+   "sha": "371c3030c03aa6b49f5e1d6e58fd32c16b224060"
+  },
+  {
+   "path": "downloadables/courses/en/A1 - In der Bäckerei.md",
    "sha": "2c4f1be3e21052ad7905ddad205beb1e6937d7fc"
   },
   {
-   "path": "downloadables/courses/A1 - Termine und Uhrzeit.md",
+   "path": "downloadables/courses/en/A1 - Termine und Uhrzeit.md",
    "sha": "3b73c84c4bd94a106aabccb04f9c651be4f296a4"
   },
   {
-   "path": "downloadables/courses/A2 - Beim Arzt.md",
+   "path": "downloadables/courses/en/A2 - Beim Arzt.md",
    "sha": "ff6a4d7acae3cedfcbbe173b7006f26c1625481e"
   },
   {
-   "path": "downloadables/courses/A2 - Einkaufen und Umtauschen.md",
+   "path": "downloadables/courses/en/A2 - Einkaufen und Umtauschen.md",
    "sha": "7e5c0a19dfb42a9366dcef01a22accb782e48229"
   },
   {
-   "path": "downloadables/courses/B1 - Vorstellungsgespraech.md",
+   "path": "downloadables/courses/en/B1 - Vorstellungsgespraech.md",
    "sha": "950202c79ab5a73ec81d0ef4aeff331760cddba1"
   },
   {
-   "path": "downloadables/courses/B1 - Wohnungssuche.md",
+   "path": "downloadables/courses/en/B1 - Wohnungssuche.md",
    "sha": "4b02f61b4366bf036f5981084a25b2f68cb3c1f6"
+  },
+  {
+   "path": "downloadables/courses/tr/A1 - In der Bäckerei.md",
+   "sha": "f4c764946471a077c91d8592643c1bb29e8745fa"
+  },
+  {
+   "path": "downloadables/courses/tr/A1 - Termine und Uhrzeit.md",
+   "sha": "7868a402aa398bd94db414145c824ef3a7a9aaa4"
+  },
+  {
+   "path": "downloadables/courses/tr/A2 - Beim Arzt.md",
+   "sha": "81422767eed3104d42d060da58635929c824eb81"
+  },
+  {
+   "path": "downloadables/courses/tr/A2 - Einkaufen und Umtauschen.md",
+   "sha": "0410a727e9388b32d31060b66dd9c4c6af7ce29f"
+  },
+  {
+   "path": "downloadables/courses/tr/B1 - Vorstellungsgespraech.md",
+   "sha": "b831a0871cbb8515d92166762cbf98d27e658dbd"
+  },
+  {
+   "path": "downloadables/courses/tr/B1 - Wohnungssuche.md",
+   "sha": "130a27debca6dedce7e33795d33ebf5c1ea11894"
   },
   {
    "path": "downloadables/exams/A1 - Mini test.md",

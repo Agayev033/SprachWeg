@@ -106,7 +106,7 @@ fun AdjectiveEndingsScreen(
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(selected = tableMode == "der", onClick = { tableMode = "der" }, label = { Text("der / die / das") }, modifier = Modifier.heightIn(min = 48.dp))
                     FilterChip(selected = tableMode == "ein", onClick = { tableMode = "ein" }, label = { Text("ein / kein / mein") }, modifier = Modifier.heightIn(min = 48.dp))
-                    FilterChip(selected = tableMode == "zero", onClick = { tableMode = "zero" }, label = { Text("No Article") }, modifier = Modifier.heightIn(min = 48.dp))
+                    FilterChip(selected = tableMode == "zero", onClick = { tableMode = "zero" }, label = { Text(com.example.core.tr("No Article")) }, modifier = Modifier.heightIn(min = 48.dp))
                 }
             }
 
@@ -114,7 +114,7 @@ fun AdjectiveEndingsScreen(
                 EditorialCard(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(modifier = Modifier.fillMaxWidth()) {
-                            Text("Case", style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1.1f))
+                            Text(com.example.core.tr("Case"), style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1.1f))
                             Text("M", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
                             Text("F", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary, modifier = Modifier.weight(1f))
                             Text("N", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.tertiary, modifier = Modifier.weight(1f))

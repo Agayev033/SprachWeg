@@ -95,7 +95,7 @@ fun LessonPlayerScreen(
         onBack()
     }
     val strings = LocalAppStrings.current
-    val support = settings.supportLanguage
+    val support = com.example.core.LocalSupportLanguage.current
     val genderPalette = LocalGenderPalette.current
 
     val stepLabels = listOf(
@@ -310,8 +310,8 @@ fun LessonPlayerScreen(
                         com.example.data.seed.LessonNotes.byLessonId[lesson.id].orEmpty().forEach { (title, body) ->
                             EditorialCard(modifier = Modifier.fillMaxWidth()) {
                                 Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Text(title, style = MaterialTheme.typography.titleMedium)
-                                    Text(body, style = MaterialTheme.typography.bodyLarge)
+                                    Text(com.example.core.tr(title), style = MaterialTheme.typography.titleMedium)
+                                    Text(com.example.core.tr(body), style = MaterialTheme.typography.bodyLarge)
                                 }
                             }
                         }
@@ -1074,11 +1074,11 @@ private fun LessonCheck(quiz: Triple<String, String, String>) {
     val options = remember(question) { listOf(right, wrong).shuffled() }
     EditorialCard(modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(18.dp)) {
-            Text("Quick check: $question", style = MaterialTheme.typography.titleMedium)
+            Text("${com.example.core.tr("Quick check")}: ${com.example.core.tr(question)}", style = MaterialTheme.typography.titleMedium)
             options.forEach { option ->
-                androidx.compose.material3.OutlinedButton(onClick = { picked = option }, modifier = Modifier.fillMaxWidth()) { Text(option) }
+                androidx.compose.material3.OutlinedButton(onClick = { picked = option }, modifier = Modifier.fillMaxWidth()) { Text(com.example.core.tr(option)) }
             }
-            picked?.let { Text(if (it == right) "Correct!" else "Not quite, try again.") }
+            picked?.let { Text(com.example.core.tr(if (it == right) "Correct!" else "Not quite, try again.")) }
         }
     }
 }

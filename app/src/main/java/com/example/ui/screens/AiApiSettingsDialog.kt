@@ -93,7 +93,7 @@ fun AiApiSettingsDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("AI API & Model Settings") },
+        title = { Text(com.example.core.tr("AI API & Model Settings")) },
         text = {
             Column(
                 modifier = Modifier
@@ -103,7 +103,7 @@ fun AiApiSettingsDialog(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Text(
-                    "Choose which AI powers your German Tutor & Writing grader. All API keys are encrypted locally with Android Keystore (AES-256-GCM).",
+                    com.example.core.tr("Choose which AI powers your German Tutor & Writing grader. All API keys are encrypted locally with Android Keystore (AES-256-GCM)."),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -140,7 +140,7 @@ fun AiApiSettingsDialog(
 
                 // Built-in Gemini model picker
                 if (selectedProvider == AiProviderType.GEMINI_BUILTIN) {
-                    Text("Built-in Gemini Model", style = MaterialTheme.typography.labelLarge)
+                    Text(com.example.core.tr("Built-in Gemini Model"), style = MaterialTheme.typography.labelLarge)
                     AiProviderCatalog.builtinGeminiModels.forEach { option ->
                         val isSelected = modelDraft == option.id
                         Surface(
@@ -176,7 +176,7 @@ fun AiApiSettingsDialog(
 
                 // Quick presets for Custom OpenAI-Compatible
                 if (selectedProvider == AiProviderType.CUSTOM_COMPAT) {
-                    Text("Quick Presets", style = MaterialTheme.typography.labelLarge)
+                    Text(com.example.core.tr("Quick Presets"), style = MaterialTheme.typography.labelLarge)
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -198,7 +198,7 @@ fun AiApiSettingsDialog(
 
                 // Quick model suggestions for Gemini (Own API Key)
                 if (selectedProvider == AiProviderType.GEMINI_BYOK) {
-                    Text("Suggested Gemini Models", style = MaterialTheme.typography.labelLarge)
+                    Text(com.example.core.tr("Suggested Gemini Models"), style = MaterialTheme.typography.labelLarge)
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -292,7 +292,7 @@ fun AiApiSettingsDialog(
                             modelDraft = it
                             testResult = null
                         },
-                        label = { Text("Model ID") },
+                        label = { Text(com.example.core.tr("Model ID")) },
                         placeholder = { Text(AiProviderCatalog.defaultModel(selectedProvider)) },
                         singleLine = true,
                         modifier = Modifier
@@ -309,7 +309,7 @@ fun AiApiSettingsDialog(
                             baseUrlDraft = it
                             testResult = null
                         },
-                        label = { Text("Base URL") },
+                        label = { Text(com.example.core.tr("Base URL")) },
                         placeholder = { Text(AiProviderCatalog.defaultBaseUrl(selectedProvider)) },
                         singleLine = true,
                         modifier = Modifier
@@ -392,12 +392,12 @@ fun AiApiSettingsDialog(
                 },
                 modifier = Modifier.testTag("api_dialog_save_btn"),
             ) {
-                Text("Save & Use")
+                Text(com.example.core.tr("Save & Use"))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Close")
+                Text(com.example.core.tr("Close"))
             }
         },
     )

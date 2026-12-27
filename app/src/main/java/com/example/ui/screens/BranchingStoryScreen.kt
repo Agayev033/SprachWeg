@@ -172,7 +172,7 @@ fun BranchingStoryScreen(
                         OutlinedButton(onClick = { onSpeak(node.lineDe, 0.9f) }, modifier = Modifier.height(48.dp)) {
                             Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Listen")
+                            Text(com.example.core.tr("Listen"))
                         }
                         lastTip?.let {
                             Surface(color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f), shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
@@ -191,7 +191,7 @@ fun BranchingStoryScreen(
                             Button(
                                 onClick = { nodeId = "start"; rapport = 0; lastTip = null },
                                 modifier = Modifier.fillMaxWidth().height(48.dp),
-                            ) { Text("Replay Story") }
+                            ) { Text(com.example.core.tr("Replay Story")) }
                         }
                     }
                 }

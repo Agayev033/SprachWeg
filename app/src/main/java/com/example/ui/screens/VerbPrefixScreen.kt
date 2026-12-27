@@ -108,7 +108,7 @@ fun VerbPrefixScreen(
                     containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.24f),
                 ) {
                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("SEPARABLE OR INSEPARABLE?", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                        Text(com.example.core.tr("SEPARABLE OR INSEPARABLE?"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                         Text("Prefix: ${q.prefix}  (\"${q.exampleDe}\")", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             OutlinedButton(
@@ -122,7 +122,7 @@ fun VerbPrefixScreen(
                                     quizIdx = (quizIdx + 1) % verbPrefixesBank.size
                                 },
                                 modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("prefix_btn_sep"),
-                            ) { Text("Separable") }
+                            ) { Text(com.example.core.tr("Separable")) }
                             OutlinedButton(
                                 onClick = {
                                     if (!q.separable) {
@@ -134,7 +134,7 @@ fun VerbPrefixScreen(
                                     quizIdx = (quizIdx + 1) % verbPrefixesBank.size
                                 },
                                 modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("prefix_btn_insep"),
-                            ) { Text("Inseparable") }
+                            ) { Text(com.example.core.tr("Inseparable")) }
                         }
                         if (feedback != null) {
                             Text(feedback.orEmpty(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)

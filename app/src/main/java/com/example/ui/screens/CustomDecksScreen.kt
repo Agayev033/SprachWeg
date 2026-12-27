@@ -111,8 +111,8 @@ fun CustomDecksScreen(
     if (showNewDeck) {
         AlertDialog(
             onDismissRequest = { showNewDeck = false },
-            title = { Text("Create Custom Deck") },
-            text = { OutlinedTextField(value = newDeckName, onValueChange = { newDeckName = it }, label = { Text("Deck name (e.g. Medical German)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) },
+            title = { Text(com.example.core.tr("Create Custom Deck")) },
+            text = { OutlinedTextField(value = newDeckName, onValueChange = { newDeckName = it }, label = { Text(com.example.core.tr("Deck name (e.g. Medical German)")) }, singleLine = true, modifier = Modifier.fillMaxWidth()) },
             confirmButton = {
                 Button(onClick = {
                     if (newDeckName.isNotBlank()) {
@@ -121,22 +121,22 @@ fun CustomDecksScreen(
                         newDeckName = ""
                         showNewDeck = false
                     }
-                }) { Text("Create") }
+                }) { Text(com.example.core.tr("Create")) }
             },
-            dismissButton = { TextButton(onClick = { showNewDeck = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { showNewDeck = false }) { Text(com.example.core.tr("Cancel")) } },
         )
     }
 
     if (showAddCard && activeDeck != null) {
         AlertDialog(
             onDismissRequest = { showAddCard = false },
-            title = { Text("Add Card") },
+            title = { Text(com.example.core.tr("Add Card")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(value = cardArticle, onValueChange = { cardArticle = it }, label = { Text("Article (der/die/das, optional)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                    OutlinedTextField(value = cardGerman, onValueChange = { cardGerman = it }, label = { Text("German word or phrase") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                    OutlinedTextField(value = cardMeaning, onValueChange = { cardMeaning = it }, label = { Text("Meaning") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                    OutlinedTextField(value = cardExample, onValueChange = { cardExample = it }, label = { Text("Example sentence (optional)") }, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(value = cardArticle, onValueChange = { cardArticle = it }, label = { Text(com.example.core.tr("Article (der/die/das, optional)")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(value = cardGerman, onValueChange = { cardGerman = it }, label = { Text(com.example.core.tr("German word or phrase")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(value = cardMeaning, onValueChange = { cardMeaning = it }, label = { Text(com.example.core.tr("Meaning")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(value = cardExample, onValueChange = { cardExample = it }, label = { Text(com.example.core.tr("Example sentence (optional)")) }, modifier = Modifier.fillMaxWidth())
                 }
             },
             confirmButton = {
@@ -147,9 +147,9 @@ fun CustomDecksScreen(
                         cardArticle = ""; cardGerman = ""; cardMeaning = ""; cardExample = ""
                         showAddCard = false
                     }
-                }) { Text("Save Card") }
+                }) { Text(com.example.core.tr("Save Card")) }
             },
-            dismissButton = { TextButton(onClick = { showAddCard = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { showAddCard = false }) { Text(com.example.core.tr("Cancel")) } },
         )
     }
 
@@ -183,7 +183,7 @@ fun CustomDecksScreen(
                                 Text(card.exampleDe, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         } else {
-                            Text("Tap card to flip", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(com.example.core.tr("Tap card to flip"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }
@@ -191,10 +191,10 @@ fun CustomDecksScreen(
                     OutlinedButton(onClick = { onSpeak(card.german, 0.9f) }, modifier = Modifier.weight(1f).height(48.dp)) {
                         Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("Listen")
+                        Text(com.example.core.tr("Listen"))
                     }
                     Button(onClick = { studyIdx++; flipped = false }, modifier = Modifier.weight(1f).height(48.dp)) {
-                        Text("Next Card →")
+                        Text(com.example.core.tr("Next Card →"))
                     }
                 }
             }
@@ -207,12 +207,12 @@ fun CustomDecksScreen(
                     Button(onClick = { showNewDeck = true }, modifier = Modifier.fillMaxWidth().height(48.dp).testTag("custom_deck_new_btn")) {
                         Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("New Custom Deck")
+                        Text(com.example.core.tr("New Custom Deck"))
                     }
                 }
                 if (decks.isEmpty()) {
                     item {
-                        Text("No custom decks yet. Create one for work, travel, exams, or personal vocabulary.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(com.example.core.tr("No custom decks yet. Create one for work, travel, exams, or personal vocabulary."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 } else {
                     items(decks, key = { it.id }) { deck ->
@@ -235,11 +235,11 @@ fun CustomDecksScreen(
                         Button(onClick = { showAddCard = true }, modifier = Modifier.weight(1f).height(48.dp)) {
                             Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text("Add Card")
+                            Text(com.example.core.tr("Add Card"))
                         }
                         if (activeDeck.cards.isNotEmpty()) {
                             OutlinedButton(onClick = { studyIdx = 0; flipped = false; studyMode = true }, modifier = Modifier.weight(1f).height(48.dp)) {
-                                Text("Flip Study")
+                                Text(com.example.core.tr("Flip Study"))
                             }
                         }
                     }
@@ -249,7 +249,7 @@ fun CustomDecksScreen(
                         OutlinedButton(onClick = { importCsvLauncher.launch(arrayOf("text/*", "*/*")) }, modifier = Modifier.weight(1f).height(48.dp)) {
                             Icon(Icons.Filled.FileUpload, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text("Import CSV")
+                            Text(com.example.core.tr("Import CSV"))
                         }
                         OutlinedButton(
                             onClick = { exportCsvLauncher.launch("${activeDeck.name.replace(" ", "_")}.csv") },
@@ -258,7 +258,7 @@ fun CustomDecksScreen(
                         ) {
                             Icon(Icons.Filled.FileDownload, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text("Export CSV")
+                            Text(com.example.core.tr("Export CSV"))
                         }
                     }
                 }

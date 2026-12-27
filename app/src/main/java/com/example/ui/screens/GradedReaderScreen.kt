@@ -181,7 +181,7 @@ fun GradedReaderScreen(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        "Paste any public/legal Atom OPDS catalog URL (e.g. a university or personal Calibre feed).",
+                        com.example.core.tr("Paste any public/legal Atom OPDS catalog URL (e.g. a university or personal Calibre feed)."),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -525,7 +525,7 @@ fun GradedReaderScreen(
                                 }
                             }
                             Text(
-                                "Searching legal public-domain German libraries (Gutenberg, Internet Archive, Open Library, Wikisource DE) or your saved OPDS feeds. Cover badge shows curated or estimated (~) CEFR level.",
+                                com.example.core.tr("Searching legal public-domain German libraries (Gutenberg, Internet Archive, Open Library, Wikisource DE) or your saved OPDS feeds. Cover badge shows curated or estimated (~) CEFR level."),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -648,7 +648,7 @@ fun GradedReaderScreen(
                             FilterChip(
                                 selected = shelfStatusFilter == null,
                                 onClick = { shelfStatusFilter = null },
-                                label = { Text("All") },
+                                label = { Text(com.example.core.tr("All")) },
                                 modifier = Modifier.testTag("shelf_filter_all"),
                             )
                             listOf(

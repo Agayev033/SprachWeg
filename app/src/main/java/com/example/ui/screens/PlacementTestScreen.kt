@@ -137,7 +137,7 @@ fun PlacementTestScreen(
                         Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 CefrBadge(placementLevels[item.levelIndex])
-                                Text("3-Minute Quick Assessment", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(com.example.core.tr("3-Minute Quick Assessment"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             Text(item.prompt, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                             item.options.forEachIndexed { idx, opt ->
@@ -181,7 +181,7 @@ fun PlacementTestScreen(
                                     tierHistory.clear(); askedTiers.clear(); finished = false
                                 },
                                 modifier = Modifier.fillMaxWidth().height(48.dp),
-                            ) { Text("Retake Test") }
+                            ) { Text(com.example.core.tr("Retake Test")) }
                         }
                     }
                 }

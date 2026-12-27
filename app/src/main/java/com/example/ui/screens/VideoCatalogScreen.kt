@@ -114,7 +114,7 @@ fun VideoCatalogScreen(
 ) {
     BackHandler { onBack() }
     val context = LocalContext.current
-    val support = settings.supportLanguage
+    val support = com.example.core.LocalSupportLanguage.current
     var filter by remember { mutableStateOf("all") }
     var pendingSubtitleItemId by remember { mutableStateOf<String?>(null) }
 

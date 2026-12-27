@@ -340,14 +340,14 @@ fun TopicSprintsScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(44.dp))
-                        Text("Sprint Complete!", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                        Text(com.example.core.tr("Sprint Complete!"), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                         Text("You nailed $score out of $answered words.", style = MaterialTheme.typography.bodyMedium)
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             OutlinedButton(
                                 onClick = { activePack = null },
                                 modifier = Modifier.heightIn(min = 48.dp).testTag("sprint_back_topics_btn"),
                             ) {
-                                Text("Topics")
+                                Text(com.example.core.tr("Topics"))
                             }
                             Button(
                                 onClick = {
@@ -363,7 +363,7 @@ fun TopicSprintsScreen(
                             ) {
                                 Icon(Icons.Filled.Replay, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.size(6.dp))
-                                Text("Replay")
+                                Text(com.example.core.tr("Replay"))
                             }
                         }
                     }

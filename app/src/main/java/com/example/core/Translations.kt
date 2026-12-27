@@ -1,166 +1,36 @@
 package com.example.core
 
+import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.platform.LocalContext
+import org.json.JSONObject
 
 val LocalSupportLanguage = staticCompositionLocalOf { SupportLanguage.EN }
 
-private val table: Map<String, Pair<String, String>> = mapOf(
-    "Today" to ("Bu gün" to "Bugün"),
-    "Speak & Listen" to ("Danış və dinlə" to "Konuş ve dinle"),
-    "Grammar" to ("Qrammatika" to "Dil bilgisi"),
-    "Read & Words" to ("Oxu və sözlər" to "Okuma ve kelimeler"),
-    "Exams & Games" to ("İmtahan və oyunlar" to "Sınav ve oyunlar"),
-    "Tools" to ("Alətlər" to "Araçlar"),
-    "AI Tutor" to ("Süni intellekt müəllimi" to "Yapay zekâ öğretmeni"),
-    "Voice roleplay & live replies" to ("Səsli dialoq və canlı cavab" to "Sesli canlandırma ve anlık yanıt"),
-    "Pronunciation" to ("Tələffüz" to "Telaffuz"),
-    "Record & compare speech" to ("Səsini yaz və müqayisə et" to "Sesini kaydet ve karşılaştır"),
-    "Shadowing Loop" to ("Təkrarla danışma" to "Gölgeleme çalışması"),
-    "A–B repeat & speed control" to ("A–B təkrarı və sürət" to "A–B tekrarı ve hız"),
-    "Commute Audio" to ("Yolda dinləmə" to "Yolda dinleme"),
-    "Hands-free listen & repeat" to ("Əlsiz dinlə və təkrarla" to "Eller serbest dinle ve tekrarla"),
-    "Audio Podcast Mode" to ("Podkast rejimi" to "Podcast modu"),
-    "Turn any text into a playlist" to ("Mətni dinləmə siyahısına çevir" to "Metni dinleme listesine çevir"),
-    "German Audiobooks" to ("Alman audiokitabları" to "Almanca sesli kitaplar"),
-    "Free LibriVox streaming" to ("Pulsuz LibriVox" to "Ücretsiz LibriVox"),
-    "Dictation Trainer" to ("İmla məşqi" to "Dikte çalışması"),
-    "Slow audio & umlaut bar" to ("Yavaş səs və umlaut düymələri" to "Yavaş ses ve umlaut tuşları"),
-    "Minimal Pairs" to ("Oxşar səslər" to "Benzer sesler"),
-    "Audio-Only Listen" to ("Yalnız dinləmə" to "Sadece dinleme"),
-    "No text until you answer" to ("Cavab verənədək mətn yoxdur" to "Yanıtlayana kadar metin yok"),
-    "Video Catalog" to ("Video kataloqu" to "Video kataloğu"),
-    "Subtitles" to ("Subtitrlər" to "Altyazılar"),
-    "Grammar Drills" to ("Qrammatika məşqləri" to "Dil bilgisi alıştırmaları"),
-    "Articles, verbs & word order" to ("Artikl, fel və söz sırası" to "Artikel, fiil ve söz dizimi"),
-    "Conjugation & Tables" to ("Felin təsrifi və cədvəllər" to "Fiil çekimi ve tablolar"),
-    "Reflexive Verbs & sich" to ("Qayıdış felləri" to "Dönüşlü fiiller"),
-    "Relative Clauses" to ("Nisbi budaq cümlələr" to "İlgi cümleleri"),
-    "Adjective Endings" to ("Sifət sonluqları" to "Sıfat ekleri"),
-    "Plural Rules" to ("Cəm qaydaları" to "Çoğul kuralları"),
-    "Passiv Voice" to ("Məchul növ" to "Edilgen çatı"),
-    "Verb Prefixes" to ("Fel ön şəkilçiləri" to "Fiil ön ekleri"),
-    "Essay Connectors" to ("Esse bağlayıcıları" to "Kompozisyon bağlaçları"),
-    "Literal Breakdown" to ("Sözbəsöz təhlil" to "Kelime kelime çözümleme"),
-    "Compound Splitter" to ("Mürəkkəb sözləri ayır" to "Birleşik kelime ayırıcı"),
-    "Book Library" to ("Kitabxana" to "Kütüphane"),
-    "German News" to ("Alman xəbərləri" to "Almanca haberler"),
-    "Word-Status Reader" to ("Sözləri izləyən oxu" to "Kelime takipli okuma"),
-    "Parallel Reader" to ("Paralel oxu" to "Paralel okuma"),
-    "Modal Particles" to ("Modal ədatlar" to "Kip parçacıkları"),
-    "Cloze Cards" to ("Boşluq kartları" to "Boşluk doldurma kartları"),
-    "Weak Words Cram" to ("Zəif sözlər" to "Zayıf kelimeler"),
-    "Mistake Notebook" to ("Səhv dəftəri" to "Hata defteri"),
-    "Review missed answers" to ("Səhv cavabları təkrarla" to "Yanlışları tekrar et"),
-    "Voice Flashcards" to ("Səsli kartlar" to "Sesli kartlar"),
-    "Memory Palace" to ("Yaddaş sarayı" to "Hafıza sarayı"),
-    "Street German" to ("Küçə almancası" to "Sokak Almancası"),
-    "Idioms" to ("İdiomlar" to "Deyimler"),
-    "Root Families" to ("Kök ailələri" to "Kök aileleri"),
-    "False Friends" to ("Yalançı dostlar" to "Yalancı eşdeğerler"),
-    "Dialects" to ("Dialektlər" to "Lehçeler"),
-    "Picture Immersion" to ("Şəkillərlə öyrənmə" to "Resimlerle öğrenme"),
-    "Survival Phrasebook" to ("Lazımi ifadələr" to "Temel ifadeler"),
-    "Custom Decks" to ("Öz dəstlərim" to "Kendi destelerim"),
-    "Placement Test" to ("Səviyyə testi" to "Seviye testi"),
-    "Find your A0–C2 level" to ("A0–C2 səviyyəni tap" to "A0–C2 seviyeni bul"),
-    "Listen & Speak Test" to ("Dinləmə və danışma testi" to "Dinleme ve konuşma testi"),
-    "Mock Exams" to ("Sınaq imtahanları" to "Deneme sınavları"),
-    "Timed drills & history" to ("Vaxtlı məşqlər və tarixçə" to "Süreli alıştırma ve geçmiş"),
-    "Citizenship quiz trainer" to ("Vətəndaşlıq testi" to "Vatandaşlık testi"),
-    "Sentence Builder" to ("Cümlə qurma" to "Cümle kurma"),
-    "Numbers & Prices" to ("Rəqəmlər və qiymətlər" to "Sayılar ve fiyatlar"),
-    "Branching Stories" to ("Seçimli hekayələr" to "Seçmeli hikâyeler"),
-    "Quests & Skill Tree" to ("Tapşırıqlar və bacarıqlar" to "Görevler ve beceriler"),
-    "Study Plan" to ("Dərs planı" to "Çalışma planı"),
-    "Daily target checklist" to ("Gündəlik hədəflər" to "Günlük hedefler"),
-    "Writing Center" to ("Yazı mərkəzi" to "Yazma merkezi"),
-    "AI feedback & history" to ("Rəy və tarixçə" to "Geri bildirim ve geçmiş"),
-    "Correction Journal" to ("Düzəliş jurnalı" to "Düzeltme günlüğü"),
-    "Letter Builder" to ("Məktub qurucu" to "Mektup oluşturucu"),
-    "Culture Notes" to ("Mədəniyyət qeydləri" to "Kültür notları"),
-    "Bureaucracy Guide" to ("Rəsmi işlər bələdçisi" to "Resmi işlemler rehberi"),
-    "Focus Timer" to ("Fokus taymeri" to "Odak zamanlayıcı"),
-    "Cheat Sheet" to ("Qısa xülasə" to "Özet tablo"),
-    "Quick grammar tables" to ("Qrammatika cədvəlləri" to "Dil bilgisi tabloları"),
-    "Focused studios at a calm pace" to ("Sakit və səliqəli kateqoriyalar" to "Sakin ve düzenli kategoriler"),
-    "Search all studios & words…" to ("Bölmə və söz axtar…" to "Bölüm ve kelime ara…"),
-    "Flashcards" to ("Kartlar" to "Kartlar"),
-    "Books" to ("Kitablar" to "Kitaplar"),
-    "Calm drills" to ("Sakit məşqlər" to "Sakin alıştırmalar"),
-    "Gentle voice chat" to ("Sakit səsli söhbət" to "Sakin sesli sohbet"),
-    "Active download folder" to ("Aktiv yükləmə qovluğu" to "Etkin indirme klasörü"),
-    "Add local files from device" to ("Cihazdan fayl əlavə et" to "Cihazdan dosya ekle"),
-    "Add local video / audio" to ("Video və ya audio əlavə et" to "Video veya ses ekle"),
-    "Choose folder" to ("Qovluq seç" to "Klasör seç"),
-    "Default" to ("Standart" to "Varsayılan"),
-    "Local storage & download folder" to ("Yaddaş və yükləmə qovluğu" to "Depolama ve indirme klasörü"),
-    "Official Goethe / DW materials" to ("Rəsmi Goethe / DW materialları" to "Resmi Goethe / DW materyalleri"),
-    "Pause" to ("Fasilə" to "Duraklat"),
-    "Wi-Fi-only downloads" to ("Yalnız Wi-Fi ilə yüklə" to "Yalnızca Wi-Fi ile indir"),
-    "Online from SprachWeg" to ("SprachWeg-dən onlayn" to "SprachWeg'den çevrimiçi"),
-    "Refresh" to ("Yenilə" to "Yenile"),
-    "Download" to ("Yüklə" to "İndir"),
-    "Downloading…" to ("Yüklənir…" to "İndiriliyor…"),
-    "Open" to ("Aç" to "Aç"),
-    "Delete" to ("Sil" to "Sil"),
-    "← Back" to ("← Geri" to "← Geri"),
-    "All" to ("Hamısı" to "Tümü"),
-    "Media & Audio" to ("Video və audio" to "Video ve ses"),
-    "Courses" to ("Kurslar" to "Kurslar"),
-    "Card Decks" to ("Kart dəstləri" to "Kart desteleri"),
-    "Exams & Tests" to ("İmtahan və testlər" to "Sınavlar ve testler"),
-    "Local AI GGUF" to ("Cihazdakı süni intellekt" to "Cihazdaki yapay zekâ"),
-    "Download DBs" to ("Bazaları yüklə" to "Veritabanlarını indir"),
-    "Import JSON" to ("JSON daxil et" to "JSON içe aktar"),
-    "Untimed Practice" to ("Vaxtsız məşq" to "Süresiz alıştırma"),
-    "New session" to ("Yeni sessiya" to "Yeni oturum"),
-    "Official Exam Portals & AnkiWeb Decks" to ("Rəsmi imtahan saytları və AnkiWeb dəstləri" to "Resmi sınav siteleri ve AnkiWeb desteleri"),
-    "Past simulations" to ("Əvvəlki sınaqlar" to "Geçmiş denemeler"),
-    "Add Custom OPDS Feed" to ("OPDS mənbəyi əlavə et" to "OPDS kaynağı ekle"),
-    "Feed name" to ("Mənbənin adı" to "Kaynak adı"),
-    "https://… OPDS URL" to ("https://… OPDS ünvanı" to "https://… OPDS adresi"),
-    "Save & Load" to ("Saxla və yüklə" to "Kaydet ve yükle"),
-    "Cancel" to ("Ləğv et" to "İptal"),
-    "Opening book…" to ("Kitab açılır…" to "Kitap açılıyor…"),
-    "All (A0–C2)" to ("Hamısı (A0–C2)" to "Tümü (A0–C2)"),
-    "+ OPDS Feed" to ("+ OPDS mənbəyi" to "+ OPDS kaynağı"),
-    "Retry" to ("Yenidən cəhd et" to "Tekrar dene"),
-    "Get" to ("Götür" to "Al"),
-    "Get Decks" to ("Dəstləri götür" to "Desteleri al"),
-    "Import Anki" to ("Anki daxil et" to "Anki içe aktar"),
-    "Export TSV" to ("TSV ixrac et" to "TSV dışa aktar"),
-    "DW Langsam, Tagesschau & tap-a-word lookup" to ("DW Langsam, Tagesschau və sözə toxunub axtarış" to "DW Langsam, Tagesschau ve kelimeye dokunup arama"),
-    "Close" to ("Bağla" to "Kapat"),
-    "Wiktionary Definition" to ("Wiktionary izahı" to "Wiktionary tanımı"),
-    "Save to Flashcards" to ("Kartlara əlavə et" to "Kartlara kaydet"),
-    "Loading German headlines…" to ("Alman xəbər başlıqları yüklənir…" to "Almanca başlıklar yükleniyor…"),
-    "0.8x Read" to ("0.8x sürətlə oxu" to "0.8x hızda oku"),
-    "AI evaluation online • Deterministic check offline" to ("Onlayn süni intellekt rəyi • oflayn sadə yoxlama" to "Çevrimiçi yapay zekâ değerlendirmesi • çevrimdışı temel kontrol"),
-    "Evaluate writing" to ("Yazını yoxla" to "Yazıyı değerlendir"),
-    "Recent submissions" to ("Son yazılar" to "Son gönderimler"),
-    "Stop" to ("Dayandır" to "Durdur"),
-    "Add API Key" to ("API açarı əlavə et" to "API anahtarı ekle"),
-    "Use Offline Tutor" to ("Oflayn müəllimi işlət" to "Çevrimdışı öğretmeni kullan"),
-    "Configure" to ("Tənzimlə" to "Yapılandır"),
-    "Models" to ("Modellər" to "Modeller"),
-    "Tutor is thinking..." to ("Müəllim düşünür..." to "Öğretmen düşünüyor..."),
-    "Turn Off Offline Mode" to ("Oflayn rejimi söndür" to "Çevrimdışı modu kapat"),
-    "API Settings" to ("API ayarları" to "API ayarları"),
-    "Open Downloads" to ("Yükləmələri aç" to "İndirilenleri aç"),
-    "Listen" to ("Dinlə" to "Dinle"),
-    "Next noun" to ("Növbəti isim" to "Sonraki isim"),
-    "Next verb" to ("Növbəti fel" to "Sonraki fiil"),
-    "Build the German sentence" to ("Alman cümləsini qur" to "Almanca cümleyi kur"),
-    "Tap words below in order…" to ("Aşağıdakı sözlərə sıra ilə toxun…" to "Aşağıdaki kelimelere sırayla dokun…"),
-    "Check order" to ("Sıranı yoxla" to "Sırayı kontrol et"),
-    "Next" to ("Növbəti" to "İleri"),
-    "Check for updates" to ("Yeniləməni yoxla" to "Güncellemeleri denetle"),
-)
+/** Language files: assets/i18n/<code>.json maps English text to its translation. */
+object Translations {
+    @Volatile private var appContext: Context? = null
+    private val tables = java.util.concurrent.ConcurrentHashMap<String, Map<String, String>>()
 
-/** Translation of a fixed English label. Unknown text is returned unchanged. */
+    fun init(context: Context) {
+        appContext = context.applicationContext
+    }
+
+    fun find(code: String, english: String): String? {
+        val context = appContext ?: return null
+        return tables.getOrPut(code) {
+            runCatching {
+                val json = JSONObject(context.assets.open("i18n/$code.json").bufferedReader().use { it.readText() })
+                json.keys().asSequence().associateWith { json.getString(it) }
+            }.getOrDefault(emptyMap())
+        }[english]
+    }
+}
+
+/** Translation of an English text. Missing entries stay in English. */
 @Composable
 fun tr(english: String): String {
-    val (az, turkish) = table[english] ?: return english
-    return pickLocalized(LocalSupportLanguage.current, english, az, turkish)
+    Translations.init(LocalContext.current)
+    return Translations.find(LocalSupportLanguage.current.code, english) ?: english
 }

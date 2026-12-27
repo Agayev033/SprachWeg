@@ -80,7 +80,7 @@ fun KompositaSplitterScreen(
                 OutlinedTextField(
                     value = input,
                     onValueChange = { input = it },
-                    label = { Text("Type or paste any German compound noun") },
+                    label = { Text(com.example.core.tr("Type or paste any German compound noun")) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().testTag("komposita_input"),
                 )
