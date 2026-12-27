@@ -84,7 +84,7 @@ fun MistakeNotebookScreen(
                 Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(selected = filter == "open", onClick = { filter = "open" }, label = { Text("To Review (${mistakes.count { !it.mastered }})") })
                     FilterChip(selected = filter == "mastered", onClick = { filter = "mastered" }, label = { Text("Mastered (${mistakes.count { it.mastered }})") })
-                    FilterChip(selected = filter == "all", onClick = { filter = "all" }, label = { Text("All (${mistakes.size})") })
+                    FilterChip(selected = filter == "all", onClick = { filter = "all" }, label = { Text(com.example.core.trf("All ({1})", mistakes.size)) })
                 }
             }
             if (shown.isEmpty()) {
@@ -116,8 +116,8 @@ fun MistakeNotebookScreen(
                                 }
                             }
                             Text(m.prompt, style = MaterialTheme.typography.titleSmall)
-                            Text("✗ You answered: ${m.wrongAnswer}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
-                            Text("✓ Correct: ${m.correctAnswer}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
+                            Text(com.example.core.trf("✗ You answered: {1}", m.wrongAnswer), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                            Text(com.example.core.trf("✓ Correct: {1}", m.correctAnswer), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
                             if (m.tip.isNotBlank()) {
                                 Text(m.tip, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }

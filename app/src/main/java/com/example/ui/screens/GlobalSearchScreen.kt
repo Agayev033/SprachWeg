@@ -165,8 +165,8 @@ fun GlobalSearchScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text(tool.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                                    Text(tool.subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                                    Text(com.example.core.tr(tool.title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                    Text(com.example.core.tr(tool.subtitle), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                                 }
                                 Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = "Open", modifier = Modifier.size(18.dp))
                             }
@@ -239,7 +239,7 @@ fun GlobalSearchScreen(
                 if (q.isNotBlank() && matchedTools.isEmpty() && matchedLessons.isEmpty() && matchedVocab.isEmpty() && matchedGrammar.isEmpty()) {
                     item {
                         Text(
-                            "No matches for \"$query\". Try searching a German word, CEFR level (A1–C2), or tool name.",
+                            com.example.core.trf("No matches for \"{1}\". Try searching a German word, CEFR level (A1–C2), or tool name.", query),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(top = 24.dp),

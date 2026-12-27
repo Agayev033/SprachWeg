@@ -227,7 +227,7 @@ fun AudiobookLibraryScreen(
                         EditorialCard(modifier = Modifier.fillMaxWidth(), onClick = { playTrack(tr) }) {
                             Row(modifier = Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                                Text(tr.title, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f), maxLines = 2)
+                                Text(com.example.core.tr(tr.title), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f), maxLines = 2)
                             }
                         }
                     }
@@ -257,8 +257,8 @@ fun AudiobookLibraryScreen(
             }
             item {
                 Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(selected = !showBookmarksOnly, onClick = { showBookmarksOnly = false }, label = { Text("All (${books.size})") })
-                    FilterChip(selected = showBookmarksOnly, onClick = { showBookmarksOnly = true }, label = { Text("Saved (${bookmarks.size})") })
+                    FilterChip(selected = !showBookmarksOnly, onClick = { showBookmarksOnly = false }, label = { Text(com.example.core.trf("All ({1})", books.size)) })
+                    FilterChip(selected = showBookmarksOnly, onClick = { showBookmarksOnly = true }, label = { Text(com.example.core.trf("Saved ({1})", bookmarks.size)) })
                     listOf("Märchen", "Kafka", "Goethe", "Storm", "Heine").forEach { tag ->
                         FilterChip(selected = query == tag, onClick = { query = tag; showBookmarksOnly = false; doSearch(tag) }, label = { Text(tag) })
                     }
@@ -303,7 +303,7 @@ fun AudiobookLibraryScreen(
                                 modifier = Modifier.size(56.dp).clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
                             )
                             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Text(book.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                Text(com.example.core.tr(book.title), style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                 Text(book.author, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                             }
                             IconButton(onClick = {

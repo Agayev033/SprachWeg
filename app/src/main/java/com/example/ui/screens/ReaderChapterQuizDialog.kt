@@ -101,11 +101,11 @@ fun ReaderChapterQuizDialog(
             if (questions.isEmpty()) {
                 Text(com.example.core.tr("Read a bit further to unlock comprehension questions from this page."), style = MaterialTheme.typography.bodySmall)
             } else if (qIdx >= questions.size) {
-                Text("You scored $score / ${questions.size} on this page!", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(com.example.core.trf("You scored {1} / {2} on this page!", score, questions.size), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             } else {
                 val q = questions[qIdx]
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Question ${qIdx + 1} / ${questions.size}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                    Text(com.example.core.trf("Question {1} / {2}", qIdx + 1, questions.size), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                     Text(q.prompt, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                     q.options.forEachIndexed { idx, opt ->
                         val bg = when {

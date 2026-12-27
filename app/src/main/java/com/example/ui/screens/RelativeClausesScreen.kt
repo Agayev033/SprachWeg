@@ -92,7 +92,7 @@ fun RelativeClausesScreen(
                     containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f),
                 ) {
                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Pick the Pronoun (${(idx % relativeQuizzes.size) + 1}/${relativeQuizzes.size})", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                        Text(com.example.core.trf("Pick the Pronoun ({1}/{2})", (idx % relativeQuizzes.size) + 1, relativeQuizzes.size), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                         Text(q.prompt, style = MaterialTheme.typography.headlineMedium)
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             q.options.forEachIndexed { i, opt ->

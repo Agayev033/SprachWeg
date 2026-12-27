@@ -133,7 +133,7 @@ fun UmlautTypingTestScreen(
                         Icon(Icons.Filled.Timer, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(40.dp))
                         Text(com.example.core.tr("Sprint Finished!"), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                         Text(
-                            "$wpm WPM · $completedCount sentences · $accuracyPct% exact capitalization & umlauts",
+                            com.example.core.trf("{1} WPM · {2} sentences · {3}% exact capitalization & umlauts", wpm, completedCount, accuracyPct),
                             style = MaterialTheme.typography.bodyMedium,
                             textAlign = TextAlign.Center,
                         )

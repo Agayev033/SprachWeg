@@ -150,12 +150,12 @@ fun ArticleGenderGameScreen(
                         Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
                             Icon(Icons.Filled.LocalFireDepartment, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text("Streak $streak", style = MaterialTheme.typography.titleSmall)
+                            Text(com.example.core.trf("Streak {1}", streak), style = MaterialTheme.typography.titleSmall)
                         }
                     }
                     Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f), modifier = Modifier.weight(1f)) {
                         Row(modifier = Modifier.padding(12.dp), horizontalArrangement = Arrangement.Center) {
-                            Text("Timer: ${timeLeft}s", style = MaterialTheme.typography.titleSmall)
+                            Text(com.example.core.trf("Timer: {1}s", timeLeft), style = MaterialTheme.typography.titleSmall)
                         }
                     }
                 }
@@ -166,7 +166,7 @@ fun ArticleGenderGameScreen(
                     EditorialCard(modifier = Modifier.fillMaxWidth(), containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)) {
                         Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Text(com.example.core.tr("Round Complete!"), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                            Text("Score: $score · Answered: $answered · Best streak: $bestStreak", style = MaterialTheme.typography.bodyMedium)
+                            Text(com.example.core.trf("Score: {1} · Answered: {2} · Best streak: {3}", score, answered, bestStreak), style = MaterialTheme.typography.bodyMedium)
                             Text(com.example.core.tr("Any missed nouns were saved to your Mistake Notebook."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Button(
                                 onClick = { score = 0; answered = 0; streak = 0; timeLeft = 60; lastResult = null; running = true },

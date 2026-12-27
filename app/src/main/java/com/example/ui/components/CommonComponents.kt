@@ -172,13 +172,13 @@ fun SubScreenHeader(
             }
             Column(modifier = Modifier.weight(1f).padding(horizontal = 4.dp)) {
                 Text(
-                    text = title,
+                    text = com.example.core.tr(title),
                     style = MaterialTheme.typography.headlineMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 if (!subtitle.isNullOrBlank()) {
                     Text(
-                        text = subtitle,
+                        text = com.example.core.tr(subtitle),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -236,7 +236,7 @@ fun SectionHeading(
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Text(
-            text = title,
+            text = com.example.core.tr(title),
             style = MaterialTheme.typography.headlineMedium,
             color = MaterialTheme.colorScheme.onBackground,
         )
@@ -282,10 +282,10 @@ fun EmptyStatePanel(
             )
         }
         Spacer(Modifier.height(14.dp))
-        Text(text = title, style = MaterialTheme.typography.headlineMedium)
+        Text(text = com.example.core.tr(title), style = MaterialTheme.typography.headlineMedium)
         Spacer(Modifier.height(4.dp))
         Text(
-            text = subtitle,
+            text = com.example.core.tr(subtitle),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

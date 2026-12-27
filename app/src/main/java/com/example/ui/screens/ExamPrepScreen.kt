@@ -249,7 +249,7 @@ fun ExamPrepScreen(
                         selected = timedMockMode,
                         onClick = { timedMockMode = true; resetSession() },
                         leadingIcon = { Icon(Icons.Filled.Timer, contentDescription = null, modifier = Modifier.size(16.dp)) },
-                        label = { Text("Timed Mock (${totalAllowedSec / 60}m)") },
+                        label = { Text(com.example.core.trf("Timed Mock ({1}m)", totalAllowedSec / 60)) },
                         modifier = Modifier.testTag("exam_mode_timed_chip"),
                     )
                     FilterChip(
@@ -413,7 +413,7 @@ fun ExamPrepScreen(
                                     color = MaterialTheme.colorScheme.primary,
                                 )
                                 Text(
-                                    "Score: $score / ${questions.size} ($pct%) · ${formatMmSs(elapsedSec)}",
+                                    com.example.core.trf("Score: {1} / {2} ({3}%) · {4}", score, questions.size, pct, formatMmSs(elapsedSec)),
                                     style = MaterialTheme.typography.titleMedium,
                                 )
                                 if (weakByLevel.isNotEmpty()) {
@@ -438,7 +438,7 @@ fun ExamPrepScreen(
                                         ) {
                                             Icon(Icons.Filled.Replay, contentDescription = null, modifier = Modifier.size(16.dp))
                                             Spacer(Modifier.width(6.dp))
-                                            Text("Retry ${missed.size} missed", maxLines = 1)
+                                            Text(com.example.core.trf("Retry {1} missed", missed.size), maxLines = 1)
                                         }
                                     }
                                     OutlinedButton(
@@ -473,8 +473,8 @@ fun ExamPrepScreen(
                     ) {
                         CefrBadge(link.level)
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(link.title, style = MaterialTheme.typography.titleSmall)
-                            Text(link.subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(com.example.core.tr(link.title), style = MaterialTheme.typography.titleSmall)
+                            Text(com.example.core.tr(link.subtitle), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = "Open official Goethe page", tint = MaterialTheme.colorScheme.primary)
                     }

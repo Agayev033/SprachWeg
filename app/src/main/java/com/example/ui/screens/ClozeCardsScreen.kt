@@ -155,7 +155,7 @@ fun ClozeCardsScreen(
                 modifier = Modifier.fillMaxWidth().height(8.dp),
             )
             Text(
-                "Card ${index + 1} of ${deck.size} · ${card.level}",
+                com.example.core.trf("Card {1} of {2} · {3}", index + 1, deck.size, card.level),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -182,7 +182,7 @@ fun ClozeCardsScreen(
                             shape = RoundedCornerShape(10.dp),
                         ) {
                             Text(
-                                "Hint: ${card.hint}",
+                                com.example.core.trf("Hint: {1}", card.hint),
                                 style = MaterialTheme.typography.bodySmall,
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                             )
@@ -195,7 +195,7 @@ fun ClozeCardsScreen(
                             shape = RoundedCornerShape(10.dp),
                         ) {
                             Text(
-                                "Missing word: ${card.missingWord}",
+                                com.example.core.trf("Missing word: {1}", card.missingWord),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.Bold,

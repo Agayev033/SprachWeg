@@ -171,7 +171,7 @@ fun StudyAnalyticsScreen(
                 EditorialCard(modifier = Modifier.fillMaxWidth().testTag("analytics_forecast_card")) {
                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(
-                            "Due today: ${forecastBuckets.firstOrNull() ?: 0} cards · Peak day: $maxBucket cards",
+                            com.example.core.trf("Due today: {1} cards · Peak day: {2} cards", forecastBuckets.firstOrNull() ?: 0, maxBucket),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

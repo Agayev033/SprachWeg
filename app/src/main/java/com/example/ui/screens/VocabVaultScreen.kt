@@ -92,7 +92,7 @@ fun VocabVaultScreen(
     if (noteTarget != null) {
         AlertDialog(
             onDismissRequest = { noteTarget = null },
-            title = { Text("Note · ${noteTarget!!.german}") },
+            title = { Text(com.example.core.trf("Note · {1}", noteTarget!!.german)) },
             text = {
                 OutlinedTextField(
                     value = noteDraft,
@@ -237,10 +237,10 @@ fun VocabVaultScreen(
                                 Text(v.verbForms, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.tertiary)
                             }
                             if (v.commonMistake.isNotBlank()) {
-                                Text("Note: ${v.commonMistake}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
+                                Text(com.example.core.trf("Note: {1}", v.commonMistake), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
                             }
                             if (v.personalNote.isNotBlank()) {
-                                Text("My note: ${v.personalNote}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                                Text(com.example.core.trf("My note: {1}", v.personalNote), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                             }
                             Row(
                                 modifier = Modifier.fillMaxWidth(),

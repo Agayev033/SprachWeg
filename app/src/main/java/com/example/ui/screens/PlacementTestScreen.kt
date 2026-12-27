@@ -162,10 +162,10 @@ fun PlacementTestScreen(
                         Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 CefrBadge(recommendedCode)
-                                Text("Recommended: $recommendedCode", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                                Text(com.example.core.trf("Recommended: {1}", recommendedCode), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                             }
                             Text(
-                                "You answered $correctCount of $maxQuestions accurately while stepping dynamically across A0–C2.",
+                                com.example.core.trf("You answered {1} of {2} accurately while stepping dynamically across A0–C2.", correctCount, maxQuestions),
                                 style = MaterialTheme.typography.bodyMedium,
                             )
                             Button(
@@ -174,7 +174,7 @@ fun PlacementTestScreen(
                                     onBack()
                                 },
                                 modifier = Modifier.fillMaxWidth().height(48.dp).testTag("placement_apply_btn"),
-                            ) { Text("Apply $recommendedCode to my profile") }
+                            ) { Text(com.example.core.trf("Apply {1} to my profile", recommendedCode)) }
                             OutlinedButton(
                                 onClick = {
                                     currentTier = 2; qCount = 0; correctCount = 0

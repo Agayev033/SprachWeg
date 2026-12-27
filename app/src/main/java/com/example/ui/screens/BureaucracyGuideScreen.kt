@@ -48,7 +48,7 @@ fun BureaucracyGuideScreen(onBack: () -> Unit) {
                     Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(t.term, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         Text(t.summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text("Needed: ${t.keyDoc}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                        Text(com.example.core.trf("Needed: {1}", t.keyDoc), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                     }
                 }
             }

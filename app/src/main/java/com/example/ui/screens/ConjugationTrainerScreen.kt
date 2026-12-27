@@ -156,7 +156,7 @@ fun ConjugationTrainerScreen(
                     FilterChip(
                         selected = showVerbLookup,
                         onClick = { showVerbLookup = true },
-                        label = { Text("Verb Tables (${coreVerbTables.size})") },
+                        label = { Text(com.example.core.trf("Verb Tables ({1})", coreVerbTables.size)) },
                         shape = RoundedCornerShape(50),
                         modifier = Modifier.testTag("conj_mode_tables"),
                     )

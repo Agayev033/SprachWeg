@@ -169,7 +169,7 @@ fun CustomDecksScreen(
         if (activeDeck != null && studyMode && activeDeck.cards.isNotEmpty()) {
             val card = activeDeck.cards[studyIdx % activeDeck.cards.size]
             Column(modifier = Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Text("Card ${(studyIdx % activeDeck.cards.size) + 1} / ${activeDeck.cards.size}", style = MaterialTheme.typography.labelLarge)
+                Text(com.example.core.trf("Card {1} / {2}", (studyIdx % activeDeck.cards.size) + 1, activeDeck.cards.size), style = MaterialTheme.typography.labelLarge)
                 EditorialCard(modifier = Modifier.fillMaxWidth(), onClick = { flipped = !flipped }) {
                     Column(modifier = Modifier.padding(28.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
@@ -220,7 +220,7 @@ fun CustomDecksScreen(
                             Row(modifier = Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(deck.name, style = MaterialTheme.typography.titleMedium)
-                                    Text("${deck.cards.size} cards", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(com.example.core.trf("{1} cards", deck.cards.size), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 IconButton(onClick = { persist(decks.filterNot { it.id == deck.id }) }) {
                                     Icon(Icons.Filled.DeleteOutline, contentDescription = "Delete deck")

@@ -516,7 +516,7 @@ fun DwCoursesScreen(
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 CefrBadge(entry.cefrLevel)
                                 Icon(Icons.Filled.Headphones, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(18.dp))
-                                Text(entry.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                                Text(com.example.core.tr(entry.title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                             }
                             Text(
                                 pickLocalized(support, entry.descriptionEn, entry.descriptionAz, entry.descriptionTr),
@@ -585,7 +585,7 @@ fun DwCoursesScreen(
                         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 CefrBadge(ch.cefrLevel)
-                                Text(ch.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                                Text(com.example.core.tr(ch.title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                             }
                             Text(ch.creator, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                             Text(
@@ -610,7 +610,7 @@ fun DwCoursesScreen(
                         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 CefrBadge(arch.cefrLevel)
-                                Text(arch.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                                Text(com.example.core.tr(arch.title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                             }
                             Text(
                                 pickLocalized(support, arch.descriptionEn, arch.descriptionAz, arch.descriptionTr),

@@ -734,7 +734,7 @@ fun GradedReaderScreen(
                     } else if (filteredDownloaded.isEmpty()) {
                         item {
                             Text(
-                                "No books marked '${shelfStatusFilter?.label.orEmpty()}' yet. Open any book and tap a Reading List chip at the top.",
+                                com.example.core.trf("No books marked '{1}' yet. Open any book and tap a Reading List chip at the top.", shelfStatusFilter?.label.orEmpty()),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -789,7 +789,7 @@ private fun BookCatalogCard(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Text(
-                        book.title,
+                        com.example.core.tr(book.title),
                         style = MaterialTheme.typography.titleMedium,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,

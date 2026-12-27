@@ -79,7 +79,7 @@ fun MinimalPairsScreen(
             item {
                 EditorialCard(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text("Pair ${(idx % minimalPairs.size) + 1} / ${minimalPairs.size}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                        Text(com.example.core.trf("Pair {1} / {2}", (idx % minimalPairs.size) + 1, minimalPairs.size), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                         Button(onClick = { onSpeak(mysteryWord, 0.85f) }, modifier = Modifier.fillMaxWidth().height(52.dp).testTag("pair_play_mystery")) {
                             Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = null, modifier = Modifier.size(20.dp))
                             Spacer(Modifier.width(8.dp))
@@ -118,12 +118,12 @@ fun MinimalPairsScreen(
                             }
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedButton(onClick = { onSpeak(pair.wordA, 0.8f) }, modifier = Modifier.weight(1f).height(48.dp)) { Text("Hear '${pair.wordA}'") }
-                            OutlinedButton(onClick = { onSpeak(pair.wordB, 0.8f) }, modifier = Modifier.weight(1f).height(48.dp)) { Text("Hear '${pair.wordB}'") }
+                            OutlinedButton(onClick = { onSpeak(pair.wordA, 0.8f) }, modifier = Modifier.weight(1f).height(48.dp)) { Text(com.example.core.trf("Hear '{1}'", pair.wordA)) }
+                            OutlinedButton(onClick = { onSpeak(pair.wordB, 0.8f) }, modifier = Modifier.weight(1f).height(48.dp)) { Text(com.example.core.trf("Hear '{1}'", pair.wordB)) }
                         }
                         if (picked >= 0) {
                             Surface(color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
-                                Text("Tip: ${pair.tip}", modifier = Modifier.padding(12.dp), style = MaterialTheme.typography.bodySmall)
+                                Text(com.example.core.trf("Tip: {1}", pair.tip), modifier = Modifier.padding(12.dp), style = MaterialTheme.typography.bodySmall)
                             }
                             Button(onClick = { idx++ }, modifier = Modifier.fillMaxWidth().height(48.dp)) { Text(com.example.core.tr("Next Minimal Pair →")) }
                         }

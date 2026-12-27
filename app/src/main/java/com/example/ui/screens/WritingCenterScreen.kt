@@ -98,7 +98,7 @@ fun WritingCenterScreen(
                         OutlinedTextField(
                             value = draft,
                             onValueChange = { draft = it },
-                            label = { Text("Your German text ($wordCount words)") },
+                            label = { Text(com.example.core.trf("Your German text ({1} words)", wordCount)) },
                             minLines = 5,
                             shape = RoundedCornerShape(12.dp),
                             modifier = Modifier.fillMaxWidth(),

@@ -34,3 +34,8 @@ fun tr(english: String): String {
     Translations.init(LocalContext.current)
     return Translations.find(LocalSupportLanguage.current.code, english) ?: english
 }
+
+/** Like [tr] for messages with values: "{1}", "{2}" are replaced in order. */
+@Composable
+fun trf(template: String, vararg values: Any?): String =
+    values.foldIndexed(tr(template)) { index, text, value -> text.replace("{${index + 1}}", value.toString()) }

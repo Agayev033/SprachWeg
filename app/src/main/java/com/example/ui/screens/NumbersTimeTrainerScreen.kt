@@ -104,7 +104,7 @@ fun NumbersTimeTrainerScreen(
             item {
                 EditorialCard(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text("${drill.category} · Listen carefully", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                        Text(com.example.core.trf("{1} · Listen carefully", drill.category), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Button(onClick = { onSpeak(drill.spokenDe, 0.95f) }, modifier = Modifier.weight(1f).height(48.dp).testTag("num_play_btn")) {
                                 Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -150,7 +150,7 @@ fun NumbersTimeTrainerScreen(
                         }
                         if (picked >= 0) {
                             Surface(color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
-                                Text("Spoken: \"${drill.spokenDe}\" — ${drill.tip}", modifier = Modifier.padding(12.dp), style = MaterialTheme.typography.bodySmall)
+                                Text(com.example.core.trf("Spoken: \"{1}\" — {2}", drill.spokenDe, drill.tip), modifier = Modifier.padding(12.dp), style = MaterialTheme.typography.bodySmall)
                             }
                             Button(onClick = { idx++; picked = -1 }, modifier = Modifier.fillMaxWidth().height(48.dp)) {
                                 Text(com.example.core.tr("Next Drill →"))

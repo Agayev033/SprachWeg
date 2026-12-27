@@ -302,7 +302,7 @@ fun VideoCatalogScreen(
                                     modifier = Modifier.size(22.dp),
                                 )
                                 Text(
-                                    item.title,
+                                    com.example.core.tr(item.title),
                                     style = MaterialTheme.typography.titleMedium,
                                     modifier = Modifier.weight(1f),
                                 )
@@ -445,7 +445,7 @@ fun VideoCatalogScreen(
                             ) {
                                 CefrBadge(entry.cefrLevel)
                                 Icon(Icons.Filled.Headphones, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(18.dp))
-                                Text(entry.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                                Text(com.example.core.tr(entry.title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                             }
                             Text(
                                 pickLocalized(support, entry.descriptionEn, entry.descriptionAz, entry.descriptionTr),
@@ -617,7 +617,7 @@ private fun ExternalVideoCard(
             ) {
                 CefrBadge(cefr)
                 Icon(Icons.Filled.OndemandVideo, contentDescription = null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(18.dp))
-                Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                Text(com.example.core.tr(title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
             }
             Text(creator, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
             Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

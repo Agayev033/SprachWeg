@@ -170,7 +170,7 @@ private fun Cards(file: File) {
             Text(if (flipped) cards[index].second else cards[index].first, style = MaterialTheme.typography.headlineMedium)
         }
     }
-    Button(onClick = { index = (index + 1) % cards.size; flipped = false }) { Text("Next (${index + 1}/${cards.size})") }
+    Button(onClick = { index = (index + 1) % cards.size; flipped = false }) { Text(com.example.core.trf("Next ({1}/{2})", index + 1, cards.size)) }
 }
 
 /** A file inside an en, az or tr folder is only for that language; others are for everyone. */

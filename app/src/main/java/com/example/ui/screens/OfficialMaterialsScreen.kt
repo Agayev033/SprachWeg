@@ -228,7 +228,7 @@ fun OfficialMaterialsScreen(initialUrl: String?, onBack: () -> Unit, onPlayMedia
         TextButton(onClick = onBack) { Text(com.example.core.tr("← Back")) }
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
             SOURCES.forEach {
-                FilterChip(selected = it == source, onClick = { source = it }, label = { Text(it.title) })
+                FilterChip(selected = it == source, onClick = { source = it }, label = { Text(com.example.core.tr(it.title)) })
                 Spacer(Modifier.width(8.dp))
             }
         }
@@ -272,7 +272,7 @@ fun OfficialMaterialsScreen(initialUrl: String?, onBack: () -> Unit, onPlayMedia
                 val saved = remember(item.url, version, percent) { file.exists() }
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
-                        Text(item.title, style = MaterialTheme.typography.titleMedium)
+                        Text(com.example.core.tr(item.title), style = MaterialTheme.typography.titleMedium)
                         if (item.description.isNotBlank()) Text(item.description, maxLines = 4)
                         Row {
                             Button(

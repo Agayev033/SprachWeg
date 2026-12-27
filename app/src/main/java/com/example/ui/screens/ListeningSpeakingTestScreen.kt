@@ -346,7 +346,7 @@ fun ListeningSpeakingTestScreen(
                                     Text(pickLocalized(supportLang, "Play Audio", "Səsi oxut", "Sesi Oynat"))
                                 }
                                 Text(
-                                    "Played ${playCounts[item.id] ?: 0}x",
+                                    com.example.core.trf("Played {1}x", playCounts[item.id] ?: 0),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -470,7 +470,7 @@ fun ListeningSpeakingTestScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                             Text(item.targetDe, style = MaterialTheme.typography.headlineSmall)
-                            Text("Tip: ${item.focusTip}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary)
+                            Text(com.example.core.trf("Tip: {1}", item.focusTip), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary)
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 OutlinedButton(
                                     onClick = { onSpeak(item.targetDe, 0.85f) },
@@ -543,7 +543,7 @@ fun ListeningSpeakingTestScreen(
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text("Speaking Score: $itemScore%", style = MaterialTheme.typography.titleMedium)
+                                Text(com.example.core.trf("Speaking Score: {1}%", itemScore), style = MaterialTheme.typography.titleMedium)
                                 Text(speakingFeedback[item.id].orEmpty(), style = MaterialTheme.typography.bodySmall)
                             }
                         }
@@ -612,11 +612,11 @@ fun ListeningSpeakingTestScreen(
                                 }
                             }
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text("Listening (Hören): $listenPct%", style = MaterialTheme.typography.bodyMedium)
+                                Text(com.example.core.trf("Listening (Hören): {1}%", listenPct), style = MaterialTheme.typography.bodyMedium)
                                 LinearProgressIndicator(progress = { listenPct / 100f }, modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)))
                             }
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text("Speaking (Sprechen): $speakPct%", style = MaterialTheme.typography.bodyMedium)
+                                Text(com.example.core.trf("Speaking (Sprechen): {1}%", speakPct), style = MaterialTheme.typography.bodyMedium)
                                 LinearProgressIndicator(progress = { speakPct / 100f }, modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)))
                             }
                             Text(
@@ -638,11 +638,11 @@ fun ListeningSpeakingTestScreen(
                         EditorialCard(modifier = Modifier.fillMaxWidth()) {
                             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                    Text("Listening · ${li.titleEn}", style = MaterialTheme.typography.labelLarge)
+                                    Text(com.example.core.trf("Listening · {1}", li.titleEn), style = MaterialTheme.typography.labelLarge)
                                     Text(if (ok) "✓ Correct" else "✗ Review", color = if (ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelLarge)
                                 }
                                 Text(li.audioDe, style = MaterialTheme.typography.bodySmall)
-                                Text("Answer: ${li.options[li.correctIndex]}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                                Text(com.example.core.trf("Answer: {1}", li.options[li.correctIndex]), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                             }
                         }
                     }
@@ -659,7 +659,7 @@ fun ListeningSpeakingTestScreen(
                                 }
                                 Text(si.targetDe, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium)
                                 if (!speakingInputs[si.id].isNullOrBlank()) {
-                                    Text("You: ${speakingInputs[si.id]}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(com.example.core.trf("You: {1}", speakingInputs[si.id]), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
                         }

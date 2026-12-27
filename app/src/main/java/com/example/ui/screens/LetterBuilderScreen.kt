@@ -137,7 +137,7 @@ fun LetterBuilderScreen(
                         FilterChip(
                             selected = activeTemplate.id == tpl.id,
                             onClick = { activeTemplate = tpl; copiedMsg = false },
-                            label = { Text(tpl.title) },
+                            label = { Text(com.example.core.tr(tpl.title)) },
                             modifier = Modifier.heightIn(min = 48.dp).testTag("letter_tpl_${tpl.id}"),
                         )
                     }
@@ -181,7 +181,7 @@ fun LetterBuilderScreen(
                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(assembled, style = MaterialTheme.typography.bodyMedium)
                         Text(
-                            "Tip: ${activeTemplate.tip}",
+                            com.example.core.trf("Tip: {1}", activeTemplate.tip),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.Medium,

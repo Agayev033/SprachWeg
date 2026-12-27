@@ -198,9 +198,9 @@ fun CultureTipsScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             Icon(Icons.Filled.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
-                            Text("TIP OF THE DAY · ${tipOfDay.category.uppercase()}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                            Text(com.example.core.trf("TIP OF THE DAY · {1}", tipOfDay.category.uppercase()), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                         }
-                        Text(tipOfDay.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                        Text(com.example.core.tr(tipOfDay.title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                         Text(tipOfDay.summary, style = MaterialTheme.typography.bodyMedium)
                         Surface(
                             color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
@@ -270,10 +270,10 @@ fun CultureTipsScreen(
                                 Text(tip.category, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)
                             }
                         }
-                        Text(tip.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        Text(com.example.core.tr(tip.title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                         Text(tip.summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(
-                            "Pro tip: ${tip.etiquetteDo}",
+                            com.example.core.trf("Pro tip: {1}", tip.etiquetteDo),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.primary,
                         )

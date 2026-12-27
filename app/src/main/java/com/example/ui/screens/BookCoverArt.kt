@@ -86,7 +86,7 @@ fun BookCoverWithLevelBadge(
             ) {
                 Spacer(Modifier.height(14.dp))
                 Text(
-                    text = title,
+                    text = com.example.core.tr(title),
                     color = Color.White,
                     fontSize = 10.sp,
                     lineHeight = 12.sp,

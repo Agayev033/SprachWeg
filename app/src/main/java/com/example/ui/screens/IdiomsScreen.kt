@@ -58,8 +58,8 @@ fun IdiomsScreen(
                     Row(modifier = Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Text(item.phrase, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                            Text("Lit: ${item.literal}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text("Means: ${item.meaning}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                            Text(com.example.core.trf("Lit: {1}", item.literal), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(com.example.core.trf("Means: {1}", item.meaning), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                         }
                         IconButton(onClick = { onSpeak(item.phrase) }) {
                             Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = "Speak idiom")

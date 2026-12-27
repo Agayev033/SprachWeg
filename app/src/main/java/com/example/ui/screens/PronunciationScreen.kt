@@ -536,7 +536,7 @@ fun PronunciationScreen(
                             Text(com.example.core.tr("Evaluation breakdown"), style = MaterialTheme.typography.titleLarge)
                             ScoreBar("Word recognition (STT)", report.wordRecognitionPercent)
                             ScoreBar("Character alignment", report.charAlignmentPercent)
-                            Text("Captured: \"${report.recognizedText}\"", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(com.example.core.trf("Captured: \"{1}\"", report.recognizedText), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             if (report.focusSoundsDetected.isNotEmpty()) {
                                 Text("Focus sounds: ${report.focusSoundsDetected.joinToString(" · ")}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                             }

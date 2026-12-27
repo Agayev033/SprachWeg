@@ -357,7 +357,7 @@ fun ProfileSettingsScreen(
                         color = MaterialTheme.colorScheme.onBackground,
                     )
                     Text(
-                        text = "${settings.currentLevel.code} · ${streakDays}d streak · $completedLessons/${lessons.size} lessons",
+                        text = com.example.core.trf("{1} · {2}d streak · {3}/{4} lessons", settings.currentLevel.code, streakDays, completedLessons, lessons.size),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -495,7 +495,7 @@ fun ProfileSettingsScreen(
                                         style = MaterialTheme.typography.titleSmall,
                                     )
                                     Text(
-                                        "${draftGoalMin.roundToInt()} min / day",
+                                        com.example.core.trf("{1} min / day", draftGoalMin.roundToInt()),
                                         style = MaterialTheme.typography.labelLarge,
                                         color = MaterialTheme.colorScheme.primary,
                                     )
@@ -615,7 +615,7 @@ fun ProfileSettingsScreen(
                             ) {
                                 Icon(Icons.Filled.RestartAlt, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text("Reset to default folder ($activeFolderLabel)")
+                                Text(com.example.core.trf("Reset to default folder ({1})", activeFolderLabel))
                             }
                         }
                     }
@@ -815,7 +815,7 @@ fun ProfileSettingsScreen(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text("Weekly Streak Freeze", style = MaterialTheme.typography.titleMedium)
                                 Text(
-                                    "${streakFreeze.freezesRemaining} left this week",
+                                    com.example.core.trf("{1} left this week", streakFreeze.freezesRemaining),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -914,7 +914,7 @@ private fun WarmSettingsGroup(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
-            text = title,
+            text = com.example.core.tr(title),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(start = 6.dp),
@@ -1013,8 +1013,8 @@ private fun SettingsActionRow(
             Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(19.dp))
         }
         Column(modifier = Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+            Text(com.example.core.tr(title), style = MaterialTheme.typography.titleMedium)
+            Text(com.example.core.tr(subtitle), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
         }
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.outline)
     }
@@ -1046,8 +1046,8 @@ private fun SettingsToggleRow(
             Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
         }
         Column(modifier = Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge)
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(com.example.core.tr(title), style = MaterialTheme.typography.bodyLarge)
+            Text(com.example.core.tr(subtitle), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Switch(checked = checked, onCheckedChange = onCheckedChange)
     }
@@ -1079,8 +1079,8 @@ private fun SettingsExpandableRow(
             Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
         }
         Column(modifier = Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge)
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(com.example.core.tr(title), style = MaterialTheme.typography.bodyLarge)
+            Text(com.example.core.tr(subtitle), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Icon(
             imageVector = if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
@@ -1170,7 +1170,7 @@ private fun SimpleOptionDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(title, style = MaterialTheme.typography.headlineMedium) },
+        title = { Text(com.example.core.tr(title), style = MaterialTheme.typography.headlineMedium) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 options.forEachIndexed { idx, (label, isSelected) ->

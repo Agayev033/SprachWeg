@@ -110,8 +110,8 @@ fun DailyQuestsAndPathScreen(
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             Icon(Icons.Filled.EmojiEvents, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(30.dp))
                             Column(modifier = Modifier.weight(1f)) {
-                                Text("${rank.title} · Level ${rank.levelNumber}", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                                Text("$totalXp total XP · ${rank.currentLevelXp}/${rank.nextLevelXp} to next level", style = MaterialTheme.typography.bodySmall)
+                                Text(com.example.core.trf("{1} · Level {2}", rank.title, rank.levelNumber), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                                Text(com.example.core.trf("{1} total XP · {2}/{3} to next level", totalXp, rank.currentLevelXp, rank.nextLevelXp), style = MaterialTheme.typography.bodySmall)
                             }
                         }
                         LinearProgressIndicator(
@@ -134,8 +134,8 @@ fun DailyQuestsAndPathScreen(
                             Text("$readiness%", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         }
                         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text("$targetLevelCode Exam Readiness", style = MaterialTheme.typography.titleMedium)
-                            Text("Lessons: $completedLessons/${lessons.size} · Mastered cards: $masteredCards", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(com.example.core.trf("{1} Exam Readiness", targetLevelCode), style = MaterialTheme.typography.titleMedium)
+                            Text(com.example.core.trf("Lessons: {1}/{2} · Mastered cards: {3}", completedLessons, lessons.size, masteredCards), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Text("Avg exam: ${if (examAttempts.isEmpty()) "—" else "$avgExamPct%"} · Writing checks: ${writingSubmissions.size}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
@@ -148,7 +148,7 @@ fun DailyQuestsAndPathScreen(
                 EditorialCard(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(q.title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                            Text(com.example.core.tr(q.title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
                             Text("+${q.xpReward} XP", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                         }
                         LinearProgressIndicator(
@@ -187,7 +187,7 @@ fun DailyQuestsAndPathScreen(
                     }
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp)) {
                         CefrBadge(level)
-                        Text("$level Path ($done/${unitLessons.size})", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                        Text(com.example.core.trf("{1} Path ({2}/{3})", level, done, unitLessons.size), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                         Icon(Icons.Filled.WorkspacePremium, contentDescription = null, tint = crownTier.second, modifier = Modifier.size(18.dp))
                         Text(crownTier.first, style = MaterialTheme.typography.labelSmall, color = crownTier.second)
                     }

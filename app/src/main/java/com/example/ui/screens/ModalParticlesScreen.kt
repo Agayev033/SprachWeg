@@ -67,10 +67,10 @@ fun ModalParticlesScreen(
                         Text(p.vibe, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium)
                         Surface(color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f), shape = RoundedCornerShape(14.dp)) {
                             Column(modifier = Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text("Blunt: ${p.plainSentence}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(com.example.core.trf("Blunt: {1}", p.plainSentence), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(
-                                        "Natural: ${p.naturalSentence}",
+                                        com.example.core.trf("Natural: {1}", p.naturalSentence),
                                         style = MaterialTheme.typography.titleSmall,
                                         color = MaterialTheme.colorScheme.tertiary,
                                         modifier = Modifier.weight(1f),

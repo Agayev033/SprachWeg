@@ -225,7 +225,7 @@ fun GermanNewsScreen(
                                     Text(item.pubDate, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
-                            Text(item.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                            Text(com.example.core.tr(item.title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 item.summary.split(Regex("\\s+")).filter { it.isNotBlank() }.take(70).forEach { token ->
                                     val clean = token.trim(',', '.', '!', '?', ';', ':', '"', '„', '“', '(', ')')

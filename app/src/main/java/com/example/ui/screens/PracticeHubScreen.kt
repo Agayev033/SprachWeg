@@ -428,7 +428,7 @@ fun PracticeHubScreen(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(tr(entry.title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                         Text(
-                            entry.subtitle,
+                            com.example.core.tr(entry.subtitle),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,

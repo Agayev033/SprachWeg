@@ -378,7 +378,7 @@ fun BookReaderView(
                 }
                 if (readingStats.wpm > 0) {
                     Text(
-                        "~${readingStats.wpm} WPM · ${readingStats.wordsSaved} saved",
+                        com.example.core.trf("~{1} WPM · {2} saved", readingStats.wpm, readingStats.wordsSaved),
                         style = MaterialTheme.typography.labelSmall,
                         color = readerTextColor.copy(alpha = 0.72f),
                         modifier = Modifier.padding(start = 6.dp),
@@ -591,7 +591,7 @@ fun BookReaderView(
                     Text(com.example.core.tr("Prev"))
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("Page ${pageIndex + 1} / ${pages.size}", style = MaterialTheme.typography.labelLarge, color = readerTextColor)
+                    Text(com.example.core.trf("Page {1} / {2}", pageIndex + 1, pages.size), style = MaterialTheme.typography.labelLarge, color = readerTextColor)
                     if (bookmarkedPage >= 0 && bookmarkedPage != pageIndex) {
                         TextButton(onClick = { pageIndex = bookmarkedPage.coerceIn(0, pages.lastIndex) }) {
                             Text("Go to ★ p.${bookmarkedPage + 1}", style = MaterialTheme.typography.labelSmall)

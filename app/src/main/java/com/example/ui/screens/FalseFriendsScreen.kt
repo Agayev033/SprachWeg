@@ -93,8 +93,8 @@ fun FalseFriendsScreen(
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
                                 )
                             }
-                            Text("Actually means: ${item.realMeaning}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                            Text("Use instead: ${item.trueGermanForLookalike}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                            Text(com.example.core.trf("Actually means: {1}", item.realMeaning), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                            Text(com.example.core.trf("Use instead: {1}", item.trueGermanForLookalike), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                             Text("\"${item.exampleDe}\"", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         IconButton(onClick = { onSpeak(item.exampleDe) }) {

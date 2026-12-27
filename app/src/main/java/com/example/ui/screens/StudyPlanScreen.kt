@@ -167,7 +167,7 @@ fun StudyPlanScreen(
                                         plan = next
                                         LearnerGamificationStore.saveStudyPlan(prefs, next)
                                     },
-                                    label = { Text("$days days") },
+                                    label = { Text(com.example.core.trf("{1} days", days)) },
                                     modifier = Modifier.heightIn(min = 48.dp).testTag("plan_days_$days"),
                                 )
                             }
@@ -190,7 +190,7 @@ fun StudyPlanScreen(
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Icon(Icons.Filled.EventAvailable, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                             Text(
-                                "${plan.targetBoard} ${plan.targetLevel} · ${plan.targetDays}-Day Pace",
+                                com.example.core.trf("{1} {2} · {3}-Day Pace", plan.targetBoard, plan.targetLevel, plan.targetDays),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                             )
@@ -248,7 +248,7 @@ fun StudyPlanScreen(
                             onCheckedChange = null,
                         )
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(task.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                            Text(com.example.core.tr(task.title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                             Text(
                                 task.detail,
                                 style = MaterialTheme.typography.bodySmall,

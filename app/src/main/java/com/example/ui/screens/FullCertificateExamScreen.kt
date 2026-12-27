@@ -253,7 +253,7 @@ fun FullCertificateExamScreen(
                                         phase = 1
                                     },
                                     modifier = Modifier.fillMaxWidth().height(48.dp).testTag("cert_exam_start_btn"),
-                                ) { Text("Start $selectedLevel Mock Exam") }
+                                ) { Text(com.example.core.trf("Start {1} Mock Exam", selectedLevel)) }
                             }
                         }
                     }
@@ -327,7 +327,7 @@ fun FullCertificateExamScreen(
                                 Text(com.example.core.tr("3 · Schreiben (Writing — 25%)"), style = MaterialTheme.typography.titleMedium)
                             }
                             Text(writeItem.promptEn, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
-                            Text("Starter: ${writeItem.hintDe}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(com.example.core.trf("Starter: {1}", writeItem.hintDe), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             OutlinedTextField(
                                 value = writtenText,
                                 onValueChange = { writtenText = it },
@@ -352,7 +352,7 @@ fun FullCertificateExamScreen(
                             Surface(color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
                                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                     Text(speakItem.targetDe, style = MaterialTheme.typography.titleMedium)
-                                    Text("Tip: ${speakItem.focusTip}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(com.example.core.trf("Tip: {1}", speakItem.focusTip), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -409,7 +409,7 @@ fun FullCertificateExamScreen(
                                             if (passed) "Certificate Passed — $selectedLevel" else "Keep Practicing — $selectedLevel",
                                             style = MaterialTheme.typography.titleLarge,
                                         )
-                                        Text("Overall score: $total% · Saved to Profile", style = MaterialTheme.typography.bodySmall)
+                                        Text(com.example.core.trf("Overall score: {1}% · Saved to Profile", total), style = MaterialTheme.typography.bodySmall)
                                     }
                                 }
                                 listOf(
@@ -426,8 +426,8 @@ fun FullCertificateExamScreen(
                                         LinearProgressIndicator(progress = { pct / 100f }, modifier = Modifier.fillMaxWidth())
                                     }
                                 }
-                                Text("Writing note: $writeFeedback", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                Text("Speaking note: $speakFeedback", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(com.example.core.trf("Writing note: {1}", writeFeedback), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(com.example.core.trf("Speaking note: {1}", speakFeedback), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                     }
@@ -442,7 +442,7 @@ fun FullCertificateExamScreen(
                                 }
                                 if (readPct < 60) {
                                     OutlinedButton(onClick = onOpenReader, modifier = Modifier.fillMaxWidth().height(48.dp)) {
-                                        Text("Read Tiered $selectedLevel Books")
+                                        Text(com.example.core.trf("Read Tiered {1} Books", selectedLevel))
                                     }
                                 }
                                 if (writePct < 60) {

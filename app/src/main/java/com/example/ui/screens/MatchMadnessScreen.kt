@@ -139,7 +139,7 @@ fun MatchMadnessScreen(
                     EditorialCard(modifier = Modifier.fillMaxWidth(), containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)) {
                         Column(modifier = Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(com.example.core.tr("Blitz Complete!"), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                            Text("Final Score: $score · +${(score / 10).coerceAtLeast(10)} XP earned", style = MaterialTheme.typography.bodyLarge)
+                            Text(com.example.core.trf("Final Score: {1} · +{2} XP earned", score, (score / 10).coerceAtLeast(10)), style = MaterialTheme.typography.bodyLarge)
                             Button(
                                 onClick = { score = 0; combo = 0; round++; timeLeft = 90; running = true },
                                 modifier = Modifier.fillMaxWidth().height(48.dp),

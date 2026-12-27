@@ -28,7 +28,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+@org.junit.runner.RunWith(org.robolectric.RobolectricTestRunner::class)
 class SprachWegDomainTest {
+    // Interface strings are read from the language files.
+    @org.junit.Before
+    fun loadTranslations() =
+        com.example.core.Translations.init(org.robolectric.RuntimeEnvironment.getApplication())
+
 
     private val sampleCard = FlashcardEntity(
         id = "fc_test",

@@ -156,7 +156,7 @@ fun BranchingStoryScreen(
             item {
                 Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     adventures.forEachIndexed { i, adv ->
-                        FilterChip(selected = storyIdx == i, onClick = { storyIdx = i }, label = { Text(adv.title) })
+                        FilterChip(selected = storyIdx == i, onClick = { storyIdx = i }, label = { Text(com.example.core.tr(adv.title)) })
                     }
                 }
             }

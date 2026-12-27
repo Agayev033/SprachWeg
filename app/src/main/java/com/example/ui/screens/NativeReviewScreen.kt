@@ -265,7 +265,7 @@ fun NativeReviewScreen(
                     onClick = { inputText = sample },
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("native_load_sample_btn"),
                 ) {
-                    Text("Load ${selectedLevel.code} Sample Sentence")
+                    Text(com.example.core.trf("Load {1} Sample Sentence", selectedLevel.code))
                 }
             }
 

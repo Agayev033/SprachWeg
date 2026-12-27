@@ -253,9 +253,9 @@ fun TopicSprintsScreen(
                                 }
                             }
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(item.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                                Text(com.example.core.tr(item.title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                                 Text(
-                                    "${item.words.size} core words · color-coded der/die/das",
+                                    com.example.core.trf("{1} core words · color-coded der/die/das", item.words.size),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -341,7 +341,7 @@ fun TopicSprintsScreen(
                     ) {
                         Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(44.dp))
                         Text(com.example.core.tr("Sprint Complete!"), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                        Text("You nailed $score out of $answered words.", style = MaterialTheme.typography.bodyMedium)
+                        Text(com.example.core.trf("You nailed {1} out of {2} words.", score, answered), style = MaterialTheme.typography.bodyMedium)
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             OutlinedButton(
                                 onClick = { activePack = null },
@@ -466,7 +466,7 @@ fun TopicSprintsScreen(
                 ) {
                     Icon(Icons.Filled.Bolt, contentDescription = null, tint = accent, modifier = Modifier.size(16.dp))
                     Text(
-                        "Word ${wordIndex + 1} of ${pack.words.size}",
+                        com.example.core.trf("Word {1} of {2}", wordIndex + 1, pack.words.size),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

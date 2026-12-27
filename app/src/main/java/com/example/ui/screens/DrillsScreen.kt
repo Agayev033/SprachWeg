@@ -218,7 +218,7 @@ fun DrillsScreen(
                             Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                     CefrBadge(current.cefrLevel)
-                                    Text("Score: $articleScore/$articleAttempts · Streak: $articleStreak", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                                    Text(com.example.core.trf("Score: {1}/{2} · Streak: {3}", articleScore, articleAttempts, articleStreak), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                                 }
                                 Text(
                                     text = if (chosenArticle != null) "${current.article} ${current.german}" else "___ ${current.german}",
@@ -230,7 +230,7 @@ fun DrillsScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                                 if (current.plural.isNotBlank()) {
-                                    Text("Plural: die ${current.plural}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(com.example.core.trf("Plural: die {1}", current.plural), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                     listOf(
@@ -327,7 +327,7 @@ fun DrillsScreen(
                         item {
                             EditorialCard(modifier = Modifier.fillMaxWidth()) {
                                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                    Text("$selectedTense quiz · ${v.infinitive}", style = MaterialTheme.typography.titleLarge)
+                                    Text(com.example.core.trf("{1} quiz · {2}", selectedTense, v.infinitive), style = MaterialTheme.typography.titleLarge)
                                     Text(pickLocalized(supportLanguage, v.meaningEn, v.meaningAz, v.meaningTr), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     options.forEach { opt ->
                                         val selected = verbAnswerPicked == opt

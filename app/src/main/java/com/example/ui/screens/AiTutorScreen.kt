@@ -463,7 +463,7 @@ fun AiTutorScreen(
                             tint = MaterialTheme.colorScheme.onErrorContainer,
                         )
                         Text(
-                            text = "No API key saved for ${settings.preferredAiProvider.displayName}. Add your key to start chatting, or switch to Gemini (Built-in) / Offline Rule Tutor.",
+                            text = com.example.core.trf("No API key saved for {1}. Add your key to start chatting, or switch to Gemini (Built-in) / Offline Rule Tutor.", settings.preferredAiProvider.displayName),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onErrorContainer,
                             modifier = Modifier.weight(1f),
@@ -507,7 +507,7 @@ fun AiTutorScreen(
                         tint = MaterialTheme.colorScheme.onSecondaryContainer,
                     )
                     Text(
-                        text = "Local endpoint configured ($activeBaseUrl) — no API key needed.",
+                        text = com.example.core.trf("Local endpoint configured ({1}) — no API key needed.", activeBaseUrl),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSecondaryContainer,
                         modifier = Modifier.weight(1f),

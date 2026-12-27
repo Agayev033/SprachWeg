@@ -219,11 +219,11 @@ fun DownloadsStorageScreen(
                             Text(tr("Local storage & download folder"), style = MaterialTheme.typography.titleMedium)
                         }
                         Text(
-                            "Database: ${formatBytes(storage.dbBytes)}  •  GGUF models: ${formatBytes(storage.ggufBytes)}  •  Packs & Media: ${formatBytes(storage.otherMediaBytes)}",
+                            com.example.core.trf("Database: {1}  •  GGUF models: {2}  •  Packs & Media: {3}", formatBytes(storage.dbBytes), formatBytes(storage.ggufBytes), formatBytes(storage.otherMediaBytes)),
                             style = MaterialTheme.typography.bodySmall,
                         )
                         Text(
-                            "Device free space: ${formatBytes(storage.freeDeviceBytes)}",
+                            com.example.core.trf("Device free space: {1}", formatBytes(storage.freeDeviceBytes)),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -551,14 +551,14 @@ fun DownloadsStorageScreen(
                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             CefrBadge(item.cefrLevel.ifBlank { "Pack" })
-                            Text(item.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                            Text(com.example.core.tr(item.title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                             if (canDelete) {
                                 IconButton(onClick = { onDelete(item.id) }) {
                                     Icon(Icons.Filled.DeleteOutline, contentDescription = strings.deleteLabel)
                                 }
                             }
                         }
-                        Text(item.subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(com.example.core.tr(item.subtitle), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         if (item.ramHint.isNotBlank()) {
                             Text(item.ramHint, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                         }

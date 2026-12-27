@@ -94,7 +94,7 @@ fun ReflexiveVerbsScreen(
                     containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f),
                 ) {
                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Quick Check (${(idx % reflexiveQuizzes.size) + 1}/${reflexiveQuizzes.size})", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                        Text(com.example.core.trf("Quick Check ({1}/{2})", (idx % reflexiveQuizzes.size) + 1, reflexiveQuizzes.size), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                         Text(q.sentence, style = MaterialTheme.typography.headlineMedium)
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             q.options.forEachIndexed { i, opt ->

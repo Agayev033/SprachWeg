@@ -75,9 +75,10 @@ fun pickLocalized(
     az: String,
     tr: String,
 ): String = Translations.find(lang.code, en) ?: when (lang) {
-    SupportLanguage.EN -> en
     SupportLanguage.AZ -> az
     SupportLanguage.TR -> tr
+    // English, and any new language whose file lacks this entry.
+    else -> en
 }
 
 fun pickUiLocalized(

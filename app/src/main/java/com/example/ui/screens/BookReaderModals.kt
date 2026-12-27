@@ -138,7 +138,7 @@ fun ReaderTocDialog(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
-                                entry.title,
+                                com.example.core.tr(entry.title),
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = if (entry.pageIndex == currentPage) FontWeight.Bold else FontWeight.Normal,
                                 color = if (entry.pageIndex == currentPage) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
@@ -179,7 +179,7 @@ fun ReaderInBookSearchDialog(
                     modifier = Modifier.fillMaxWidth(),
                 )
                 if (query.length >= 2) {
-                    Text("${matches.size} page(s) matched", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                    Text(com.example.core.trf("{1} page(s) matched", matches.size), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                 }
                 LazyColumn(modifier = Modifier.heightIn(max = 260.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     items(matches) { (pageIdx, snippet) ->
@@ -229,7 +229,7 @@ fun ReaderHighlightsDialog(
                                     Text("Page ${h.pageIndex + 1}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                                     Text("“${h.quote.take(160)}”", style = MaterialTheme.typography.bodySmall)
                                     if (h.note.isNotBlank()) {
-                                        Text("Note: ${h.note}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Text(com.example.core.trf("Note: {1}", h.note), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                 }
                                 IconButton(onClick = { onDelete(h.id) }) {

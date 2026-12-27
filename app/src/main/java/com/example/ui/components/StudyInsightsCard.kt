@@ -63,7 +63,7 @@ fun StudyInsightsCard(
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(com.example.core.tr("28-Day Study Heatmap"), style = MaterialTheme.typography.titleMedium)
-                Text("$totalMinutes28 min total", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                Text(com.example.core.trf("{1} min total", totalMinutes28), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
             }
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 last28Days.chunked(7).forEach { week ->
@@ -96,12 +96,12 @@ fun StudyInsightsCard(
                 Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(com.example.core.tr("Weak-Topic Insights"), style = MaterialTheme.typography.labelLarge)
                     weakestLevel?.let { (lvl, ratio) ->
-                        Text("• Lowest lesson progress: $lvl (${(ratio * 100).toInt()}% completed)", style = MaterialTheme.typography.bodySmall)
+                        Text(com.example.core.trf("• Lowest lesson progress: {1} ({2}% completed)", lvl, (ratio * 100).toInt()), style = MaterialTheme.typography.bodySmall)
                     }
                     if (weakestSkill != null) {
-                        Text("• Lowest exam skill: ${weakestSkill.key} (${weakestSkill.value.toInt()}% avg)", style = MaterialTheme.typography.bodySmall)
+                        Text(com.example.core.trf("• Lowest exam skill: {1} ({2}% avg)", weakestSkill.key, weakestSkill.value.toInt()), style = MaterialTheme.typography.bodySmall)
                     }
-                    Text("• Flashcards needing extra care (lapsed): $lapsedCards", style = MaterialTheme.typography.bodySmall)
+                    Text(com.example.core.trf("• Flashcards needing extra care (lapsed): {1}", lapsedCards), style = MaterialTheme.typography.bodySmall)
                 }
             }
         }
