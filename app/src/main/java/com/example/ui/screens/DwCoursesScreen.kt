@@ -351,8 +351,8 @@ fun DwCoursesScreen(
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                 ) {
                                     Text(
-                                        if (isExpanded) pickLocalized(support, "Hide syllabus", "Proqramı gizlət", "Müfredatı gizle")
-                                        else pickLocalized(support, "Preview ${displayLessons.size} lessons", "${displayLessons.size} dərsə bax", "${displayLessons.size} dersi gör"),
+                                        com.example.core.tr(if (isExpanded) pickLocalized(support, "Hide syllabus", "Proqramı gizlət", "Müfredatı gizle")
+                                        else pickLocalized(support, "Preview ${displayLessons.size} lessons", "${displayLessons.size} dərsə bax", "${displayLessons.size} dersi gör")),
                                         style = MaterialTheme.typography.labelLarge,
                                     )
                                     Icon(
@@ -426,12 +426,12 @@ fun DwCoursesScreen(
                                     Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Spacer(Modifier.width(4.dp))
                                     Text(
-                                        when {
+                                        com.example.core.tr(when {
                                             completedInPack in 1 until displayLessons.size -> pickLocalized(support, "Continue", "Davam et", "Devam Et")
                                             completedInPack == displayLessons.size && displayLessons.isNotEmpty() -> pickLocalized(support, "Review", "Təkrar et", "Tekrar Et")
                                             else -> pickLocalized(support, "Start Track", "Kursa başla", "Kursa Başla")
                                         }
-                                    )
+                                    ))
                                 }
                                 OutlinedButton(
                                     onClick = { onOpenTrack(unitIndex) },
@@ -538,7 +538,7 @@ fun DwCoursesScreen(
                                 ) {
                                     Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Spacer(Modifier.width(4.dp))
-                                    Text(if (isDownloaded) pickLocalized(support, "Play offline", "Oflayn oxut", "Çevrimdışı oynat") else pickLocalized(support, "Play in app", "Tətbiqdə oxut", "Uygulamada oynat"))
+                                    Text(com.example.core.tr(if (isDownloaded) pickLocalized(support, "Play offline", "Oflayn oxut", "Çevrimdışı oynat") else pickLocalized(support, "Play in app", "Tətbiqdə oxut", "Uygulamada oynat")))
                                 }
                                 if (!isDownloaded) {
                                     OutlinedButton(

@@ -371,7 +371,7 @@ fun FullCertificateExamScreen(
                                 ) {
                                     Icon(if (isListeningMic) Icons.Filled.Stop else Icons.Filled.Mic, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Spacer(Modifier.width(6.dp))
-                                    Text(if (isListeningMic) "Stop" else "Record")
+                                    Text(com.example.core.tr(if (isListeningMic) "Stop" else "Record"))
                                 }
                             }
                             micNote?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error) }

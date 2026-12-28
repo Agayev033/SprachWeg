@@ -175,7 +175,7 @@ fun ParallelReaderScreen(
                                     modifier = Modifier.size(18.dp),
                                 )
                                 Spacer(Modifier.size(6.dp))
-                                Text(if (autoPlay) "Pause Karaoke" else "Play Sync")
+                                Text(com.example.core.tr(if (autoPlay) "Pause Karaoke" else "Play Sync"))
                             }
                             OutlinedButton(
                                 onClick = { showTranslation = !showTranslation },

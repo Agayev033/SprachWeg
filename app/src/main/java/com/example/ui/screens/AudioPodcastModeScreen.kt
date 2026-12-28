@@ -157,7 +157,7 @@ fun AudioPodcastModeScreen(
                             ) {
                                 Icon(if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow, contentDescription = null)
                                 Spacer(Modifier.size(6.dp))
-                                Text(if (playing) "Pause" else "Play Playlist")
+                                Text(com.example.core.tr(if (playing) "Pause" else "Play Playlist"))
                             }
                             OutlinedButton(
                                 onClick = { if (sentences.isNotEmpty()) currentIdx = (currentIdx + 1).coerceAtMost(sentences.lastIndex) },

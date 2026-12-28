@@ -58,9 +58,9 @@ fun BackupRestoreScreen(
     ) { granted ->
         if (granted) {
             DailyQuizNotificationReceiver.postQuizNotification(context)
-            statusText = "Quiz notification sent! Pull down your notification shade to tap der / die / das."
+            statusText = com.example.core.Translations.now("Quiz notification sent! Pull down your notification shade to tap der / die / das.")
         } else {
-            statusText = "Notification permission denied. Enable notifications in Android settings to use daily quiz pushes."
+            statusText = com.example.core.Translations.now("Notification permission denied. Enable notifications in Android settings to use daily quiz pushes.")
         }
     }
 
@@ -74,7 +74,7 @@ fun BackupRestoreScreen(
                     out.write(json.toByteArray(Charsets.UTF_8))
                 }
             }.onSuccess {
-                statusText = "Backup exported successfully!"
+                statusText = com.example.core.Translations.now("Backup exported successfully!")
             }.onFailure {
                 statusText = "Export failed: ${it.localizedMessage}"
             }
@@ -159,7 +159,7 @@ fun BackupRestoreScreen(
                                     notifPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                                 } else {
                                     DailyQuizNotificationReceiver.postQuizNotification(context)
-                                    statusText = "Quiz notification sent! Pull down your notification shade to tap der / die / das."
+                                    statusText = com.example.core.Translations.now("Quiz notification sent! Pull down your notification shade to tap der / die / das.")
                                 }
                             },
                             modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp).testTag("send_daily_quiz_notif_btn"),

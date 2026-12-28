@@ -87,7 +87,7 @@ fun DailyReminderCard() {
             applySchedule(selectedHour, selectedMinute)
         } else {
             enabled = false
-            statusNote = "Notification permission denied."
+            statusNote = com.example.core.Translations.now("Notification permission denied.")
         }
     }
 
@@ -124,7 +124,7 @@ fun DailyReminderCard() {
                         } else {
                             StudyReminderManager.cancel(context)
                             enabled = false
-                            statusNote = "Daily reminders turned off."
+                            statusNote = com.example.core.Translations.now("Daily reminders turned off.")
                         }
                     },
                     modifier = Modifier.testTag("profile_reminder_switch"),

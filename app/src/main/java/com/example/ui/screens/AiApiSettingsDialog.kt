@@ -265,7 +265,7 @@ fun AiApiSettingsDialog(
                             apiKeyDraft = it
                             testResult = null
                         },
-                        label = { Text(if (savedKeyPresent) "Replace API key (leave blank to keep)" else "Paste API key") },
+                        label = { Text(com.example.core.tr(if (savedKeyPresent) "Replace API key (leave blank to keep)" else "Paste API key")) },
                         singleLine = true,
                         visualTransformation = if (showKeyPlain) VisualTransformation.None else PasswordVisualTransformation(),
                         trailingIcon = {
@@ -345,7 +345,7 @@ fun AiApiSettingsDialog(
                         Icon(Icons.Filled.NetworkCheck, contentDescription = null, modifier = Modifier.size(18.dp))
                     }
                     Spacer(Modifier.width(8.dp))
-                    Text(if (testing) "Testing connection..." else "Test Connection")
+                    Text(com.example.core.tr(if (testing) "Testing connection..." else "Test Connection"))
                 }
 
                 testResult?.let { result ->

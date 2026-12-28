@@ -781,12 +781,12 @@ fun AiTutorScreen(
                 onValueChange = { draft = it },
                 placeholder = {
                     Text(
-                        when {
+                        com.example.core.tr(when {
                             isVoiceListening -> "Listening in German..."
                             isKeyMissing -> "Add ${settings.preferredAiProvider.displayName} key to chat..."
                             else -> "Write or tap mic in German..."
                         }
-                    )
+                    ))
                 },
                 shape = RoundedCornerShape(16.dp),
                 modifier = Modifier

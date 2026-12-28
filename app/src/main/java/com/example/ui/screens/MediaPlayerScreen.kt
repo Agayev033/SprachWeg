@@ -456,8 +456,8 @@ fun MediaPlayerScreen(
                             Icon(Icons.Filled.Headphones, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.padding(12.dp).size(26.dp))
                         }
                         Text(
-                            if (isPlaying) pickLocalized(supportLanguage, "Now Listening", "Dinlənilir", "Dinleniyor")
-                            else pickLocalized(supportLanguage, "German Audio Track", "Alman audio yazısı", "Almanca Ses Kaydı"),
+                            com.example.core.tr(if (isPlaying) pickLocalized(supportLanguage, "Now Listening", "Dinlənilir", "Dinleniyor")
+                            else pickLocalized(supportLanguage, "German Audio Track", "Alman audio yazısı", "Almanca Ses Kaydı")),
                             style = MaterialTheme.typography.labelLarge,
                             color = if (isFullscreen) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -739,7 +739,7 @@ fun MediaPlayerScreen(
                             OutlinedButton(onClick = { secondSubtitlePicker.launch(arrayOf("*/*")) }, modifier = Modifier.height(48.dp).testTag("media_attach_dual_sub_button")) {
                                 Icon(Icons.Filled.Translate, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text(if (secondarySubRef.isNotBlank()) "Change 2nd CC" else "Dual subtitle")
+                                Text(com.example.core.tr(if (secondarySubRef.isNotBlank()) "Change 2nd CC" else "Dual subtitle"))
                             }
                         }
                         if (currentSubtitleLabel.isNotBlank() || secondarySubLabel.isNotBlank()) {
@@ -770,7 +770,7 @@ fun MediaPlayerScreen(
                 item {
                     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                         Text(pickLocalized(supportLanguage, "Interactive Transcript (${primaryCues.size} lines)", "İnteraktiv transkript (${primaryCues.size} sətir)", "Etkileşimli Transkript (${primaryCues.size} satır)"), style = MaterialTheme.typography.titleMedium)
-                        TextButton(onClick = { showTranscript = !showTranscript }) { Text(if (showTranscript) "Hide" else "Show") }
+                        TextButton(onClick = { showTranscript = !showTranscript }) { Text(com.example.core.tr(if (showTranscript) "Hide" else "Show")) }
                     }
                 }
                 if (showTranscript) {

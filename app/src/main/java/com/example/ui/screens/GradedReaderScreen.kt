@@ -520,7 +520,7 @@ fun GradedReaderScreen(
                                     FilterChip(
                                         selected = searchTierFilter == lvl,
                                         onClick = { searchTierFilter = lvl },
-                                        label = { Text(if (lvl == "ALL") "All levels" else lvl) },
+                                        label = { Text(com.example.core.tr(if (lvl == "ALL") "All levels" else lvl)) },
                                     )
                                 }
                             }
@@ -541,7 +541,7 @@ fun GradedReaderScreen(
                             ) {
                                 CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
                                 Spacer(Modifier.width(10.dp))
-                                Text(if (activeCustomFeedId != null) "Loading OPDS feed…" else "Searching ${selectedSource.label}…", style = MaterialTheme.typography.bodySmall)
+                                Text(com.example.core.tr(if (activeCustomFeedId != null) "Loading OPDS feed…" else "Searching ${selectedSource.label}…"), style = MaterialTheme.typography.bodySmall)
                             }
                         }
                     } else if (activeErr != null) {
@@ -866,7 +866,7 @@ private fun BookCatalogCard(
                                 contentPadding = PaddingValues(horizontal = 12.dp),
                                 modifier = Modifier.height(48.dp).testTag("book_read_${book.id}"),
                             ) {
-                                Text(if (book.isBundled || isDownloaded) "Read" else "Preview")
+                                Text(com.example.core.tr(if (book.isBundled || isDownloaded) "Read" else "Preview"))
                             }
                         }
                     }

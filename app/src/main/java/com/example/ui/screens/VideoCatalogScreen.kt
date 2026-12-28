@@ -404,12 +404,12 @@ fun VideoCatalogScreen(
                                     Icon(Icons.Filled.Subtitles, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Spacer(Modifier.width(4.dp))
                                     Text(
-                                        if (hasSub) {
+                                        com.example.core.tr(if (hasSub) {
                                             pickLocalized(support, "Update CC", "Altyazı dəyiş", "CC güncelle")
                                         } else {
                                             pickLocalized(support, "Add .srt/.vtt", "Altyazı bağla", ".srt/.vtt ekle")
                                         }
-                                    )
+                                    ))
                                 }
                             }
                         }
@@ -483,7 +483,7 @@ fun VideoCatalogScreen(
                                 ) {
                                     Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Spacer(Modifier.width(4.dp))
-                                    Text(if (isDownloaded) pickLocalized(support, "Play offline", "Oflayn oxut", "Çevrimdışı oynat") else pickLocalized(support, "Stream", "Dinlə", "Oynat"))
+                                    Text(com.example.core.tr(if (isDownloaded) pickLocalized(support, "Play offline", "Oflayn oxut", "Çevrimdışı oynat") else pickLocalized(support, "Stream", "Dinlə", "Oynat")))
                                 }
                                 OutlinedButton(
                                     onClick = {

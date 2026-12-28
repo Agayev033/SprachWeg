@@ -388,8 +388,8 @@ fun LessonPlayerScreen(
                                                     modifier = Modifier.size(18.dp),
                                                 )
                                                 Text(
-                                                    if (isSaved) pickLocalized(support, "Saved", "Əlavə edildi", "Kaydedildi")
-                                                    else pickLocalized(support, "Flashcard", "Kart", "Kart"),
+                                                    com.example.core.tr(if (isSaved) pickLocalized(support, "Saved", "Əlavə edildi", "Kaydedildi")
+                                                    else pickLocalized(support, "Flashcard", "Kart", "Kart")),
                                                     style = MaterialTheme.typography.labelMedium,
                                                     color = if (isSaved) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
                                                 )
@@ -471,8 +471,8 @@ fun LessonPlayerScreen(
                                                 modifier = Modifier.size(16.dp),
                                             )
                                             Text(
-                                                if (hideTranscript) pickLocalized(support, "Show text", "Mətni göstər", "Metni göster")
-                                                else pickLocalized(support, "Blind listen", "Mətnsiz dinlə", "Metinsiz dinle"),
+                                                com.example.core.tr(if (hideTranscript) pickLocalized(support, "Show text", "Mətni göstər", "Metni göster")
+                                                else pickLocalized(support, "Blind listen", "Mətnsiz dinlə", "Metinsiz dinle")),
                                                 style = MaterialTheme.typography.labelMedium,
                                             )
                                         }

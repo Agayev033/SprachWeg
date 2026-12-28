@@ -304,7 +304,7 @@ fun DrillsScreen(
                             listOf("Präsens", "Perfekt", "Präteritum", "Konjunktiv II").forEach { tense ->
                                 FilterChip(selected = selectedTense == tense, onClick = { selectedTense = tense; verbAnswerPicked = null }, label = { Text(tense) })
                             }
-                            FilterChip(selected = quizModeVerb, onClick = { quizModeVerb = !quizModeVerb; verbAnswerPicked = null }, label = { Text(if (quizModeVerb) "Quiz Mode" else "Tables") })
+                            FilterChip(selected = quizModeVerb, onClick = { quizModeVerb = !quizModeVerb; verbAnswerPicked = null }, label = { Text(com.example.core.tr(if (quizModeVerb) "Quiz Mode" else "Tables")) })
                         }
                     }
                     if (quizModeVerb) {

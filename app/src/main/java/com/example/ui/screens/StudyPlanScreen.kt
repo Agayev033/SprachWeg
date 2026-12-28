@@ -260,7 +260,7 @@ fun StudyPlanScreen(
                             shape = RoundedCornerShape(8.dp),
                         ) {
                             Text(
-                                if (checked) "Done" else "+${task.xpReward} XP",
+                                com.example.core.tr(if (checked) "Done" else "+${task.xpReward} XP"),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = if (checked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),

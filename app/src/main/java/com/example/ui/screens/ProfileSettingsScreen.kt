@@ -825,7 +825,7 @@ fun ProfileSettingsScreen(
                                 enabled = streakFreeze.freezesRemaining > 0,
                                 shape = RoundedCornerShape(50),
                                 modifier = Modifier.height(48.dp),
-                            ) { Text(if (streakFreeze.freezesRemaining > 0) "Protect" else "Used") }
+                            ) { Text(com.example.core.tr(if (streakFreeze.freezesRemaining > 0) "Protect" else "Used")) }
                         }
                     }
                 }

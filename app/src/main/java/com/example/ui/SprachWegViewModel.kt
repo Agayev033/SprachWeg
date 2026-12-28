@@ -245,7 +245,7 @@ class SprachWegViewModel(val container: AppContainer) : ViewModel() {
 
     fun resetDownloadFolder() = viewModelScope.launch {
         container.prefs.resetDownloadFolder()
-        _statusMessage.value = "Download folder reset to default app storage."
+        _statusMessage.value = com.example.core.Translations.now("Download folder reset to default app storage.")
     }
 
     fun saveApiKey(provider: AiProviderType, key: String) {
@@ -320,7 +320,7 @@ class SprachWegViewModel(val container: AppContainer) : ViewModel() {
     fun saveVocabNote(id: String, note: String) {
         viewModelScope.launch {
             db.vocabDao().setNote(id, note.trim())
-            _statusMessage.value = "Note saved locally."
+            _statusMessage.value = com.example.core.Translations.now("Note saved locally.")
         }
     }
 
@@ -753,7 +753,7 @@ class SprachWegViewModel(val container: AppContainer) : ViewModel() {
             container.downloadManager.deleteDownload(itemId)
             refreshStorageSummary()
             refreshBundledSubtitles()
-            _statusMessage.value = "Download removed."
+            _statusMessage.value = com.example.core.Translations.now("Download removed.")
         }
     }
 
@@ -874,7 +874,7 @@ class SprachWegViewModel(val container: AppContainer) : ViewModel() {
                 }
             }.getOrNull()
             if (raw.isNullOrBlank()) {
-                _statusMessage.value = "Could not read selected exam JSON file."
+                _statusMessage.value = com.example.core.Translations.now("Could not read selected exam JSON file.")
                 return@launch
             }
             val stamp = System.currentTimeMillis()
@@ -986,7 +986,7 @@ class SprachWegViewModel(val container: AppContainer) : ViewModel() {
                 reviewedCardsCount = reviewedCount,
             ).onSuccess {
                 _cloudSyncStatus.value = "Profile synced (${s.currentLevel.code}, ${streak}d streak, $completedCount lessons)."
-                _statusMessage.value = "Cloud profile synced."
+                _statusMessage.value = com.example.core.Translations.now("Cloud profile synced.")
             }.onFailure { err ->
                 _cloudSyncStatus.value = "Sync failed: ${err.localizedMessage ?: "Check connection & sign-in."}"
             }
@@ -1005,7 +1005,7 @@ class SprachWegViewModel(val container: AppContainer) : ViewModel() {
                 summary
             }.onSuccess { summary ->
                 _cloudSyncStatus.value = "Cloud backup saved ($summary)."
-                _statusMessage.value = "Cloud backup uploaded."
+                _statusMessage.value = com.example.core.Translations.now("Cloud backup uploaded.")
             }.onFailure { err ->
                 _cloudSyncStatus.value = "Backup failed: ${err.localizedMessage ?: "Try local JSON export."}"
             }
@@ -1068,7 +1068,7 @@ class SprachWegViewModel(val container: AppContainer) : ViewModel() {
             container.bookLibrary.deleteDownloadedBook(bookId)
             refreshDownloadedBooks()
             refreshStorageSummary()
-            _statusMessage.value = "Removed downloaded book from device."
+            _statusMessage.value = com.example.core.Translations.now("Removed downloaded book from device.")
         }
     }
 
@@ -1124,7 +1124,7 @@ class SprachWegViewModel(val container: AppContainer) : ViewModel() {
             db.practiceRecordsDao().clearAllWriting()
             db.progressDao().clearActivity()
             container.secretVault.clearAll()
-            _statusMessage.value = "Local progress, chats, and saved API keys cleared."
+            _statusMessage.value = com.example.core.Translations.now("Local progress, chats, and saved API keys cleared.")
         }
     }
 

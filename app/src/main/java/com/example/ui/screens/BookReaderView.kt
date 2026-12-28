@@ -324,7 +324,7 @@ fun BookReaderView(
                 ) {
                     Icon(if (isFollowingAlong) Icons.Filled.Stop else Icons.AutoMirrored.Filled.VolumeUp, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text(if (isFollowingAlong) "Stop" else "Follow")
+                    Text(com.example.core.tr(if (isFollowingAlong) "Stop" else "Follow"))
                 }
                 IconButton(onClick = { showToc = true }, modifier = Modifier.testTag("reader_toc_btn")) {
                     Icon(Icons.AutoMirrored.Filled.FormatListBulleted, contentDescription = "Table of contents", tint = readerTextColor)
@@ -405,7 +405,7 @@ fun BookReaderView(
                             modifier = Modifier.weight(1f),
                         )
                         Button(onClick = onDownloadFullBook, enabled = !isDownloading, modifier = Modifier.height(48.dp)) {
-                            Text(if (isDownloading) "…" else "Download")
+                            Text(com.example.core.tr(if (isDownloading) "…" else "Download"))
                         }
                     }
                 }
@@ -559,7 +559,7 @@ fun BookReaderView(
                         }) {
                             Icon(Icons.Filled.Translate, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text(if (translatedParagraphs.containsKey(pIdx)) "Hide gloss" else "Gloss", style = MaterialTheme.typography.labelSmall)
+                            Text(com.example.core.tr(if (translatedParagraphs.containsKey(pIdx)) "Hide gloss" else "Gloss"), style = MaterialTheme.typography.labelSmall)
                         }
                         TextButton(onClick = {
                             pendingHighlightQuote = para

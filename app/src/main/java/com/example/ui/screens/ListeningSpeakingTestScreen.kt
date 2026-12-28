@@ -426,12 +426,12 @@ fun ListeningSpeakingTestScreen(
                             modifier = Modifier.weight(1f).height(48.dp).testTag("ls_next_btn"),
                         ) {
                             Text(
-                                if (currentIndex < pack.listening.lastIndex) {
+                                com.example.core.tr(if (currentIndex < pack.listening.lastIndex) {
                                     pickLocalized(supportLang, "Next Listening", "Növbəti", "Sonraki")
                                 } else {
                                     pickLocalized(supportLang, "Start Speaking →", "Danışığa keç →", "Konuşmaya Geç →")
                                 }
-                            )
+                            ))
                         }
                     }
                 }
@@ -500,7 +500,7 @@ fun ListeningSpeakingTestScreen(
                                 ) {
                                     Icon(if (isListeningMic) Icons.Filled.MicOff else Icons.Filled.Mic, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Spacer(Modifier.width(6.dp))
-                                    Text(if (isListeningMic) "Listening…" else pickLocalized(supportLang, "Speak Now", "Danış", "Konuş"))
+                                    Text(com.example.core.tr(if (isListeningMic) "Listening…" else pickLocalized(supportLang, "Speak Now", "Danış", "Konuş")))
                                 }
                             }
                             if (micMessage != null) {
@@ -580,12 +580,12 @@ fun ListeningSpeakingTestScreen(
                             modifier = Modifier.weight(1f).height(48.dp).testTag("ls_finish_btn"),
                         ) {
                             Text(
-                                if (currentIndex < pack.speaking.lastIndex) {
+                                com.example.core.tr(if (currentIndex < pack.speaking.lastIndex) {
                                     pickLocalized(supportLang, "Next Speaking", "Növbəti", "Sonraki")
                                 } else {
                                     pickLocalized(supportLang, "See Results", "Nəticəyə bax", "Sonuçları Gör")
                                 }
-                            )
+                            ))
                         }
                     }
                 }

@@ -205,7 +205,7 @@ fun LetterBuilderScreen(
                             ) {
                                 Icon(Icons.Filled.ContentCopy, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.size(6.dp))
-                                Text(if (copiedMsg) "Copied!" else "Copy Letter")
+                                Text(com.example.core.tr(if (copiedMsg) "Copied!" else "Copy Letter"))
                             }
                         }
                     }

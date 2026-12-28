@@ -204,7 +204,7 @@ fun LingQReaderScreen(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
-                                if (customMode) "Custom Passage" else selectedPassage.title,
+                                com.example.core.tr(if (customMode) "Custom Passage" else selectedPassage.title),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                             )

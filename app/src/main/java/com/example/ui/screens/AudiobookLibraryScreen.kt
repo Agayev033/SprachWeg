@@ -199,7 +199,7 @@ fun AudiobookLibraryScreen(
                             FilterChip(selected = speed == spd, onClick = { speed = spd }, label = { Text("${spd}x") })
                         }
                         listOf(0, 10, 20, 30).forEach { min ->
-                            FilterChip(selected = sleepMinutes == min, onClick = { sleepMinutes = min }, label = { Text(if (min == 0) "No timer" else "${min}m") })
+                            FilterChip(selected = sleepMinutes == min, onClick = { sleepMinutes = min }, label = { Text(com.example.core.tr(if (min == 0) "No timer" else "${min}m")) })
                         }
                     }
                 }

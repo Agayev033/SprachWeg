@@ -13,6 +13,11 @@ object Translations {
     @Volatile private var appContext: Context? = null
     private val tables = java.util.concurrent.ConcurrentHashMap<String, Map<String, String>>()
 
+    /** The language on screen, for messages built outside composables. */
+    @Volatile var currentCode = "en"
+
+    fun now(english: String): String = find(currentCode, english) ?: english
+
     fun init(context: Context) {
         appContext = context.applicationContext
     }
@@ -32,6 +37,7 @@ object Translations {
 @Composable
 fun tr(english: String): String {
     Translations.init(LocalContext.current)
+    Translations.currentCode = LocalSupportLanguage.current.code
     return Translations.find(LocalSupportLanguage.current.code, english) ?: english
 }
 

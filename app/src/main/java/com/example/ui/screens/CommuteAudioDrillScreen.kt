@@ -213,7 +213,7 @@ fun CommuteAudioDrillScreen(
                 ) {
                     Icon(if (running) Icons.Filled.Pause else Icons.Filled.PlayArrow, contentDescription = null)
                     Spacer(Modifier.size(8.dp))
-                    Text(if (running) "Pause Loop" else "Start Hands-Free")
+                    Text(com.example.core.tr(if (running) "Pause Loop" else "Start Hands-Free"))
                 }
                 OutlinedButton(
                     onClick = { idx = (idx + 1) % activeDeck.size },

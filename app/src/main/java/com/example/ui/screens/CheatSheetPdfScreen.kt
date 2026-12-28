@@ -77,7 +77,7 @@ fun CheatSheetPdfScreen(onBack: () -> Unit) {
                 context.contentResolver.openOutputStream(uri)?.use { doc.writeTo(it) }
                 doc.close()
             }.onSuccess {
-                status = "Cheat sheet PDF saved successfully!"
+                status = com.example.core.Translations.now("Cheat sheet PDF saved successfully!")
             }.onFailure {
                 status = "Could not save PDF: ${it.localizedMessage}"
             }

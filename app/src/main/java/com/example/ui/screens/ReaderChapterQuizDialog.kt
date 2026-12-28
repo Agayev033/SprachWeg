@@ -133,7 +133,7 @@ fun ReaderChapterQuizDialog(
         },
         confirmButton = {
             if (questions.isNotEmpty() && qIdx < questions.size && picked >= 0) {
-                TextButton(onClick = { qIdx++ }) { Text(if (qIdx == questions.lastIndex) "See Score" else "Next →") }
+                TextButton(onClick = { qIdx++ }) { Text(com.example.core.tr(if (qIdx == questions.lastIndex) "See Score" else "Next →")) }
             } else {
                 TextButton(onClick = onDismiss) { Text(com.example.core.tr("Close")) }
             }

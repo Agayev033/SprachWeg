@@ -104,7 +104,7 @@ fun ShadowingLoopScreen(
                 ) {
                     Icon(if (looping) Icons.Filled.Pause else Icons.Filled.PlayArrow, contentDescription = null)
                     Spacer(Modifier.size(8.dp))
-                    Text(if (looping) "Stop Loop" else "Start A–B Loop")
+                    Text(com.example.core.tr(if (looping) "Stop Loop" else "Start A–B Loop"))
                 }
                 OutlinedButton(
                     onClick = { idx = (idx + 1) % shadowingLoopLines.size },

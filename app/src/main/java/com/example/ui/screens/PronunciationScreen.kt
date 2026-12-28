@@ -465,7 +465,7 @@ fun PronunciationScreen(
                                             modifier = Modifier.size(16.dp),
                                         )
                                         Spacer(Modifier.width(6.dp))
-                                        Text(if (isShadowRecording) "Stop" else "Record clip")
+                                        Text(com.example.core.tr(if (isShadowRecording) "Stop" else "Record clip"))
                                     }
                                     OutlinedButton(
                                         onClick = {
@@ -480,7 +480,7 @@ fun PronunciationScreen(
                                             modifier = Modifier.size(16.dp),
                                         )
                                         Spacer(Modifier.width(6.dp))
-                                        Text(if (isPlayingShadow) "Stop" else "Play mine")
+                                        Text(com.example.core.tr(if (isPlayingShadow) "Stop" else "Play mine"))
                                     }
                                 }
                             }

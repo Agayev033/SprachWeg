@@ -604,7 +604,7 @@ fun DownloadsStorageScreen(
                                 ) {
                                     Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Spacer(Modifier.width(4.dp))
-                                    Text(if (item.status == "completed") "Play offline" else "Stream")
+                                    Text(com.example.core.tr(if (item.status == "completed") "Play offline" else "Stream"))
                                 }
                             }
                             if ((item.remoteUrl.isNotBlank() || isExamPack || isFlashPack || isInstallableCoursePack) && item.status != "completed") {
@@ -619,19 +619,19 @@ fun DownloadsStorageScreen(
                                         Icon(Icons.Filled.Download, contentDescription = null)
                                         Spacer(Modifier.width(4.dp))
                                         Text(
-                                            when {
+                                            com.example.core.tr(when {
                                                 isInstallableCoursePack -> "Install course"
                                                 isFlashPack -> "Install deck"
                                                 isExamPack -> "Install exam DB"
                                                 item.downloadedBytes > 0 -> "Resume"
                                                 else -> "Download"
                                             }
-                                        )
+                                        ))
                                     }
                                 }
                             } else if (isGguf && item.status == "completed") {
                                 OutlinedButton(onClick = { onSelectActiveGguf(item.id) }, modifier = Modifier.height(48.dp)) {
-                                    Text(if (settings.activeGgufModelId == item.id) "Selected model" else "Set as active GGUF")
+                                    Text(com.example.core.tr(if (settings.activeGgufModelId == item.id) "Selected model" else "Set as active GGUF"))
                                 }
                             }
                         }

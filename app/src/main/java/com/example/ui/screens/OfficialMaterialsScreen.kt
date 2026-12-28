@@ -234,7 +234,7 @@ fun OfficialMaterialsScreen(initialUrl: String?, onBack: () -> Unit, onPlayMedia
         }
         Text(com.example.core.tr("© Goethe-Institut / DW. SprachWeg is not affiliated with them."), Modifier.padding(16.dp))
         Row(Modifier.padding(horizontal = 16.dp)) {
-            TextButton(onClick = { savedOnly = !savedOnly }) { Text(if (savedOnly) "Show list" else "Downloaded") }
+            TextButton(onClick = { savedOnly = !savedOnly }) { Text(com.example.core.tr(if (savedOnly) "Show list" else "Downloaded")) }
             if (!savedOnly) TextButton(onClick = {
                 materials.forEach { startDownload(context.applicationContext, it.url, fileFor(dir, it.url)) }
             }) { Text(com.example.core.tr("Download all")) }
@@ -258,7 +258,7 @@ fun OfficialMaterialsScreen(initialUrl: String?, onBack: () -> Unit, onPlayMedia
             return@Column
         }
         if (status.isNotEmpty()) {
-            Text(if ("403" in status) "The site refused the app (HTTP 403)." else status, Modifier.padding(16.dp))
+            Text(com.example.core.tr(if ("403" in status) "The site refused the app (HTTP 403)." else status), Modifier.padding(16.dp))
             if (status != "Loading…") Row {
                 TextButton(onClick = { attempt++ }) { Text(com.example.core.tr("Retry")) }
                 val uri = androidx.compose.ui.platform.LocalUriHandler.current

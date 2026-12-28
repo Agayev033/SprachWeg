@@ -179,7 +179,7 @@ fun PomodoroTimerScreen(
                 ) {
                     Icon(if (running) Icons.Filled.Pause else Icons.Filled.PlayArrow, contentDescription = null)
                     Spacer(Modifier.size(8.dp))
-                    Text(if (running) "Pause" else "Start Timer")
+                    Text(com.example.core.tr(if (running) "Pause" else "Start Timer"))
                 }
                 OutlinedButton(
                     onClick = {
