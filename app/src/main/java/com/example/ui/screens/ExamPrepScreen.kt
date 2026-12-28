@@ -290,7 +290,7 @@ fun ExamPrepScreen(
                 item {
                     EditorialCard(modifier = Modifier.fillMaxWidth()) {
                         Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Text("$board-Zertifikat ${level.code} · $skill", style = MaterialTheme.typography.headlineMedium)
+                            Text(com.example.core.trf("{1}-Zertifikat {2} · {3}", board, level.code, skill), style = MaterialTheme.typography.headlineMedium)
                             Text(
                                 "${baseQuestions.size} items ready (${if (exactMatches.isNotEmpty()) "exact ${level.code} match" else "mixed $skill bank"})." +
                                     if (timedMockMode) " Auto-submits when ${totalAllowedSec / 60}:00 countdown reaches 00:00." else " Relaxed practice without time limit.",

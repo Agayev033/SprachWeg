@@ -120,7 +120,7 @@ fun PomodoroTimerScreen(
                             remainingSec = m * 60
                             running = false
                         },
-                        label = { Text("${m}m Focus") },
+                        label = { Text(com.example.core.trf("{1}m Focus", m)) },
                         modifier = Modifier.heightIn(min = 48.dp).testTag("pomo_preset_$m"),
                     )
                 }

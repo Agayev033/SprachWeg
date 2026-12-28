@@ -71,7 +71,7 @@ fun PassivVoiceScreen(
                         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Text("${p.tense} · ${p.type}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                             if (showActive) {
-                                Text("Active: ${p.activeDe}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(com.example.core.trf("Active: {1}", p.activeDe), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             Text(p.passivDe, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         }

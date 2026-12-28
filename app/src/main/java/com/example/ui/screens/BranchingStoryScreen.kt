@@ -176,7 +176,7 @@ fun BranchingStoryScreen(
                         }
                         lastTip?.let {
                             Surface(color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f), shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
-                                Text("Feedback: $it", modifier = Modifier.padding(10.dp), style = MaterialTheme.typography.bodySmall)
+                                Text(com.example.core.trf("Feedback: {1}", it), modifier = Modifier.padding(10.dp), style = MaterialTheme.typography.bodySmall)
                             }
                         }
                     }
@@ -187,7 +187,7 @@ fun BranchingStoryScreen(
                     EditorialCard(modifier = Modifier.fillMaxWidth(), containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)) {
                         Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(node.endingLabel, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                            Text("Total Rapport: $rapport pts", style = MaterialTheme.typography.bodyMedium)
+                            Text(com.example.core.trf("Total Rapport: {1} pts", rapport), style = MaterialTheme.typography.bodyMedium)
                             Button(
                                 onClick = { nodeId = "start"; rapport = 0; lastTip = null },
                                 modifier = Modifier.fillMaxWidth().height(48.dp),

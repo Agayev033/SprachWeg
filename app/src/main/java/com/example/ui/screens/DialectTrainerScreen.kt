@@ -111,9 +111,9 @@ fun DialectTrainerScreen(
                     containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.24f),
                 ) {
                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("QUICK MATCH · ${quizTarget.region.uppercase()}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                        Text(com.example.core.trf("QUICK MATCH · {1}", quizTarget.region.uppercase()), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                         Text(
-                            "What is the Hochdeutsch word for \"${quizTarget.regionalDe}\"?",
+                            com.example.core.trf("What is the Hochdeutsch word for \"{1}\"?", quizTarget.regionalDe),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                         )

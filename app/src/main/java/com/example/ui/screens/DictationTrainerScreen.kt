@@ -147,7 +147,7 @@ fun DictationTrainerScreen(
                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             CefrBadge(level)
-                            Text("Sentence ${(index % sentences.size) + 1} / ${sentences.size}", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                            Text(com.example.core.trf("Sentence {1} / {2}", (index % sentences.size) + 1, sentences.size), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                         }
                         Text(com.example.core.tr("Playback speed"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -166,7 +166,7 @@ fun DictationTrainerScreen(
                         ) {
                             Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("Play Sentence at ${speed}x")
+                            Text(com.example.core.trf("Play Sentence at {1}x", speed))
                         }
                         OutlinedTextField(
                             value = input,
@@ -224,7 +224,7 @@ fun DictationTrainerScreen(
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("Accuracy: ${diff.accuracyPercent}%", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                            Text(com.example.core.trf("Accuracy: {1}%", diff.accuracyPercent), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                             Text(diff.annotatedTarget, style = MaterialTheme.typography.bodyLarge)
                             Text(
                                 if (diff.umlautHint) "Amber marks missing/wrong umlauts (ä/ö/ü/ß) — green matches, red differs."

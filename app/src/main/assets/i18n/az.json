@@ -912,5 +912,22 @@
  "Device free space: {1}": "Cihazda boş yer: {1}",
  "{1} · Listen carefully": "{1} · Diqqətlə dinlə",
  "Spoken: \"{1}\" — {2}": "Deyilən: \"{1}\" — {2}",
- "{1} page(s) matched": "{1} səhifə tapıldı"
+ "{1} page(s) matched": "{1} səhifə tapıldı",
+ "{1}-Zertifikat {2} · {3}": "{1} sertifikatı {2} · {3}",
+ "Page {1}": "Səhifə {1}",
+ "Highlights & Notes ({1})": "Vurğular və qeydlər ({1})",
+ "Prefix: {1}  (\"{2}\")": "Ön şəkilçi: {1}  (\"{2}\")",
+ "Active: {1}": "Aktiv: {1}",
+ "Hint: Starts with '{1} {2}'": "İpucu: '{1} {2}' ilə başlayır",
+ "Feedback: {1}": "Rəy: {1}",
+ "Total Rapport: {1} pts": "Ümumi xal: {1}",
+ "Plural of \"{1}\"?": "\"{1}\" sözünün cəmi?",
+ "Sentence {1} / {2}": "Cümlə {1} / {2}",
+ "Play Sentence at {1}x": "Cümləni {1}x sürətlə oxut",
+ "Accuracy: {1}%": "Dəqiqlik: {1}%",
+ "QUICK MATCH · {1}": "SÜRƏTLİ UYĞUNLAŞDIRMA · {1}",
+ "What is the Hochdeutsch word for \"{1}\"?": "\"{1}\" sözünün Hochdeutsch qarşılığı nədir?",
+ "{1}m Focus": "{1} dəq fokus",
+ "Open local or downloaded lessons": "Lokal və ya yüklənmiş dərsləri aç",
+ "Stories A0–C2": "Hekayələr A0–C2"
 }

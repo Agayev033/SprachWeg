@@ -157,7 +157,7 @@ fun SentenceBuilderScreen(
                         }
 
                         if (showHint) {
-                            Text("Hint: Starts with '${puzzle.words.first()} ${puzzle.words.getOrNull(1).orEmpty()}'", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.tertiary)
+                            Text(com.example.core.trf("Hint: Starts with '{1} {2}'", puzzle.words.first(), puzzle.words.getOrNull(1).orEmpty()), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.tertiary)
                         }
 
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

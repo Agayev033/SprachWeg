@@ -37,7 +37,7 @@ object SeedDwAndMedia {
             descriptionEn = "Build independent fluency with workplace challenges, discussions, culture, and exam-ready grammar.",
             descriptionAz = "İş həyatı, müzakirələr, mədəniyyət və imtahan qrammatikası ilə müstəqil alman dili.",
             descriptionTr = "İş hayatı, tartışmalar, kültür ve sınav dilbilgisi ile bağımsız Almanca.",
-            officialUrl = "https://learngerman.dw.com/en/nicos-weg/c-36519800",
+            officialUrl = "https://learngerman.dw.com/de/nicos-weg/c-36519718",
             mediaType = "video_course", hasSubtitles = true,
             licenseStatus = "DW Official — Online streaming / external access",
             isOfflinePermitted = false, verifiedDate = "2026-12-24"

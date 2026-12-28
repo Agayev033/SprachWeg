@@ -912,5 +912,22 @@
  "Device free space: {1}": "Device free space: {1}",
  "{1} · Listen carefully": "{1} · Listen carefully",
  "Spoken: \"{1}\" — {2}": "Spoken: \"{1}\" — {2}",
- "{1} page(s) matched": "{1} page(s) matched"
+ "{1} page(s) matched": "{1} page(s) matched",
+ "{1}-Zertifikat {2} · {3}": "{1}-Zertifikat {2} · {3}",
+ "Page {1}": "Page {1}",
+ "Highlights & Notes ({1})": "Highlights & Notes ({1})",
+ "Prefix: {1}  (\"{2}\")": "Prefix: {1}  (\"{2}\")",
+ "Active: {1}": "Active: {1}",
+ "Hint: Starts with '{1} {2}'": "Hint: Starts with '{1} {2}'",
+ "Feedback: {1}": "Feedback: {1}",
+ "Total Rapport: {1} pts": "Total Rapport: {1} pts",
+ "Plural of \"{1}\"?": "Plural of \"{1}\"?",
+ "Sentence {1} / {2}": "Sentence {1} / {2}",
+ "Play Sentence at {1}x": "Play Sentence at {1}x",
+ "Accuracy: {1}%": "Accuracy: {1}%",
+ "QUICK MATCH · {1}": "QUICK MATCH · {1}",
+ "What is the Hochdeutsch word for \"{1}\"?": "What is the Hochdeutsch word for \"{1}\"?",
+ "{1}m Focus": "{1}m Focus",
+ "Open local or downloaded lessons": "Open local or downloaded lessons",
+ "Stories A0–C2": "Stories A0–C2"
 }

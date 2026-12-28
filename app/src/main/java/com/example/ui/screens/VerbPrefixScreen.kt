@@ -109,7 +109,7 @@ fun VerbPrefixScreen(
                 ) {
                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(com.example.core.tr("SEPARABLE OR INSEPARABLE?"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                        Text("Prefix: ${q.prefix}  (\"${q.exampleDe}\")", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text(com.example.core.trf("Prefix: {1}  (\"{2}\")", q.prefix, q.exampleDe), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             OutlinedButton(
                                 onClick = {

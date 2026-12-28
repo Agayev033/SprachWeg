@@ -190,7 +190,7 @@ fun ReaderInBookSearchDialog(
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Column(modifier = Modifier.padding(10.dp)) {
-                                Text("Page ${pageIdx + 1}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                                Text(com.example.core.trf("Page {1}", pageIdx + 1), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                                 Text(snippet, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
                             }
                         }
@@ -211,7 +211,7 @@ fun ReaderHighlightsDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Highlights & Notes (${highlights.size})") },
+        title = { Text(com.example.core.trf("Highlights & Notes ({1})", highlights.size)) },
         text = {
             if (highlights.isEmpty()) {
                 Text(com.example.core.tr("Tap the Highlight icon next to any paragraph while reading to save favorite quotes and notes."), style = MaterialTheme.typography.bodySmall)
@@ -226,7 +226,7 @@ fun ReaderHighlightsDialog(
                         ) {
                             Row(modifier = Modifier.padding(10.dp), verticalAlignment = Alignment.Top) {
                                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    Text("Page ${h.pageIndex + 1}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                                    Text(com.example.core.trf("Page {1}", h.pageIndex + 1), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                                     Text("“${h.quote.take(160)}”", style = MaterialTheme.typography.bodySmall)
                                     if (h.note.isNotBlank()) {
                                         Text(com.example.core.trf("Note: {1}", h.note), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

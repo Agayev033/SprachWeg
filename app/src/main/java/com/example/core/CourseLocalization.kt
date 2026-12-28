@@ -143,14 +143,23 @@ object CourseLocalization {
             pickLocalized(support, status, "Rəsmi mənbə — onlayn / xarici keçid", "Resmi kaynak — çevrimiçi / harici bağlantı")
     }
 
+    // DW gives every language its own course number, so only the locale cannot be swapped.
+    private val nicosWeg = mapOf(
+        "36519789" to mapOf("en" to "36519789", "tr" to "54846011", "de" to "36519687"),
+        "36519797" to mapOf("en" to "36519797", "tr" to "47993853", "de" to "36519709"),
+    )
+
     fun dwPortalUrl(baseEnUrl: String, uiLanguage: UiLanguage, support: SupportLanguage): String {
-        if (!baseEnUrl.contains("learngerman.dw.com/en/")) return baseEnUrl
-        val targetLocale = when {
+        val id = baseEnUrl.substringAfterLast("/c-", "")
+        // Nicos Weg B1 exists only in German. 36519800 is the old, broken address.
+        if (id == "36519800" || id == "36519718") return "https://learngerman.dw.com/de/nicos-weg/c-36519718"
+        val course = nicosWeg[id] ?: return baseEnUrl
+        val locale = when {
             uiLanguage == UiLanguage.DE -> "de"
             uiLanguage == UiLanguage.TR || support == SupportLanguage.TR -> "tr"
-            else -> "en" // DW Learn German does not publish a /az/ interface; keep official /en/ URL.
+            else -> "en"
         }
-        return baseEnUrl.replace("learngerman.dw.com/en/", "learngerman.dw.com/$targetLocale/")
+        return "https://learngerman.dw.com/$locale/nicos-weg/c-${course.getValue(locale)}"
     }
 
     private val lessonQuizzesAz: Map<String, LocalizedQuiz> = mapOf(
