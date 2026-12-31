@@ -18,6 +18,27 @@ object Translations {
 
     fun now(english: String): String = find(currentCode, english) ?: english
 
+    private val patterns = java.util.concurrent.ConcurrentHashMap<String, List<Pair<Regex, String>>>()
+    private val slot = Regex("\\{(\\d+)\\}")
+
+    /** Exact entry first, then entries with {1}, {2} slots such as "Page {1}". */
+    fun translate(code: String, text: String): String {
+        find(code, text)?.let { return it }
+        val list = patterns.getOrPut(code) {
+            tables[code].orEmpty().filterKeys { slot.containsMatchIn(it) && slot.replace(it, "").count(Char::isLetter) >= 3 }
+                .entries.sortedByDescending { it.key.length }
+                .map { (key, value) ->
+                    val regex = slot.split(key).joinToString("(.+?)") { Regex.escape(it) }
+                    Regex(regex, RegexOption.DOT_MATCHES_ALL) to value
+                }
+        }
+        for ((regex, value) in list) {
+            val match = regex.matchEntire(text) ?: continue
+            return slot.replace(value) { match.groupValues.getOrElse(it.groupValues[1].toInt()) { "" } }
+        }
+        return text
+    }
+
     fun init(context: Context) {
         appContext = context.applicationContext
     }

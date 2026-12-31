@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.i18n.Text
 import com.example.core.tr
 import android.content.Context
 import android.net.Uri
@@ -47,7 +48,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect

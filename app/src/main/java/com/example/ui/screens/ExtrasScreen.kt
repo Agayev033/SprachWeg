@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.i18n.Text
 import com.example.core.tr
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.window.Dialog

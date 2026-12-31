@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.i18n.Text
 import android.app.Activity
 import android.app.PictureInPictureParams
 import android.content.Context
@@ -64,7 +65,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect

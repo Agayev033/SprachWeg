@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.i18n.Text
 import com.example.core.tr
 import android.content.Intent
 import android.net.Uri
@@ -37,7 +38,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect

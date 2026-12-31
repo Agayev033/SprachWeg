@@ -5,3 +5,6 @@
 4. Downloadable lessons go in `downloadables/<category>/<code>/`; add the code to `matchesLanguage` in `ExtrasScreen.kt`.
 
 Not yet in these files: lesson data in `data/seed/` and messages that contain numbers or names.
+
+## Filling the gaps automatically
+Add the repository secret `GEMINI_API_KEY`, then run the **Translate missing texts** workflow in Actions. Review the result: it is machine translation.

@@ -1,0 +1,29 @@
+name: Translate missing texts
+on:
+  workflow_dispatch:
+    inputs:
+      languages:
+        description: Language codes, separated by spaces
+        default: tr az
+      model:
+        description: Gemini model name
+        default: gemini-flash-latest
+permissions:
+  contents: write
+jobs:
+  translate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ inputs.model }}
+          LANGUAGES: ${{ inputs.languages }}
+        run: |
+          python3 scripts/extract-strings.py
+          python3 scripts/translate-missing.py $LANGUAGES || failed=1
+          git add app/src/main/assets/i18n
+          git diff --cached --quiet && exit ${failed:-0}
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "chore: translate missing texts"
+          git push
+          exit ${failed:-0}
