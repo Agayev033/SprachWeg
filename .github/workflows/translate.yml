@@ -21,6 +21,7 @@ jobs:
           LANGUAGES: ${{ inputs.languages }}
         run: |
           python3 scripts/extract-strings.py
+          python3 scripts/harvest-translations.py
           python3 scripts/translate-missing.py $LANGUAGES || failed=1
           git add app/src/main/assets/i18n
           git diff --cached --quiet && exit ${failed:-0}
