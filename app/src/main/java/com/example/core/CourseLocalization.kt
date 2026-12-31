@@ -21,7 +21,20 @@ object CourseLocalization {
         val options: List<String>,
     )
 
+    /** Language files win over the wording built into the code. */
     fun lessonQuiz(lesson: LessonEntity, support: SupportLanguage): LocalizedQuiz {
+        val builtIn = builtInQuiz(lesson, support)
+        fun pick(english: String, fallback: String) =
+            Translations.find(support.code, "$english#${lesson.id}") ?: fallback
+        val english = lesson.quizOptionsCsv.split("|").map { it.trim() }
+        return LocalizedQuiz(
+            question = pick(lesson.quizQuestion, builtIn.question),
+            options = builtIn.options.mapIndexed { index, option -> pick(english.getOrElse(index) { option }, option) },
+            fillBlankPrompt = pick(lesson.fillBlankPromptDe, builtIn.fillBlankPrompt),
+        )
+    }
+
+    private fun builtInQuiz(lesson: LessonEntity, support: SupportLanguage): LocalizedQuiz {
         val defaultOptions = lesson.quizOptionsCsv.split("|").map { it.trim() }
         if (support == SupportLanguage.EN) {
             return LocalizedQuiz(

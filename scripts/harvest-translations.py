@@ -68,6 +68,45 @@ for (code, english), texts in options.items():
     tables[code][english] = texts.pop()
     added += 1
 
+# Lesson quizzes: English sits in the lesson, Azerbaijani and Turkish in maps keyed by lesson id.
+# Keys are "English#lessonId", so one lesson's wording never leaks into another.
+def unquote(raw):
+    return json.loads('"' + raw.replace("\\$", "$").replace("\\'", "'") + '"')
+
+
+lessons, quizzes = {}, []
+QUIZ = re.compile(
+    r'"(l_\w+)" to (?:CourseLocalization\.)?LocalizedQuiz\(\s*(?:question = )?' + S +
+    r'\s*,\s*(?:options = )?listOf\(([^)]*)\)\s*,\s*(?:fillBlankPrompt = )?' + S
+)
+for path in glob.glob("app/src/main/java/**/*.kt", recursive=True):
+    source = pathlib.Path(path).read_text(encoding="utf-8")
+    for block in source.split("LessonEntity(")[1:]:
+        fields = dict(re.findall(r"\b(id|quizQuestion|quizOptionsCsv|fillBlankPromptDe) = " + S, block))
+        if len(fields) == 4:
+            lessons[fields["id"]] = fields
+    for m in QUIZ.finditer(source):
+        maps = re.findall(r"\b\w*Quizzes(Az|Tr)\b[^\n]*(?:mapOf|buildMap)", source[: m.start()])
+        if maps:
+            quizzes.append((maps[-1].lower(), m))
+
+matched = 0
+for code, m in quizzes:
+    lesson = lessons.get(m[1])
+    if not lesson:
+        continue
+    english = [unquote(lesson["quizQuestion"]), unquote(lesson["fillBlankPromptDe"])]
+    english += [o.strip() for o in unquote(lesson["quizOptionsCsv"]).split("|")]
+    other = [unquote(m[2]), unquote(m[4])] + [unquote(o) for o in re.findall(S, m[3])]
+    if len(english) != len(other):
+        continue
+    for source_text, text in zip(english, other):
+        key = f"{source_text}#{m[1]}"
+        tables["en"].setdefault(key, source_text)
+        tables[code].setdefault(key, text)
+    matched += 1
+print(matched, "lesson quizzes copied")
+
 for code, table in tables.items():
     (FOLDER / f"{code}.json").write_text(json.dumps(table, ensure_ascii=False, indent=1), encoding="utf-8")
 print(added, "translations copied from code;", ambiguous, "left because wordings differ")

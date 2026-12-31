@@ -19,11 +19,13 @@ for path in glob.glob(ROOT + "ui/**/*.kt", recursive=True) + glob.glob(ROOT + "d
     for raw in SHOWN.findall(source):
         count = iter(range(1, 99))
         text = VALUE.sub(lambda m: "{%d}" % next(count), raw.replace("\\$", "$"))
+        if "${" in text or text.endswith("GGUF)"):
+            continue
         try:
             text = json.loads('"' + text.replace("\\'", "'") + '"')
         except ValueError:
             continue
-        if re.search(r"[A-Za-z]{2}", re.sub(r"\{\d+\}", "", text)) and "://" not in text:
+        if re.search(r"[A-Za-z]{2}", re.sub(r"\{\d+\}", "", text)) and "://" not in text and not re.search("[əƏğĞıİşŞ]", text):
             table.setdefault(text, text)
 with open(OUT, "w", encoding="utf-8") as f:
     json.dump(table, f, ensure_ascii=False, indent=1)
